@@ -73,14 +73,23 @@
 - [x] Linkes padding in Moblie View raus, damit der Content zentriert ist
 - [x] View height when editing on mobile
 - [x] Update page on refocus, to have a kind of real-time update. Maybe diff things to not loose content if editing
-- [ ] Update the Workspace extension entry
+- [x] Update the Workspace extension entry
 ----------------------------------------------------------
-- [ ] Check if Analyics is working
-- [ ] Add secondary button for Mailing-List signin (Create free pdf how use karpaty method)
+- [x] Check if Analytics is working
+- [x] Add secondary button for Mailing-List signin
+- [ ] Page updated - Popup pops up on every refocus
+- [ ] Code-Block fängt den Cursor nach unten, da man mit Enter nicht auf eine neue Zeile kommt. Am Anfang kann man mit dem Cursor auch nicht nach oben, erst wenn man von der ersten Spalte nach rechts geht.
+- [ ] Außerdem hat der Code-Block unnötigerweise noch Anführungszeichen vor dem ersten und letzten Zeichen
+- [ ] Beim Schließen eines inlines-Code-Blocks, bleibt der optisch innerhalb des Code-Blocks, ein neues Zeichen wird aber richtig außerhalb des Code-Blocks eingefügt.
+- [ ] Several content widths instead of 2 full, wide, readable columns
+- [ ] Width of tables full, wide, narrow
+- [ ] Support for flowcharts
+- [x] Silent Reload-Page on focus as simple sync.
+----------------------------------------------------------
+~~ - [ ] Create free pdf how to use karpathy method (AI-Wiki guide) ~~
 - [ ] evtl. noch Google Markdown Format integrieren
 - [ ] Improve the new button to create a new page and a new wiki
 - [ ] Reactivate the hints
-- [ ] Silent Reload-Page on focus as simple sync.
 - [ ] Speicherung und Verschieben innerhalb der Layout. Checkliste ist komplett weg.
 - [ ] Maintain Linux Google Drive Client
 ----------------------------------------------------------
