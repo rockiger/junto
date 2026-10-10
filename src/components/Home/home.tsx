@@ -63,7 +63,11 @@ function Home({ isCreatingNewFile }: { isCreatingNewFile: boolean }) {
         return (
             <>
                 <div className="dashboard-inline-search hidden lg:flex lg:justify-center">
-                    <Search clearSearch={resetSearchUI} submit={submit} />
+                    <Search
+                        slot="inline"
+                        clearSearch={resetSearchUI}
+                        submit={submit}
+                    />
                 </div>
                 {!isDesktop && (
                     <Tabs className="w-full">

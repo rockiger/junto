@@ -20,16 +20,9 @@ function Navbar({ isSignedIn, children }: NavbarProps) {
     const setShowSidebarOnMobile = (value: boolean) =>
         useAppStore.setState({ showSidebarOnMobile: value })
     const pathname = useRouterState({ select: (s) => s.location.pathname })
-    const searchQ = useRouterState({
-        select: (s) => {
-            const params = new URLSearchParams(s.location.searchStr)
-            return params.get('q')?.trim() ?? ''
-        },
-    })
-    const isHome =
-        pathname === '/home' || pathname === '/' || pathname === '/search'
-    const swapHeaderSearchOnDesktop =
-        isHome && !searchQ && !searchValue.trim()
+    // Inline search exists only on /home. Keep the header in the scroll swap
+    // even after the user types, so the two fields are never visible together.
+    const swapHeaderSearchOnDesktop = pathname === '/home'
 
     const submit = () => {
         navigateToSearch(navigate, searchValue)
@@ -52,6 +45,7 @@ function Navbar({ isSignedIn, children }: NavbarProps) {
             <div className="flex flex-1 items-center">
                 {isSignedIn && (
                     <Search
+                        slot="header"
                         clearSearch={resetSearchUI}
                         submit={submit}
                         className={

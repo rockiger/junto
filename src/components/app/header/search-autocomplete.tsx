@@ -134,10 +134,6 @@ export const SearchAutocomplete: FC<SearchAutocompleteProps> = ({
         submitSelected,
     ])
 
-    if (filteredFiles.length < 1) {
-        return null
-    }
-
     const results = filteredFiles.slice(0, 7)
 
     return (
@@ -145,6 +141,7 @@ export const SearchAutocomplete: FC<SearchAutocompleteProps> = ({
             className={clsx(
                 "fixed left-0 top-16 w-full h-[calc(100dvh-64px)]",
                 "lg:absolute lg:top-full lg:left-0 lg:z-50 lg:h-auto lg:max-h-none lg:w-full",
+                results.length < 1 && "hidden lg:block",
             )}
         >
             <div

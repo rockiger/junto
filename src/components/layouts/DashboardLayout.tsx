@@ -6,6 +6,7 @@ import Sidebar from 'components/app/sidebar'
 import { Hint } from 'components/gsuite-components/hint'
 import { DashboardMobileDock } from 'components/Home/dashboard-mobile'
 import { useGoogleAuth } from 'lib/googleAuth'
+import { useIsDesktop } from 'lib/hooks/useMediaQuery'
 import PlusIcon from 'mdi-react/PlusIcon'
 import { useEffect, useRef } from 'react'
 import logo from '../../static/logo_48.svg'
@@ -28,7 +29,11 @@ export default function DashboardLayout() {
     const isSearchPage = pathname === '/search'
     const sectionHeadline = SECTION_HEADLINES[pathname]
     const { isSignedIn } = useGoogleAuth()
-    const { isSearchFieldActive, setIsSearchFieldActive } = useSearchUI()
+    const { isSearchFieldActive, setIsSearchFieldActive, setActiveSearchSlot } =
+        useSearchUI()
+    const isDesktop = useIsDesktop()
+    const isSearchFieldActiveRef = useRef(isSearchFieldActive)
+    isSearchFieldActiveRef.current = isSearchFieldActive
     const layoutRef = useRef<HTMLDivElement>(null)
     const mainContentRef = useRef<HTMLElement>(null)
 
@@ -39,6 +44,9 @@ export default function DashboardLayout() {
 
         const onScroll = () => {
             const scrolled = main.scrollTop > 0
+            setActiveSearchSlot(
+                isDesktop && pathname === '/home' && !scrolled ? 'inline' : 'header',
+            )
             const isScrolled = layout.dataset.mainScrolled === 'true'
             if (scrolled === isScrolled) return
 
@@ -53,7 +61,7 @@ export default function DashboardLayout() {
             headlineCenter?.setAttribute('aria-hidden', scrolled ? 'true' : 'false')
             headlineLeft?.setAttribute('aria-hidden', scrolled ? 'false' : 'true')
 
-            if (scrolled && isSearchFieldActive) {
+            if (scrolled && isSearchFieldActiveRef.current) {
                 setIsSearchFieldActive(false)
             }
         }
@@ -64,7 +72,7 @@ export default function DashboardLayout() {
             main.removeEventListener('scroll', onScroll)
             delete layout.dataset.mainScrolled
         }
-    }, [isSearchFieldActive, setIsSearchFieldActive])
+    }, [isDesktop, pathname, setActiveSearchSlot, setIsSearchFieldActive])
 
     return (
         <div

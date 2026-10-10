@@ -13,15 +13,22 @@ import { Button } from 'react-aria-components'
 import SearchAutocomplete, {
     filterSearchAutocompleteFiles,
 } from './search-autocomplete'
-import { useSearchUI } from './search-ui-context'
+import { type SearchSlot, useSearchUI } from './search-ui-context'
 
 export type SearchProps = {
     clearSearch: () => void
     submit: () => void
     className?: string
+    /** Which search chrome this instance is. Only the active slot handles `/`. */
+    slot?: SearchSlot
 }
 
-export const Search: FC<SearchProps> = ({ clearSearch, submit, className }) => {
+export const Search: FC<SearchProps> = ({
+    clearSearch,
+    submit,
+    className,
+    slot = 'header',
+}) => {
     const navigate = useNavigate()
     const pathname = useRouterState({ select: (s) => s.location.pathname })
     const routeQ = useRouterState({
@@ -37,6 +44,7 @@ export const Search: FC<SearchProps> = ({ clearSearch, submit, className }) => {
         setSearchValue,
         isSearchFieldActive,
         setIsSearchFieldActive,
+        activeSearchSlot,
     } = useSearchUI()
     const [showSearch, setShowSearch] = useState(false)
     const [selectedRow, setSelectedRow] = useState<number | null>(null)
@@ -78,6 +86,8 @@ export const Search: FC<SearchProps> = ({ clearSearch, submit, className }) => {
     }, [isSearchFieldActive])
 
     useEffect(() => {
+        if (slot !== activeSearchSlot) return
+
         function onKeyDown(ev: KeyboardEvent) {
             if (ev.key === '/' && !isSearchFieldActive) {
                 ev.stopPropagation()
@@ -91,7 +101,7 @@ export const Search: FC<SearchProps> = ({ clearSearch, submit, className }) => {
         return function cleanup() {
             window.removeEventListener('keydown', onKeyDown)
         }
-    }, [activateSearch, isSearchFieldActive])
+    }, [activateSearch, activeSearchSlot, isSearchFieldActive, slot])
 
     if (!isDesktop && !showSearch) {
         return (
@@ -116,7 +126,7 @@ export const Search: FC<SearchProps> = ({ clearSearch, submit, className }) => {
             className={clsx(
                 'flex flex-1',
                 desktopSearchActive
-                    ? 'lg:relative lg:flex-col lg:w-full lg:max-w-[832px] lg:bg-surface-paper   '
+                    ? 'lg:relative lg:flex-col lg:w-full lg:max-w-[832px] '
                     : 'absolute left-0 w-full z-20 bg-surface-container lg:relative lg:h-12 lg:w-full lg:max-w-[832px] lg:items-center lg:rounded-full lg:bg-search-bg lg:px-2',
                 className,
             )}
@@ -137,7 +147,7 @@ export const Search: FC<SearchProps> = ({ clearSearch, submit, className }) => {
                 className={clsx(
                     'flex flex-1 items-center',
                     desktopSearchActive &&
-                    'lg:gap-3 lg:px-2 lg:py-3 lg:border lg:border-b-0 lg:border-edge-strong lg:rounded-t-3xl lg:shadow-md',
+                    'lg:gap-3 lg:px-2 lg:py-3 lg:border lg:border-b-0 lg:border-edge-strong lg:rounded-t-3xl lg:shadow-md lg:bg-surface-paper',
                 )}
             >
                 <IconButton
@@ -162,9 +172,25 @@ export const Search: FC<SearchProps> = ({ clearSearch, submit, className }) => {
                     )}
                     onClick={() => activateSearch('click')}
                     onFocus={() => activateSearch('focus')}
-                    onBlur={() =>
-                        setTimeout(() => setIsSearchFieldActive(false), 100)
-                    }
+                    onBlur={(event) => {
+                        const next = event.relatedTarget
+                        if (
+                            next instanceof HTMLInputElement &&
+                            next.name === 'search-input'
+                        ) {
+                            return
+                        }
+                        setTimeout(() => {
+                            const active = document.activeElement
+                            if (
+                                active instanceof HTMLInputElement &&
+                                active.name === 'search-input'
+                            ) {
+                                return
+                            }
+                            setIsSearchFieldActive(false)
+                        }, 100)
+                    }}
                     onChange={(ev) => {
                         setSearchValue(ev.target.value)
                         setSelectedRow(null)

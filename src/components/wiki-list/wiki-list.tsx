@@ -5,11 +5,11 @@ import { Event } from 'components/Tracking'
 import { format } from 'date-fns'
 import { OVERVIEW_NAME } from 'lib/constants'
 import { isArchived } from 'lib/helper'
-import { sortBy } from 'lodash'
 import _ from 'lib/helper/globals'
+import { useFileTree, useRootFolderId } from 'lib/query/files-queries'
+import { sortBy } from 'lodash'
 import FolderAccountIcon from 'mdi-react/FolderAccountIcon'
 import FolderGoogleDriveIcon from 'mdi-react/FolderGoogleDriveIcon'
-import { useFileTree, useRootFolderId } from 'lib/query/files-queries'
 import { useMemo } from 'react'
 import { GridList, GridListItem } from 'react-aria-components'
 import type { IFile } from 'types/app-state'
@@ -57,7 +57,7 @@ function WikiList({ files, isDashboard, orderBy = 'name' }: WikiListProps) {
             {(isDashboard && myFulcrum) || wikis.length ? (
                 <GridList
                     aria-label="Wiki pages"
-                    className="flex flex-col gap-0.5 px-2 lg:flex-row lg:px-0"
+                    className="flex flex-col gap-4 px-2 lg:flex-row lg:px-0"
                 >
                     <GridListItem
                         className="bg-surface-paper flex cursor-pointer rounded-b-lg rounded-t-2xl px-3 py-5 text-inherit no-underline outline-none focus-visible:shadow-(--shadow-focus) lg:hidden "
@@ -98,8 +98,8 @@ function WikiList({ files, isDashboard, orderBy = 'name' }: WikiListProps) {
                             date={format(
                                 new Date(
                                     myFulcrum.viewedByMeTime ||
-                                        myFulcrum.modifiedTime ||
-                                        '',
+                                    myFulcrum.modifiedTime ||
+                                    '',
                                 ),
                                 'MMMM dd, yyyy',
                             )}
@@ -162,8 +162,7 @@ function WikiCard({
                 Event(
                     'WikiCard',
                     'Click',
-                    `${isDashboard ? 'Dashboard,' : ''}${
-                        isStarred ? 'Starred,' : ''
+                    `${isDashboard ? 'Dashboard,' : ''}${isStarred ? 'Starred,' : ''
                     }${isArchived ? 'Archived' : ''}`,
                 )
             }}

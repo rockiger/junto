@@ -7,11 +7,16 @@ import {
     type ReactNode,
 } from 'react'
 
+export type SearchSlot = 'header' | 'inline'
+
 type SearchUIContextValue = {
     searchValue: string
     setSearchValue: (value: string) => void
     isSearchFieldActive: boolean
     setIsSearchFieldActive: (value: boolean) => void
+    /** Which mounted search field should receive the `/` shortcut. */
+    activeSearchSlot: SearchSlot
+    setActiveSearchSlot: (slot: SearchSlot) => void
     resetSearchUI: () => void
 }
 
@@ -20,6 +25,7 @@ const SearchUIContext = createContext<SearchUIContextValue | null>(null)
 export function SearchUIProvider({ children }: { children: ReactNode }) {
     const [searchValue, setSearchValue] = useState('')
     const [isSearchFieldActive, setIsSearchFieldActive] = useState(false)
+    const [activeSearchSlot, setActiveSearchSlot] = useState<SearchSlot>('header')
 
     const resetSearchUI = useCallback(() => {
         setSearchValue('')
@@ -32,9 +38,11 @@ export function SearchUIProvider({ children }: { children: ReactNode }) {
             setSearchValue,
             isSearchFieldActive,
             setIsSearchFieldActive,
+            activeSearchSlot,
+            setActiveSearchSlot,
             resetSearchUI,
         }),
-        [searchValue, isSearchFieldActive, resetSearchUI],
+        [searchValue, isSearchFieldActive, activeSearchSlot, resetSearchUI],
     )
 
     return (
