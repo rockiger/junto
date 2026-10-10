@@ -23,6 +23,7 @@
 .lexical-editor-scroller {
 	display: flex;
 	position: relative;
+	padding-bottom: 30vh;
 }
 
 .lexical-editor-anchor {
@@ -223,6 +224,10 @@
 	position: relative;
 	tab-size: 4;
 	white-space: pre;
+}
+code::after,
+code::before {
+	content: "";
 }
 
 .lexical-token-comment {

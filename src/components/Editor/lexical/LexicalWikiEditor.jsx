@@ -28,6 +28,7 @@ import {
 	$importWikiMarkdown,
 	WIKI_NODES,
 } from "./markdown";
+import BlockExitPlugin from "./plugins/BlockExitPlugin";
 import CodeHighlightPlugin from "./plugins/CodeHighlightPlugin";
 import DraggableBlockPlugin from "./plugins/DraggableBlockPlugin";
 import ExcalidrawPlugin from "./plugins/ExcalidrawPlugin";
@@ -178,6 +179,7 @@ function WikiEditorInner({
 			<TabIndentationPlugin />
 			<MarkdownShortcutPlugin transformers={WIKI_TRANSFORMERS} />
 			<CodeHighlightPlugin />
+			<BlockExitPlugin />
 			<ImagesPlugin />
 			<LayoutPlugin />
 			<EditablePlugin readOnly={readOnly} />
