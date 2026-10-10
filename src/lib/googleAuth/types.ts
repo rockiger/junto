@@ -1,4 +1,4 @@
 export interface GoogleUserInfo {
-	sub: string
-	email: string
+	sub: string;
+	email: string;
 }

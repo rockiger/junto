@@ -9,44 +9,44 @@ import {
 	type NodeKey,
 	type SerializedLexicalNode,
 	type Spread,
-} from 'lexical'
-import { lazy, Suspense, type JSX } from 'react'
+} from "lexical";
+import { lazy, Suspense, type JSX } from "react";
 
-const ImageComponent = lazy(() => import('./ImageComponent'))
+const ImageComponent = lazy(() => import("./ImageComponent"));
 
 function $convertImageElement(domNode: Node): DOMConversionOutput | null {
 	if (domNode instanceof HTMLImageElement) {
-		const { src, alt, width, height } = domNode
+		const { src, alt, width, height } = domNode;
 		return {
 			node: $createImageNode({
 				altText: alt,
-				height: height > 0 ? height : 'inherit',
+				height: height > 0 ? height : "inherit",
 				src,
-				width: width > 0 ? width : 'inherit',
+				width: width > 0 ? width : "inherit",
 			}),
-		}
+		};
 	}
-	return null
+	return null;
 }
 
 export type SerializedImageNode = Spread<
 	{
-		altText: string
-		height?: number
-		src: string
-		width?: number
+		altText: string;
+		height?: number;
+		src: string;
+		width?: number;
 	},
 	SerializedLexicalNode
->
+>;
 
 export class ImageNode extends DecoratorNode<JSX.Element> {
-	__src: string
-	__altText: string
-	__width: 'inherit' | number
-	__height: 'inherit' | number
+	__src: string;
+	__altText: string;
+	__width: "inherit" | number;
+	__height: "inherit" | number;
 
 	static getType(): string {
-		return 'image'
+		return "image";
 	}
 
 	static clone(node: ImageNode): ImageNode {
@@ -56,17 +56,17 @@ export class ImageNode extends DecoratorNode<JSX.Element> {
 			node.__width,
 			node.__height,
 			node.__key,
-		)
+		);
 	}
 
 	static importJSON(serializedNode: SerializedImageNode): ImageNode {
-		const { altText, height, src, width } = serializedNode
+		const { altText, height, src, width } = serializedNode;
 		return $createImageNode({
 			altText,
-			height: height ?? 'inherit',
+			height: height ?? "inherit",
 			src,
-			width: width ?? 'inherit',
-		}).updateFromJSON(serializedNode)
+			width: width ?? "inherit",
+		}).updateFromJSON(serializedNode);
 	}
 
 	static importDOM(): DOMConversionMap | null {
@@ -75,21 +75,21 @@ export class ImageNode extends DecoratorNode<JSX.Element> {
 				conversion: $convertImageElement,
 				priority: 0,
 			}),
-		}
+		};
 	}
 
 	constructor(
 		src: string,
-		altText = '',
-		width: 'inherit' | number = 'inherit',
-		height: 'inherit' | number = 'inherit',
+		altText = "",
+		width: "inherit" | number = "inherit",
+		height: "inherit" | number = "inherit",
 		key?: NodeKey,
 	) {
-		super(key)
-		this.__src = src
-		this.__altText = altText
-		this.__width = width
-		this.__height = height
+		super(key);
+		this.__src = src;
+		this.__altText = altText;
+		this.__width = width;
+		this.__height = height;
 	}
 
 	exportJSON(): SerializedImageNode {
@@ -97,65 +97,65 @@ export class ImageNode extends DecoratorNode<JSX.Element> {
 			...super.exportJSON(),
 			altText: this.__altText,
 			src: this.__src,
+		};
+		if (this.__width !== "inherit") {
+			serialized.width = this.__width;
 		}
-		if (this.__width !== 'inherit') {
-			serialized.width = this.__width
+		if (this.__height !== "inherit") {
+			serialized.height = this.__height;
 		}
-		if (this.__height !== 'inherit') {
-			serialized.height = this.__height
-		}
-		return serialized
+		return serialized;
 	}
 
 	exportDOM(): DOMExportOutput {
-		const element = document.createElement('img')
-		element.setAttribute('src', this.__src)
-		element.setAttribute('alt', this.__altText)
-		if (this.__width !== 'inherit') {
-			element.setAttribute('width', String(this.__width))
+		const element = document.createElement("img");
+		element.setAttribute("src", this.__src);
+		element.setAttribute("alt", this.__altText);
+		if (this.__width !== "inherit") {
+			element.setAttribute("width", String(this.__width));
 		}
-		if (this.__height !== 'inherit') {
-			element.setAttribute('height', String(this.__height))
+		if (this.__height !== "inherit") {
+			element.setAttribute("height", String(this.__height));
 		}
-		return { element }
+		return { element };
 	}
 
 	createDOM(config: EditorConfig): HTMLElement {
-		const span = document.createElement('span')
-		const className = config.theme.image
+		const span = document.createElement("span");
+		const className = config.theme.image;
 		if (className !== undefined) {
-			span.className = className
+			span.className = className;
 		}
-		return span
+		return span;
 	}
 
 	updateDOM(): false {
-		return false
+		return false;
 	}
 
 	getSrc(): string {
-		return this.__src
+		return this.__src;
 	}
 
 	getAltText(): string {
-		return this.__altText
+		return this.__altText;
 	}
 
-	getWidth(): 'inherit' | number {
-		return this.__width
+	getWidth(): "inherit" | number {
+		return this.__width;
 	}
 
-	getHeight(): 'inherit' | number {
-		return this.__height
+	getHeight(): "inherit" | number {
+		return this.__height;
 	}
 
 	setWidthAndHeight(
-		width: 'inherit' | number,
-		height: 'inherit' | number,
+		width: "inherit" | number,
+		height: "inherit" | number,
 	): void {
-		const writable = this.getWritable()
-		writable.__width = width
-		writable.__height = height
+		const writable = this.getWritable();
+		writable.__width = width;
+		writable.__height = height;
 	}
 
 	decorate(): JSX.Element {
@@ -169,30 +169,28 @@ export class ImageNode extends DecoratorNode<JSX.Element> {
 					height={this.__height}
 				/>
 			</Suspense>
-		)
+		);
 	}
 }
 
 export function $createImageNode({
-	altText = '',
-	height = 'inherit',
+	altText = "",
+	height = "inherit",
 	key,
-	src = '',
-	width = 'inherit',
+	src = "",
+	width = "inherit",
 }: {
-	altText?: string
-	height?: 'inherit' | number
-	key?: NodeKey
-	src?: string
-	width?: 'inherit' | number
+	altText?: string;
+	height?: "inherit" | number;
+	key?: NodeKey;
+	src?: string;
+	width?: "inherit" | number;
 } = {}): ImageNode {
-	return $applyNodeReplacement(
-		new ImageNode(src, altText, width, height, key),
-	)
+	return $applyNodeReplacement(new ImageNode(src, altText, width, height, key));
 }
 
 export function $isImageNode(
 	node: LexicalNode | null | undefined,
 ): node is ImageNode {
-	return node instanceof ImageNode
+	return node instanceof ImageNode;
 }

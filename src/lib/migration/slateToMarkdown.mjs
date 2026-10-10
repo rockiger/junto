@@ -9,4 +9,4 @@ export {
 	getTextParts,
 	parseGwikiDocument,
 	slate0ValueToMarkdown,
-} from "../../../scripts/lib/slate0.47ToMarkdown.mjs"
+} from "../../../scripts/lib/slate0.47ToMarkdown.mjs";

@@ -1,49 +1,47 @@
-import React from 'react'
-import clsx from 'clsx'
+import type React from "react";
+import clsx from "clsx";
 
-import s from './list.module.scss'
+import s from "./list.module.scss";
 
 export interface ListProps {
-    divided?: boolean
-    children?: React.ReactNode
+	divided?: boolean;
+	children?: React.ReactNode;
 }
 export function List({ children, divided = false }: ListProps) {
-    return (
-        <ul className={clsx(s.List, { [s.List__divided]: divided })}>
-            {children}
-        </ul>
-    )
+	return (
+		<ul className={clsx(s.List, { [s.List__divided]: divided })}>{children}</ul>
+	);
 }
 
 export interface ListItemProps {
-    active?: boolean
-    children?: React.ReactNode
-    menu?: React.ComponentType
-    title?: string
+	active?: boolean;
+	children?: React.ReactNode;
+	menu?: React.ComponentType;
+	title?: string;
 }
 export function ListItem({
-    active = false,
-    children,
-    menu: Menu,
-    title,
+	active = false,
+	children,
+	menu: Menu,
+	title,
 }: ListItemProps) {
-    return (
-        <li
-            className={clsx(s.ListItem, {
-                [s.ListItem__active]: active,
-            })}
-        >
-            <figure className={s.ListItem_figure}>
-                <div className={s.ListItem_figure_body}>
-                    <figcaption>{title}</figcaption>
-                    <div>{children}</div>
-                </div>
-                {Menu && (
-                    <div>
-                        <Menu />
-                    </div>
-                )}
-            </figure>
-        </li>
-    )
+	return (
+		<li
+			className={clsx(s.ListItem, {
+				[s.ListItem__active]: active,
+			})}
+		>
+			<figure className={s.ListItem_figure}>
+				<div className={s.ListItem_figure_body}>
+					<figcaption>{title}</figcaption>
+					<div>{children}</div>
+				</div>
+				{Menu && (
+					<div>
+						<Menu />
+					</div>
+				)}
+			</figure>
+		</li>
+	);
 }

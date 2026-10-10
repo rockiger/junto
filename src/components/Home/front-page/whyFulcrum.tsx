@@ -1,6 +1,6 @@
-import FileDocumentIcon from "mdi-react/FileDocumentIcon"
-import GoogleKeepIcon from "mdi-react/GoogleKeepIcon"
-import logo from "static/logo.svg"
+import FileDocumentIcon from "mdi-react/FileDocumentIcon";
+import GoogleKeepIcon from "mdi-react/GoogleKeepIcon";
+import logo from "static/logo.svg";
 
 export function WhyFulcrum() {
 	return (
@@ -52,5 +52,5 @@ export function WhyFulcrum() {
 				</div>
 			</div>
 		</div>
-	)
+	);
 }

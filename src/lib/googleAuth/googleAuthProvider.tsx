@@ -6,143 +6,140 @@ import {
 	useMemo,
 	useState,
 	type ReactNode,
-} from 'react'
-import { queryClient } from 'lib/query/query-client'
-import { resetAppStore } from 'store/app-store'
+} from "react";
+import { queryClient } from "lib/query/query-client";
+import { resetAppStore } from "store/app-store";
 
 import {
 	applyTokenToGapiClient,
 	ensureGapiClient,
 	getGapiAuthInstance,
-} from './gapiClient'
-import {
-	resetPostSignInInit,
-	runPostSignInInit,
-} from './postSignInInit'
-import { clearCachedUserInfo, fetchUserInfo } from './userInfo'
+} from "./gapiClient";
+import { resetPostSignInInit, runPostSignInInit } from "./postSignInInit";
+import { clearCachedUserInfo, fetchUserInfo } from "./userInfo";
 
 export type AuthContext = {
-	isSignedIn: boolean
-	isSigningIn: boolean
-	userId: string
-	signIn: () => void
-	signOut: () => void
-	isReady: boolean
-}
+	isSignedIn: boolean;
+	isSigningIn: boolean;
+	userId: string;
+	signIn: () => void;
+	signOut: () => void;
+	isReady: boolean;
+};
 
-type GoogleAuthContextValue = AuthContext
+type GoogleAuthContextValue = AuthContext;
 
-const GoogleAuthContext = createContext<GoogleAuthContextValue | null>(null)
+const GoogleAuthContext = createContext<GoogleAuthContextValue | null>(null);
 
 export function useGoogleAuth(): GoogleAuthContextValue {
-	const context = useContext(GoogleAuthContext)
+	const context = useContext(GoogleAuthContext);
 	if (!context) {
-		throw new Error('useGoogleAuth must be used within GoogleAuthProvider')
+		throw new Error("useGoogleAuth must be used within GoogleAuthProvider");
 	}
-	return context
+	return context;
 }
 
 type GoogleAuthProviderProps = {
-	children: ReactNode
-}
+	children: ReactNode;
+};
 
 export function GoogleAuthProvider({ children }: GoogleAuthProviderProps) {
-	const [isReady, setIsReady] = useState(false)
-	const [isSignedIn, setIsSignedIn] = useState(false)
-	const [isSigningIn, setIsSigningIn] = useState(true)
-	const [userId, setUserId] = useState('')
+	const [isReady, setIsReady] = useState(false);
+	const [isSignedIn, setIsSignedIn] = useState(false);
+	const [isSigningIn, setIsSigningIn] = useState(true);
+	const [userId, setUserId] = useState("");
 
 	const updateSignInStatus = useCallback(async (signedIn: boolean) => {
 		if (signedIn) {
 			try {
 				const authResponse = getGapiAuthInstance()
 					.currentUser.get()
-					.getAuthResponse()
-				applyTokenToGapiClient(authResponse.access_token)
-				const userInfo = await fetchUserInfo(authResponse.access_token)
-				setIsSignedIn(true)
-				setIsSigningIn(false)
-				setUserId(userInfo.sub)
-				await runPostSignInInit()
+					.getAuthResponse();
+				applyTokenToGapiClient(authResponse.access_token);
+				const userInfo = await fetchUserInfo(authResponse.access_token);
+				setIsSignedIn(true);
+				setIsSigningIn(false);
+				setUserId(userInfo.sub);
+				await runPostSignInInit();
 			} catch (error) {
-				console.error(error)
-				setIsSignedIn(false)
-				setIsSigningIn(false)
-				setUserId('')
+				console.error(error);
+				setIsSignedIn(false);
+				setIsSigningIn(false);
+				setUserId("");
 			}
-			return
+			return;
 		}
 
-		setIsSignedIn(false)
-		setIsSigningIn(false)
-		setUserId('')
-	}, [])
+		setIsSignedIn(false);
+		setIsSigningIn(false);
+		setUserId("");
+	}, []);
 
 	useEffect(() => {
-		let cancelled = false
+		let cancelled = false;
 
 		async function initializeAuth() {
-			setIsSigningIn(true)
+			setIsSigningIn(true);
 
 			try {
-				await ensureGapiClient()
-				const authInstance = getGapiAuthInstance()
+				await ensureGapiClient();
+				const authInstance = getGapiAuthInstance();
 
 				authInstance.isSignedIn.listen((signedIn) => {
 					if (cancelled) {
-						return
+						return;
 					}
-					void updateSignInStatus(signedIn)
-				})
+					void updateSignInStatus(signedIn);
+				});
 
 				if (cancelled) {
-					return
+					return;
 				}
 
-				await updateSignInStatus(authInstance.isSignedIn.get())
-				setIsReady(true)
+				await updateSignInStatus(authInstance.isSignedIn.get());
+				setIsReady(true);
 			} catch (error) {
 				if (!cancelled) {
-					console.error(error)
-					setIsSignedIn(false)
-					setIsSigningIn(false)
-					setUserId('')
-					setIsReady(false)
+					console.error(error);
+					setIsSignedIn(false);
+					setIsSigningIn(false);
+					setUserId("");
+					setIsReady(false);
 				}
 			}
 		}
 
-		void initializeAuth()
+		void initializeAuth();
 
 		return () => {
-			cancelled = true
-		}
-	}, [updateSignInStatus])
+			cancelled = true;
+		};
+	}, [updateSignInStatus]);
 
 	const signIn = useCallback(() => {
-		setIsSigningIn(true)
+		setIsSigningIn(true);
 		void ensureGapiClient()
 			.then(() => getGapiAuthInstance().signIn())
 			.catch(() => {
-				setIsSigningIn(false)
-			})
-	}, [])
+				setIsSigningIn(false);
+			});
+	}, []);
 
 	const signOut = useCallback(() => {
-		clearCachedUserInfo()
-		resetPostSignInInit()
-		applyTokenToGapiClient(null)
+		clearCachedUserInfo();
+		resetPostSignInInit();
+		applyTokenToGapiClient(null);
 		void ensureGapiClient()
 			.then(() => getGapiAuthInstance().signOut())
 			.catch((error) => {
-				console.error(error)
-			})
-		setIsSignedIn(false)
-		setIsSigningIn(false)
-		setUserId('')
-		queryClient.clear()
-		resetAppStore()
-	}, [])
+				console.error(error);
+			});
+		setIsSignedIn(false);
+		setIsSigningIn(false);
+		setUserId("");
+		queryClient.clear();
+		resetAppStore();
+	}, []);
 
 	const value = useMemo(
 		() => ({
@@ -154,11 +151,11 @@ export function GoogleAuthProvider({ children }: GoogleAuthProviderProps) {
 			userId,
 		}),
 		[signIn, signOut, isReady, isSignedIn, isSigningIn, userId],
-	)
+	);
 
 	return (
 		<GoogleAuthContext.Provider value={value}>
 			{children}
 		</GoogleAuthContext.Provider>
-	)
+	);
 }

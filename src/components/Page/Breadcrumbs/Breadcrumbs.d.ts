@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
-import { IFile } from 'types/app-state'
+import { IFile } from "types/app-state";
 export interface IProps {
-    fileId: string
-    children: ReactNode
+	fileId: string;
+	children: ReactNode;
 }

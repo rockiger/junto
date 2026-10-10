@@ -1,17 +1,17 @@
-import type { MdiReactIconComponentType } from "mdi-react"
-import BookPlusMultipleIcon from "mdi-react/BookPlusMultipleIcon"
-import ClipboardCheckIcon from 'mdi-react/ClipboardCheckIcon'
-import MessageQuestionIcon from 'mdi-react/MessageQuestionIcon'
-import type { ReactNode } from "react"
+import type { MdiReactIconComponentType } from "mdi-react";
+import BookPlusMultipleIcon from "mdi-react/BookPlusMultipleIcon";
+import ClipboardCheckIcon from "mdi-react/ClipboardCheckIcon";
+import MessageQuestionIcon from "mdi-react/MessageQuestionIcon";
+import type { ReactNode } from "react";
 
 function Reason({
 	children,
 	headline,
 	icon: Icon,
 }: {
-	children: ReactNode
-	headline: string
-	icon: MdiReactIconComponentType
+	children: ReactNode;
+	headline: string;
+	icon: MdiReactIconComponentType;
 }) {
 	return (
 		<div className="col mx-auto flex max-w-md flex-col items-center px-6 py-6">
@@ -21,7 +21,7 @@ function Reason({
 			<h3 className="mt-8 text-center text-2xl">{headline}</h3>
 			<p className="mt-2 text-center">{children}</p>
 		</div>
-	)
+	);
 }
 
 export function AndEndsInSuccess() {
@@ -46,22 +46,29 @@ export function AndEndsInSuccess() {
 				<div className="mx-auto flex max-w-7xl flex-col lg:-mx-6 lg:-mt-6 lg:flex-row">
 					<Reason headline="Capture Knowledge" icon={BookPlusMultipleIcon}>
 						Drop in an article, meeting notes, or a report. Your AI{" "}
-						<strong>reads it, pulls out what matters</strong>, and weaves it into
-						your wiki, updating related pages as it goes - <strong>all in your Google Drive</strong>.
+						<strong>reads it, pulls out what matters</strong>, and weaves it
+						into your wiki, updating related pages as it goes -{" "}
+						<strong>all in your Google Drive</strong>.
 					</Reason>
-					<Reason headline="Ask questions that stick" icon={MessageQuestionIcon}>
+					<Reason
+						headline="Ask questions that stick"
+						icon={MessageQuestionIcon}
+					>
 						Ask against your wiki and get{" "}
 						<strong>clear answers with sources</strong>. Save useful insights as
 						new pages — so every exploration makes your knowledge base richer.
 					</Reason>
-					<Reason headline="Keep your knowledge sharp" icon={ClipboardCheckIcon}>
+					<Reason
+						headline="Keep your knowledge sharp"
+						icon={ClipboardCheckIcon}
+					>
 						Ask your AI to check for{" "}
 						<strong>outdated facts, missing links, or contradictions</strong>.
-						Your knowledge base stays reliable as it grows — without the bookkeeping burden
-						on you.
+						Your knowledge base stays reliable as it grows — without the
+						bookkeeping burden on you.
 					</Reason>
 				</div>
 			</div>
 		</div>
-	)
+	);
 }

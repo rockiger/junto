@@ -1,2 +1,1 @@
-
-export { Tab, TabList, TabPanel, TabPanels, Tabs } from 'react-aria-components'
+export { Tab, TabList, TabPanel, TabPanels, Tabs } from "react-aria-components";

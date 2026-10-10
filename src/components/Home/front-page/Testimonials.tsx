@@ -1,4 +1,4 @@
-import henryLevins from "static/img/Henry_Levins.jpg"
+import henryLevins from "static/img/Henry_Levins.jpg";
 
 export function Testimonials() {
 	return (
@@ -21,5 +21,5 @@ export function Testimonials() {
 				</cite>
 			</div>
 		</div>
-	)
+	);
 }

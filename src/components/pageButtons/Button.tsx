@@ -1,16 +1,16 @@
-import type { ComponentPropsWithoutRef, ReactNode } from 'react'
-import clsx from 'clsx'
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import clsx from "clsx";
 
-import { IconButton } from 'components/gsuite-components'
+import { IconButton } from "components/gsuite-components";
 
 export type PageButtonProps = Omit<
 	ComponentPropsWithoutRef<typeof IconButton>,
-	'tooltip' | 'selected'
+	"tooltip" | "selected"
 > & {
-	children: ReactNode
-	title?: string
-	active?: boolean
-}
+	children: ReactNode;
+	title?: string;
+	active?: boolean;
+};
 
 export function Button({
 	children,
@@ -19,7 +19,7 @@ export function Button({
 	className,
 	style,
 	title,
-	type = 'button',
+	type = "button",
 	active,
 	...props
 }: PageButtonProps) {
@@ -32,12 +32,12 @@ export function Button({
 			className={clsx(
 				className,
 				active &&
-					'bg-icon-blue-lighter text-accent hover:bg-icon-blue-lighter hover:text-accent',
+					"bg-icon-blue-lighter text-accent hover:bg-icon-blue-lighter hover:text-accent",
 			)}
 			tooltip={title}
 			{...props}
 		>
 			{children}
 		</IconButton>
-	)
+	);
 }

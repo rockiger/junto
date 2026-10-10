@@ -1,21 +1,21 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from "@tanstack/react-router";
 
-import { SharedWithMe } from 'components/SharedWithMe'
-import { useAppStore } from 'store/app-store'
+import { SharedWithMe } from "components/SharedWithMe";
+import { useAppStore } from "store/app-store";
 
-export const Route = createFileRoute('/_app/_dashboard/shared-with-me')({
-    component: SharedWithMeRoute,
-})
+export const Route = createFileRoute("/_app/_dashboard/shared-with-me")({
+	component: SharedWithMeRoute,
+});
 
 function SharedWithMeRoute() {
-    const isCreatingNewFile = useAppStore((s) => s.isCreatingNewFile)
-    const setGoToNewFile = (goToNewFile: boolean) =>
-        useAppStore.setState({ goToNewFile })
+	const isCreatingNewFile = useAppStore((s) => s.isCreatingNewFile);
+	const setGoToNewFile = (goToNewFile: boolean) =>
+		useAppStore.setState({ goToNewFile });
 
-    return (
-        <SharedWithMe
-            isCreatingNewFile={isCreatingNewFile}
-            setGoToNewFile={setGoToNewFile}
-        />
-    )
+	return (
+		<SharedWithMe
+			isCreatingNewFile={isCreatingNewFile}
+			setGoToNewFile={setGoToNewFile}
+		/>
+	);
 }

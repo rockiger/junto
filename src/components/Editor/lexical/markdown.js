@@ -1,51 +1,51 @@
-import { CodeHighlightNode, CodeNode } from '@lexical/code'
-import { AutoLinkNode, LinkNode } from '@lexical/link'
-import { WikiLinkNode, $createWikiLinkNode } from './nodes/WikiLinkNode'
-import { ListItemNode, ListNode } from '@lexical/list'
+import { CodeHighlightNode, CodeNode } from "@lexical/code";
+import { AutoLinkNode, LinkNode } from "@lexical/link";
+import { WikiLinkNode, $createWikiLinkNode } from "./nodes/WikiLinkNode";
+import { ListItemNode, ListNode } from "@lexical/list";
 import {
-    $convertFromMarkdownString,
-    $convertToMarkdownString,
-} from '@lexical/markdown'
-import { HeadingNode, QuoteNode } from '@lexical/rich-text'
-import { TableCellNode, TableNode, TableRowNode } from '@lexical/table'
-import { ImageNode } from './nodes/ImageNode'
-import { ExcalidrawNode } from './nodes/ExcalidrawNode'
-import { LayoutContainerNode } from './nodes/LayoutContainerNode'
-import { LayoutItemNode } from './nodes/LayoutItemNode'
-import { WIKI_TRANSFORMERS } from './transformers'
+	$convertFromMarkdownString,
+	$convertToMarkdownString,
+} from "@lexical/markdown";
+import { HeadingNode, QuoteNode } from "@lexical/rich-text";
+import { TableCellNode, TableNode, TableRowNode } from "@lexical/table";
+import { ImageNode } from "./nodes/ImageNode";
+import { ExcalidrawNode } from "./nodes/ExcalidrawNode";
+import { LayoutContainerNode } from "./nodes/LayoutContainerNode";
+import { LayoutItemNode } from "./nodes/LayoutItemNode";
+import { WIKI_TRANSFORMERS } from "./transformers";
 
 /** All nodes the wiki editor (and headless conversions) need. */
 export const WIKI_NODES = [
-    HeadingNode,
-    QuoteNode,
-    ListNode,
-    ListItemNode,
-    CodeNode,
-    CodeHighlightNode,
-    WikiLinkNode,
-    {
-        replace: LinkNode,
-        with: node =>
-            $createWikiLinkNode(node.getURL(), {
-                rel: node.getRel(),
-                target: node.getTarget(),
-                title: node.getTitle(),
-            }),
-        withKlass: WikiLinkNode,
-    },
-    AutoLinkNode,
-    TableNode,
-    TableRowNode,
-    TableCellNode,
-    ImageNode,
-    ExcalidrawNode,
-    LayoutContainerNode,
-    LayoutItemNode,
-]
+	HeadingNode,
+	QuoteNode,
+	ListNode,
+	ListItemNode,
+	CodeNode,
+	CodeHighlightNode,
+	WikiLinkNode,
+	{
+		replace: LinkNode,
+		with: (node) =>
+			$createWikiLinkNode(node.getURL(), {
+				rel: node.getRel(),
+				target: node.getTarget(),
+				title: node.getTitle(),
+			}),
+		withKlass: WikiLinkNode,
+	},
+	AutoLinkNode,
+	TableNode,
+	TableRowNode,
+	TableCellNode,
+	ImageNode,
+	ExcalidrawNode,
+	LayoutContainerNode,
+	LayoutItemNode,
+];
 
 /** Must run inside editor.update() */
 export function $importWikiMarkdown(markdown) {
-    $convertFromMarkdownString(markdown ?? '', WIKI_TRANSFORMERS)
+	$convertFromMarkdownString(markdown ?? "", WIKI_TRANSFORMERS);
 }
 
 /**
@@ -54,6 +54,6 @@ export function $importWikiMarkdown(markdown) {
  * matching the output of the gwiki converter.
  */
 export function $exportWikiMarkdown() {
-    const markdown = $convertToMarkdownString(WIKI_TRANSFORMERS)
-    return markdown.length ? markdown + '\n' : ''
+	const markdown = $convertToMarkdownString(WIKI_TRANSFORMERS);
+	return markdown.length ? markdown + "\n" : "";
 }

@@ -1,50 +1,50 @@
-import type { IFile } from 'types/app-state'
-import { OVERVIEW_NAME } from 'lib/constants'
+import type { IFile } from "types/app-state";
+import { OVERVIEW_NAME } from "lib/constants";
 
 export {
-    filesUpdaterHelper,
-    filterIsNotArchived,
-    getMetaById,
-    hasChildren,
-    isArchived,
-    isWikiRootFile,
-    isWikiRootFolder,
-}
+	filesUpdaterHelper,
+	filterIsNotArchived,
+	getMetaById,
+	hasChildren,
+	isArchived,
+	isWikiRootFile,
+	isWikiRootFolder,
+};
 
 /**
  * Interp. as the change to a files meta data.
  * Change should consist of properties from IFile.
  */
 type IChange = {
-    id?: string
-    mimeType?: 'application/vnd.google-apps.folder' | 'application/json'
-    name?: string
-    ownedByMe?: boolean
-    parents?: Array<string>
-    properties?: { [key: string]: any }
-    shared?: boolean
-    viewedByMe?: boolean
-    viewedByMeTime?: string
-}
+	id?: string;
+	mimeType?: "application/vnd.google-apps.folder" | "application/json";
+	name?: string;
+	ownedByMe?: boolean;
+	parents?: Array<string>;
+	properties?: { [key: string]: any };
+	shared?: boolean;
+	viewedByMe?: boolean;
+	viewedByMeTime?: string;
+};
 
 /**
  * @deprecated Use patchFileCaches from lib/query/files-cache instead.
  */
 export const filesUpdater = (
-    change: IChange,
-    global: { initialFiles: IFile[]; files: IFile[] },
-    id: string,
+	change: IChange,
+	global: { initialFiles: IFile[]; files: IFile[] },
+	id: string,
 ) => {
-    const initialFiles = filesUpdaterHelper(change, global.initialFiles, id)
-    const hasFileInSearchResults = global.files.some((item) => item.id === id)
-    const files = hasFileInSearchResults
-        ? filesUpdaterHelper(change, global.files, id)
-        : global.files
-    return {
-        files,
-        initialFiles,
-    }
-}
+	const initialFiles = filesUpdaterHelper(change, global.initialFiles, id);
+	const hasFileInSearchResults = global.files.some((item) => item.id === id);
+	const files = hasFileInSearchResults
+		? filesUpdaterHelper(change, global.files, id)
+		: global.files;
+	return {
+		files,
+		initialFiles,
+	};
+};
 
 /**
  * Helper function for filesUpdater
@@ -54,26 +54,26 @@ export const filesUpdater = (
  * @param id - the file to update
  */
 const filesUpdaterHelper = (change: IChange, files: IFile[], id: string) => {
-    return files.map((item) => {
-        if (item.id === id) {
-            const now = new Date().toISOString()
-            return {
-                ...item,
-                ...change,
-                modifiedByMeTime: now,
-                modifiedTime: now,
-            }
-        } else {
-            return item
-        }
-    })
-}
+	return files.map((item) => {
+		if (item.id === id) {
+			const now = new Date().toISOString();
+			return {
+				...item,
+				...change,
+				modifiedByMeTime: now,
+				modifiedTime: now,
+			};
+		} else {
+			return item;
+		}
+	});
+};
 
 function filterIsNotArchived(files: IFile[]) {
-    const filtered = files.filter((file: IFile) => {
-        return !isArchived(file)
-    })
-    return filtered
+	const filtered = files.filter((file: IFile) => {
+		return !isArchived(file);
+	});
+	return filtered;
 }
 
 /**
@@ -82,10 +82,10 @@ function filterIsNotArchived(files: IFile[]) {
  * @param files the list of files where the the meta information are retrieved from
  * @returns the meta information ot the file
  */
-function getMetaById(fileId: String, files: Array<IFile>): IFile | null {
-    const meta = files.find((el: IFile) => el.id === fileId)
-    if (meta) return meta
-    return null
+function getMetaById(fileId: string, files: Array<IFile>): IFile | null {
+	const meta = files.find((el: IFile) => el.id === fileId);
+	if (meta) return meta;
+	return null;
 }
 
 /**
@@ -94,33 +94,32 @@ function getMetaById(fileId: String, files: Array<IFile>): IFile | null {
  * @param files - the files to check
  */
 function hasChildren(fileId: string, files: IFile[]) {
-    const folder = files.find((file) => file.name === fileId)
-    if (folder) {
-        return Boolean(
-            files.filter(
-                (file) => file.parents && file.parents.includes(folder.id),
-            ).length,
-        )
-    }
-    return false
+	const folder = files.find((file) => file.name === fileId);
+	if (folder) {
+		return Boolean(
+			files.filter((file) => file.parents && file.parents.includes(folder.id))
+				.length,
+		);
+	}
+	return false;
 }
 
-function hasProperty(file: IFile, property: string, question: any = 'true') {
-    return Boolean(
-        file.properties &&
-            file.properties[property] &&
-            file.properties[property] === question,
-    )
+function hasProperty(file: IFile, property: string, question: any = "true") {
+	return Boolean(
+		file.properties &&
+			file.properties[property] &&
+			file.properties[property] === question,
+	);
 }
 
 function isArchived(file: IFile) {
-    const result = hasProperty(file, 'isArchived')
-    return result
+	const result = hasProperty(file, "isArchived");
+	return result;
 }
 
 function isWikiRootFile(file: IFile) {
-    return file.name === OVERVIEW_NAME
+	return file.name === OVERVIEW_NAME;
 }
 function isWikiRootFolder(folder: IFile) {
-    return hasProperty(folder, 'wikiRoot')
+	return hasProperty(folder, "wikiRoot");
 }

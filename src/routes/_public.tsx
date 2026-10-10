@@ -1,7 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from "@tanstack/react-router";
 
-import PublicLayout from 'components/layouts/PublicLayout'
+import PublicLayout from "components/layouts/PublicLayout";
 
-export const Route = createFileRoute('/_public')({
-    component: PublicLayout,
-})
+export const Route = createFileRoute("/_public")({
+	component: PublicLayout,
+});

@@ -13,7 +13,7 @@
         <!-- Official gtag snippet (classic script). Must not go through the Vite module
              pipeline — gtag.js requires a real `Arguments` object on dataLayer.push. -->
         <script>
-            (function () {
+            (() => {
                 if ("%MODE%" !== "production") return;
                 var id = "%VITE_GA_MEASUREMENT_ID%";
                 if (!id || id.indexOf("G-") !== 0) return;

@@ -1,13 +1,13 @@
 //@ts-check
-import ReactModal from 'react-modal'
-import clsx from 'clsx'
-import CloseIcon from 'mdi-react/CloseIcon'
+import ReactModal from "react-modal";
+import clsx from "clsx";
+import CloseIcon from "mdi-react/CloseIcon";
 
-import IconButton from '../icon-button'
-import s from './modal.module.scss'
+import IconButton from "../icon-button";
+import s from "./modal.module.scss";
 
-export { Modal }
-export default Modal
+export { Modal };
+export default Modal;
 /**
  * @typedef ModalProps
  * @property {any[]} [buttons]
@@ -23,42 +23,40 @@ export default Modal
  * @param {ModalProps} props
  */
 function Modal({
-    buttons,
-    children,
-    onClose,
-    fullHeight = false,
-    isOpen,
-    maxWidth = false,
-    title,
-    ...rest
+	buttons,
+	children,
+	onClose,
+	fullHeight = false,
+	isOpen,
+	maxWidth = false,
+	title,
+	...rest
 }) {
-    ReactModal.setAppElement('#root')
+	ReactModal.setAppElement("#root");
 
-    return (
-        <ReactModal
-            {...rest}
-            isOpen={isOpen}
-            contentLabel="onRequestClose Example"
-            onRequestClose={onClose}
-            className={clsx(s.Modal, {
-                [s.Modal__fullHeight]: fullHeight,
-                [s[`Modal__${maxWidth}`]]: maxWidth,
-            })}
-            overlayClassName={s.Overlay}
-        >
-            <div className={s.Modal_header}>
-                <div className={s.Modal_header_title}>{title}</div>
-                <IconButton onClick={onClose}>
-                    <CloseIcon />
-                </IconButton>
-            </div>
-            <div className={s.Modal_sidebar}></div>
-            <div className={s.Modal_content}>{children}</div>
-            {buttons && (
-                <div className={s.Modal_footer}>
-                    {buttons.map(button => button)}
-                </div>
-            )}
-        </ReactModal>
-    )
+	return (
+		<ReactModal
+			{...rest}
+			isOpen={isOpen}
+			contentLabel="onRequestClose Example"
+			onRequestClose={onClose}
+			className={clsx(s.Modal, {
+				[s.Modal__fullHeight]: fullHeight,
+				[s[`Modal__${maxWidth}`]]: maxWidth,
+			})}
+			overlayClassName={s.Overlay}
+		>
+			<div className={s.Modal_header}>
+				<div className={s.Modal_header_title}>{title}</div>
+				<IconButton onClick={onClose}>
+					<CloseIcon />
+				</IconButton>
+			</div>
+			<div className={s.Modal_sidebar}></div>
+			<div className={s.Modal_content}>{children}</div>
+			{buttons && (
+				<div className={s.Modal_footer}>{buttons.map((button) => button)}</div>
+			)}
+		</ReactModal>
+	);
 }

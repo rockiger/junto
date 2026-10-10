@@ -1,31 +1,35 @@
-import ButtonUntyped from 'components/gsuite-components/button'
-import IconButton from 'components/gsuite-components/icon-button'
-import { useGoogleAuth } from 'lib/googleAuth'
-import LogoutIcon from 'mdi-react/LogoutIcon'
-import PropTypes from 'prop-types'
-import type { ComponentType, MouseEvent } from 'react'
+import ButtonUntyped from "components/gsuite-components/button";
+import IconButton from "components/gsuite-components/icon-button";
+import { useGoogleAuth } from "lib/googleAuth";
+import LogoutIcon from "mdi-react/LogoutIcon";
+import PropTypes from "prop-types";
+import type { ComponentType, MouseEvent } from "react";
 
-import { Event } from './Tracking'
+import { Event } from "./Tracking";
 
-const Button = ButtonUntyped as unknown as ComponentType<Record<string, unknown>>
+const Button = ButtonUntyped as unknown as ComponentType<
+	Record<string, unknown>
+>;
 
 type GoogleLoginProps = {
-	buttonText?: string
-}
+	buttonText?: string;
+};
 
-export default function GoogleLogin({ buttonText = 'Login with Google' }: GoogleLoginProps) {
-	const { isSignedIn, signIn, signOut, isReady } = useGoogleAuth()
+export default function GoogleLogin({
+	buttonText = "Login with Google",
+}: GoogleLoginProps) {
+	const { isSignedIn, signIn, signOut, isReady } = useGoogleAuth();
 
 	const handleAuthClick = () => {
-		signIn()
-		Event('Header', 'Sign In Button', '')
-	}
+		signIn();
+		Event("Header", "Sign In Button", "");
+	};
 
 	const handleSignoutClick = (event: MouseEvent) => {
-		signOut()
-		event.preventDefault()
-		Event('Header', 'Sign Out Button', '')
-	}
+		signOut();
+		event.preventDefault();
+		Event("Header", "Sign Out Button", "");
+	};
 
 	if (isSignedIn) {
 		return (
@@ -36,7 +40,7 @@ export default function GoogleLogin({ buttonText = 'Login with Google' }: Google
 			>
 				<LogoutIcon />
 			</IconButton>
-		)
+		);
 	}
 
 	return (
@@ -50,12 +54,12 @@ export default function GoogleLogin({ buttonText = 'Login with Google' }: Google
 				disabled={!isReady}
 				onClick={handleAuthClick}
 			>
-				{buttonText ?? 'Login with Google'}
+				{buttonText ?? "Login with Google"}
 			</Button>
 		</span>
-	)
+	);
 }
 
 GoogleLogin.propTypes = {
 	buttonText: PropTypes.node,
-}
+};

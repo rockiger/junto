@@ -1,7 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from "@tanstack/react-router";
 
-import DashboardLayout from 'components/layouts/DashboardLayout'
+import DashboardLayout from "components/layouts/DashboardLayout";
 
-export const Route = createFileRoute('/_app/_dashboard')({
-    component: DashboardLayout,
-})
+export const Route = createFileRoute("/_app/_dashboard")({
+	component: DashboardLayout,
+});

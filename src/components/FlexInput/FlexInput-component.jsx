@@ -24,7 +24,7 @@ export const FlexInputComponent = React.forwardRef((props, ref) => {
 					placeholder={placeholder}
 					ref={ref}
 					style={{
-						fieldSizing: 'content',
+						fieldSizing: "content",
 					}}
 					value={value}
 				/>

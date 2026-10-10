@@ -1,17 +1,23 @@
-import React from 'react'
-import { SelectionIndicator } from 'react-aria-components'
+import React from "react";
+import { SelectionIndicator } from "react-aria-components";
 
-import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'components/gsuite-components'
+import {
+	Tab,
+	TabList,
+	TabPanel,
+	TabPanels,
+	Tabs,
+} from "components/gsuite-components";
 
-import { FulcrumFaq } from './fulcrum-faq'
-import { EditorShortcuts } from './editor-shortcuts'
-import { MarkdownCompletions } from './markdown-completions'
-import { GlobalShortcuts } from './global-shortcuts'
+import { FulcrumFaq } from "./fulcrum-faq";
+import { EditorShortcuts } from "./editor-shortcuts";
+import { MarkdownCompletions } from "./markdown-completions";
+import { GlobalShortcuts } from "./global-shortcuts";
 
 const helpTabClassName =
-	'relative flex w-full cursor-pointer flex-col items-stretch py-0 text-left text-fg-muted outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent/35 data-focus-visible:ring-offset-2 data-selected:font-medium data-selected:text-tab-selected'
+	"relative flex w-full cursor-pointer flex-col items-stretch py-0 text-left text-fg-muted outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent/35 data-focus-visible:ring-offset-2 data-selected:font-medium data-selected:text-tab-selected";
 
-export { HelpDialogContent }
+export { HelpDialogContent };
 export default function HelpDialogContent({ setIsOpen, isOpen }) {
 	return (
 		<Tabs orientation="vertical" className="flex min-h-0 w-full gap-0">
@@ -52,5 +58,5 @@ export default function HelpDialogContent({ setIsOpen, isOpen }) {
 				</TabPanel>
 			</TabPanels>
 		</Tabs>
-	)
+	);
 }

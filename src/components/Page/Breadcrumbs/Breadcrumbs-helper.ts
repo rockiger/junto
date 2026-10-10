@@ -1,8 +1,12 @@
-import { IFile, IFileOrNull } from 'types/app-state'
-import { EXT, FOLDER_NAME, OVERVIEW_NAME } from 'lib/constants'
-import { getMetaById, isArchived, isWikiRootFolder as isWikiRoot } from 'lib/helper'
+import type { IFile, IFileOrNull } from "types/app-state";
+import { EXT, FOLDER_NAME, OVERVIEW_NAME } from "lib/constants";
+import {
+	getMetaById,
+	isArchived,
+	isWikiRootFolder as isWikiRoot,
+} from "lib/helper";
 
-export { getMetaById, getParents, getBreadcrumbName }
+export { getMetaById, getParents, getBreadcrumbName };
 /**
  * Constructs an array of parent files of a given file. A parent file is the file
  * where the id of the file is equal to the name of the parent folder of the
@@ -12,12 +16,12 @@ export { getMetaById, getParents, getBreadcrumbName }
  * @returns the list of parents ordered with the farthest parent first
  */
 function getParents(file: IFileOrNull, files: Array<IFile>): Array<IFile> {
-    // The overview of a wiki shouldn't have a parent
-    if (!file || file.name === OVERVIEW_NAME || !file.parents) return []
-    const parentFolder = getMetaById(file.parents[0], files)
-    const parentFile = getBreadcrumbName(parentFolder, files)
-    if (!parentFolder || !parentFile) return []
-    return [...getParents(parentFolder, files), parentFile]
+	// The overview of a wiki shouldn't have a parent
+	if (!file || file.name === OVERVIEW_NAME || !file.parents) return [];
+	const parentFolder = getMetaById(file.parents[0], files);
+	const parentFile = getBreadcrumbName(parentFolder, files);
+	if (!parentFolder || !parentFile) return [];
+	return [...getParents(parentFolder, files), parentFile];
 }
 
 /**
@@ -29,50 +33,50 @@ function getParents(file: IFileOrNull, files: Array<IFile>): Array<IFile> {
  * @returns the file to which the name of the file should be derived from
  */
 function getBreadcrumbName(folder: IFileOrNull, files: Array<IFile>) {
-    if (!folder) return null
-    if (isPersonalRoot(folder)) {
-        return findPersonalWikiRootFile(files, folder)
-    }
-    if (isWikiRoot(folder)) {
-        return findWikiRootFile(files, folder)
-    }
-    const result = findWikiFile(files, folder)
-    // if the folder doesn't have a corresponding file, it must be
-    // a root folder
-    return result ? result : folder
+	if (!folder) return null;
+	if (isPersonalRoot(folder)) {
+		return findPersonalWikiRootFile(files, folder);
+	}
+	if (isWikiRoot(folder)) {
+		return findWikiRootFile(files, folder);
+	}
+	const result = findWikiFile(files, folder);
+	// if the folder doesn't have a corresponding file, it must be
+	// a root folder
+	return result ? result : folder;
 }
 
 function findWikiFile(files: IFile[], folder: IFile) {
-    return files.find((el) => el.id === folder.name)
+	return files.find((el) => el.id === folder.name);
 }
 
 function findWikiRootFile(files: IFile[], folder: IFile) {
-    const result = files.find(
-        (el) =>
-            el.name === OVERVIEW_NAME &&
-            el.parents.includes(folder.id) &&
-            el.properties &&
-            el.properties.pageName === folder.name
-    )
-    return result
+	const result = files.find(
+		(el) =>
+			el.name === OVERVIEW_NAME &&
+			el.parents.includes(folder.id) &&
+			el.properties &&
+			el.properties.pageName === folder.name,
+	);
+	return result;
 }
 
 function findPersonalWikiRootFile(files: IFile[], folder: IFile) {
-    const result = files.find(
-        (el) => el.name === OVERVIEW_NAME && el.parents.includes(folder.id)
-    )
-    return result
+	const result = files.find(
+		(el) => el.name === OVERVIEW_NAME && el.parents.includes(folder.id),
+	);
+	return result;
 }
 
 function isPersonalRoot(folder: IFile) {
-    return folder.name === FOLDER_NAME
+	return folder.name === FOLDER_NAME;
 }
 
 export function getChildren(parent: IFile, files: IFile[]) {
-    const folderId = getParentFolderId(parent, files)
-    return filterChildFiles(folderId, files).filter((el: IFile) =>
-        shouldFileDisplay(el, folderId),
-    )
+	const folderId = getParentFolderId(parent, files);
+	return filterChildFiles(folderId, files).filter((el: IFile) =>
+		shouldFileDisplay(el, folderId),
+	);
 }
 
 /**
@@ -83,17 +87,16 @@ export function getChildren(parent: IFile, files: IFile[]) {
  * @returns {string | null}
  */
 export function getParentFolderId(file: IFile, files: IFile[]) {
-    if (file.name === OVERVIEW_NAME) {
-        return file.parents[0] ?? ''
-    } else {
-        const folder = files.find((el: IFile) => el.name === file.id)
-    if (folder) {
-        return folder.id
-    }
+	if (file.name === OVERVIEW_NAME) {
+		return file.parents[0] ?? "";
+	} else {
+		const folder = files.find((el: IFile) => el.name === file.id);
+		if (folder) {
+			return folder.id;
+		}
+	}
+	return "";
 }
-    return ''
-}
-
 
 /**
  *
@@ -102,17 +105,17 @@ export function getParentFolderId(file: IFile, files: IFile[]) {
  * @returns {any[]}
  */
 export function filterChildFiles(folderId: string, files: IFile[]) {
-    if (folderId)
-        return files.filter((file: IFile) => {
-            try {
-                return file.parents && file.parents.includes(folderId)
-            } catch (err) {
-                console.error(err)
-                console.log(file)
-                return false
-            }
-        })
-    return []
+	if (folderId)
+		return files.filter((file: IFile) => {
+			try {
+				return file.parents && file.parents.includes(folderId);
+			} catch (err) {
+				console.error(err);
+				console.log(file);
+				return false;
+			}
+		});
+	return [];
 }
 
 /**
@@ -121,25 +124,25 @@ export function filterChildFiles(folderId: string, files: IFile[]) {
  * @param {string} parentId
  */
 export function shouldFileDisplay(file: IFile, parentId: string) {
-    const { name, parents, trashed } = file
-    return (
-        name !== OVERVIEW_NAME &&
-        name.endsWith(EXT) &&
-        parents &&
-        parents.includes(parentId) &&
-        trashed === false &&
-        !isArchived(file)
-    )
+	const { name, parents, trashed } = file;
+	return (
+		name !== OVERVIEW_NAME &&
+		name.endsWith(EXT) &&
+		parents &&
+		parents.includes(parentId) &&
+		trashed === false &&
+		!isArchived(file)
+	);
 }
 
 export function sortFilesByName(files: IFile[]) {
-    return files.sort((a: IFile, b: IFile) => {
-        if (a.name < b.name) {
-            return -1
-        }
-        if (a.name > b.name) {
-            return 1
-        }
-        return 0
-    })
+	return files.sort((a: IFile, b: IFile) => {
+		if (a.name < b.name) {
+			return -1;
+		}
+		if (a.name > b.name) {
+			return 1;
+		}
+		return 0;
+	});
 }

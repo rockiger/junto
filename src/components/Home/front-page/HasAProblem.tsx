@@ -1,21 +1,25 @@
-import { Event } from "components/Tracking"
-import { useGoogleAuth } from "lib/googleAuth"
-import assistant from "static/img/assistant_small.webp"
-import { GoogleButton } from "./GoogleButton"
+import { Event } from "components/Tracking";
+import { useGoogleAuth } from "lib/googleAuth";
+import assistant from "static/img/assistant_small.webp";
+import { GoogleButton } from "./GoogleButton";
 
 export function HasAProblem() {
-	const { signIn } = useGoogleAuth()
+	const { signIn } = useGoogleAuth();
 
 	return (
 		<div className="mx-auto -mt-2 max-w-7xl py-12 px-8 sm:py-20 sm:px-[6%]">
 			<div className="mx-auto flex items-center max-w-7xl flex-col lg:-mx-6 lg:-mt-6 lg:flex-row">
 				<div className="contents mx-auto max-w-[640px] grow-1 shrink-0 flex-col justify-center py-6 space-y-4 text-center lg:flex lg:px-6 lg:text-left">
 					<h2 className="text-2xl font-medium order-1">
-						Your knowledge management should make you look smart.</h2>
-					<h2 className="text-2xl font-medium order-1"> Like an
-						assistant that always has your back.
+						Your knowledge management should make you look smart.
 					</h2>
-					<p className="order-3">Have you felt frustrated by your note-taking app?</p>
+					<h2 className="text-2xl font-medium order-1">
+						{" "}
+						Like an assistant that always has your back.
+					</h2>
+					<p className="order-3">
+						Have you felt frustrated by your note-taking app?
+					</p>
 					<ul className="mt-0 list-disc order-3 pl-6 text-left">
 						<li>Did you endlessly look for a note you have written?</li>
 						<li>Created time-consuming documents nobody looked at again?</li>
@@ -26,10 +30,11 @@ export function HasAProblem() {
 						</li>
 						<li>Never came back to that great idea you wrote down?</li>
 					</ul>
-					<GoogleButton className="order-3 mt-4 w-fit"
+					<GoogleButton
+						className="order-3 mt-4 w-fit"
 						onClick={() => {
-							Event("Frontpage", "GoogleButton", "HasAProblem")
-							signIn()
+							Event("Frontpage", "GoogleButton", "HasAProblem");
+							signIn();
 						}}
 					/>
 				</div>
@@ -42,5 +47,5 @@ export function HasAProblem() {
 				</div>
 			</div>
 		</div>
-	)
+	);
 }

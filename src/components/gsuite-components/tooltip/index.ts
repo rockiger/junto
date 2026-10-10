@@ -1,2 +1,2 @@
-export { default, Tooltip, tooltipSurfaceClass } from './tooltip'
-export type { TooltipProps } from './tooltip'
+export { default, Tooltip, tooltipSurfaceClass } from "./tooltip";
+export type { TooltipProps } from "./tooltip";

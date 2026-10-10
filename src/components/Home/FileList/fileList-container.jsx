@@ -1,12 +1,12 @@
 // @ts-check
-import _ from 'lib/helper/globals'
-import { useFileTree } from 'lib/query/files-queries'
-import { useRouterState } from '@tanstack/react-router'
+import _ from "lib/helper/globals";
+import { useFileTree } from "lib/query/files-queries";
+import { useRouterState } from "@tanstack/react-router";
 
-import FileListComponent from './fileList-component'
+import FileListComponent from "./fileList-component";
 
-export { FileList }
-export default FileList
+export { FileList };
+export default FileList;
 
 /** @typedef {'viewedByMeTime' | 'modifiedByMeTime' | 'sharedWithMeTime'} SortBy */
 
@@ -40,24 +40,23 @@ function FileList({
 	sortBy,
 	setSortBy,
 	title,
-	tableMiddleColumn = 'reason-suggested',
+	tableMiddleColumn = "reason-suggested",
 	locationLookupFiles,
 }) {
-	const { isFetching, data: treeData } = useFileTree()
+	const { isFetching, data: treeData } = useFileTree();
 	const searchTerm = useRouterState({
 		select: (s) => {
-			const params = new URLSearchParams(s.location.searchStr)
-			return params.get('q')?.trim() ?? ''
+			const params = new URLSearchParams(s.location.searchStr);
+			return params.get("q")?.trim() ?? "";
 		},
-	})
-	const isLoading =
-		_.isEmpty(files) && isFetching && !treeData?.length
+	});
+	const isLoading = _.isEmpty(files) && isFetching && !treeData?.length;
 
 	return (
 		<FileListComponent
 			emptyIcon={emptyIcon}
 			emptyMessage={
-				searchTerm ? 'None of your files matched this search.' : emptyMessage
+				searchTerm ? "None of your files matched this search." : emptyMessage
 			}
 			emptySubline={emptySubline}
 			files={files}
@@ -65,10 +64,10 @@ function FileList({
 			isLoading={isLoading}
 			searchTerm={searchTerm}
 			setSortBy={setSortBy}
-			sortBy={sortBy ?? 'modifiedByMeTime'}
+			sortBy={sortBy ?? "modifiedByMeTime"}
 			tableMiddleColumn={tableMiddleColumn}
 			title={title}
 			locationLookupFiles={locationLookupFiles}
 		/>
-	)
+	);
 }

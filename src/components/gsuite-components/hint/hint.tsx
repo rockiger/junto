@@ -1,12 +1,12 @@
-import _ from 'lib/helper/globals'
-import React from 'react'
-import s from './hint.module.scss'
+import _ from "lib/helper/globals";
+import type React from "react";
+import s from "./hint.module.scss";
 
 export interface HintData {
-    unread: boolean
-    message: string
-    rank: number
-    title: string
+	unread: boolean;
+	message: string;
+	rank: number;
+	title: string;
 }
 
 /**
@@ -29,31 +29,31 @@ export interface HintData {
  *      }
  */
 export interface HintMap {
-    [key: string]: { [key: string]: HintData }
+	[key: string]: { [key: string]: HintData };
 }
 
 export interface HintMapAppConfig {
-    [key: string]: { [key: string]: { unread: boolean } }
+	[key: string]: { [key: string]: { unread: boolean } };
 }
 
 interface Props {
-    children: React.ReactNode
-    /**
-     * The identifier of the hint.
-     */
-    id: string
-    /**
-     * The area of the app where the hint should be shown.
-     * ex. page
-     */
-    scope: string
+	children: React.ReactNode;
+	/**
+	 * The identifier of the hint.
+	 */
+	id: string;
+	/**
+	 * The area of the app where the hint should be shown.
+	 * ex. page
+	 */
+	scope: string;
 }
 
 export const Hint = ({ children }: Props) => {
-    return (
-        <div className={s.hint__wrapper_outer}>
-            {children}
-            {/* {show && (
+	return (
+		<div className={s.hint__wrapper_outer}>
+			{children}
+			{/* {show && (
                 <div className={s.hint__wrapper_in{show && (
                 <div className={s.hint__wrapper_inner}>
                     <TooltipBase
@@ -148,16 +148,16 @@ export const Hint = ({ children }: Props) => {
     )
 }
                     */}
-        </div >
-    )
-}
+		</div>
+	);
+};
 
 export const emptyHint = (): HintData => ({
-    message: '',
-    rank: -1,
-    title: '',
-    unread: false,
-})
+	message: "",
+	rank: -1,
+	title: "",
+	unread: false,
+});
 
 /**
  * Consume an hints object and an id to decide if the current
@@ -167,23 +167,23 @@ export const emptyHint = (): HintData => ({
  * @returns boolean
  */
 export const showHint = (
-    currentId: string,
-    scopedHints: { [key: string]: HintData },
-    showedHints: number
+	currentId: string,
+	scopedHints: { [key: string]: HintData },
+	showedHints: number,
 ) => {
-    if (showedHints >= 3) {
-        return false
-    }
-    return _.thread(
-        scopedHints,
-        _.keys,
-        [_.map, (el: string) => ({ ...scopedHints[el], id: el })],
-        [_.filter, ['unread', true]],
-        [_.sortBy, ['rank', 'title', 'message']],
-        [_.findIndex, ['id', currentId]],
-        [(pos: number) => pos === 0]
-    )
-}
+	if (showedHints >= 3) {
+		return false;
+	}
+	return _.thread(
+		scopedHints,
+		_.keys,
+		[_.map, (el: string) => ({ ...scopedHints[el], id: el })],
+		[_.filter, ["unread", true]],
+		[_.sortBy, ["rank", "title", "message"]],
+		[_.findIndex, ["id", currentId]],
+		[(pos: number) => pos === 0],
+	);
+};
 
 /**
  * Consume a HintMap and a HintMapAppConfig and updates the HintMap
@@ -193,14 +193,14 @@ export const showHint = (
  * @returns the newly created HintMap
  */
 export const mergeHintData = (
-    hints: HintMap,
-    hintsAppData: HintMapAppConfig
+	hints: HintMap,
+	hintsAppData: HintMapAppConfig,
 ) => {
-    if (_.isEmpty(hints) || _.isEmpty(hintsAppData)) {
-        return hints
-    }
-    return _.merge(hints, hintsAppData)
-}
+	if (_.isEmpty(hints) || _.isEmpty(hintsAppData)) {
+		return hints;
+	}
+	return _.merge(hints, hintsAppData);
+};
 
 /**
  * Consumes a HintMap the scope and the id. If the right path is found,
@@ -212,15 +212,15 @@ export const mergeHintData = (
  * @returns
  */
 export const makeHintRead = (
-    hints: HintMap,
-    id: string,
-    scope: string
+	hints: HintMap,
+	id: string,
+	scope: string,
 ): HintMap => {
-    if (_.has(hints, `${scope}.${id}.unread`)) {
-        return _.set(hints, `${scope}.${id}.unread`, false)
-    }
-    return hints
-}
+	if (_.has(hints, `${scope}.${id}.unread`)) {
+		return _.set(hints, `${scope}.${id}.unread`, false);
+	}
+	return hints;
+};
 
 /**
  * Consumes a HintMapAppConfig, a HintMap, the scope and the id. If the
@@ -233,44 +233,44 @@ export const makeHintRead = (
  * @returns
  */
 export const makeHintConfigRead = (
-    hintAppConfig: HintMapAppConfig,
-    hints: HintMap,
-    id: string,
-    scope: string
+	hintAppConfig: HintMapAppConfig,
+	hints: HintMap,
+	id: string,
+	scope: string,
 ): HintMapAppConfig => {
-    if (_.has(hints, `${scope}.${id}.unread`)) {
-        return _.set(hintAppConfig, `${scope}.${id}.unread`, false)
-    }
-    return hintAppConfig
-}
+	if (_.has(hints, `${scope}.${id}.unread`)) {
+		return _.set(hintAppConfig, `${scope}.${id}.unread`, false);
+	}
+	return hintAppConfig;
+};
 
 export const hintMap2HintMapAppConfig = (hints: HintMap): HintMapAppConfig => {
-    const hintMap2HintMapAppConfigHelper = (scopeHints: {
-        [key: string]: HintData
-    }) =>
-        _.reduce(
-            scopeHints,
-            (acc, val, key) => {
-                const isRead = !val.unread
-                if (isRead) {
-                    return { ...acc, [key]: { unread: false } }
-                } else {
-                    return acc
-                }
-            },
-            {}
-        )
+	const hintMap2HintMapAppConfigHelper = (scopeHints: {
+		[key: string]: HintData;
+	}) =>
+		_.reduce(
+			scopeHints,
+			(acc, val, key) => {
+				const isRead = !val.unread;
+				if (isRead) {
+					return { ...acc, [key]: { unread: false } };
+				} else {
+					return acc;
+				}
+			},
+			{},
+		);
 
-    return _.reduce(
-        hints,
-        (acc, val, key) => {
-            const scopeConfig = hintMap2HintMapAppConfigHelper(val)
-            if (_.isEmpty(scopeConfig)) {
-                return acc
-            } else {
-                return { ...acc, [key]: scopeConfig }
-            }
-        },
-        {}
-    )
-}
+	return _.reduce(
+		hints,
+		(acc, val, key) => {
+			const scopeConfig = hintMap2HintMapAppConfigHelper(val);
+			if (_.isEmpty(scopeConfig)) {
+				return acc;
+			} else {
+				return { ...acc, [key]: scopeConfig };
+			}
+		},
+		{},
+	);
+};

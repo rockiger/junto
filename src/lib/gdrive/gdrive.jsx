@@ -80,8 +80,8 @@ export function init() {
  */
 export function listAppDataFiles() {
 	return new Promise((resolve, _reject) => {
-		getGapi().client.drive.files
-			.list({
+		getGapi()
+			.client.drive.files.list({
 				spaces: "appDataFolder",
 				fields: "nextPageToken, files(id, name)",
 				pageSize: 100,
@@ -106,8 +106,8 @@ export function listFiles(searchTerm = "", orderBy = "") {
 		order = orderBy;
 	}
 	return new Promise((resolve, _reject) => {
-		getGapi().client.drive.files
-			.list({
+		getGapi()
+			.client.drive.files.list({
 				corpora: "allDrives",
 				pageSize: 100,
 				fields: `files(${fileFields}), nextPageToken`,
@@ -238,17 +238,19 @@ export async function createFile({
 			// create permission
 			const domain = getDomainOfCurrentUser();
 			// eslint-disable-next-line
-			const _permissionResult = await getGapi().client.drive.permissions.create({
-				fields: "*",
-				fileId: file.id,
-				resource: {
-					allowFileDiscovery: true,
-					domain,
-					role: "fileOrganizer",
-					type: "domain",
+			const _permissionResult = await getGapi().client.drive.permissions.create(
+				{
+					fields: "*",
+					fileId: file.id,
+					resource: {
+						allowFileDiscovery: true,
+						domain,
+						role: "fileOrganizer",
+						type: "domain",
+					},
+					supportsAllDrives,
 				},
-				supportsAllDrives,
-			});
+			);
 		}
 
 		return response.result.id;
@@ -302,17 +304,19 @@ export async function createNewWiki({
 			// create permission
 			const domain = getDomainOfCurrentUser();
 			// eslint-disable-next-line
-			const _permissionResult = await getGapi().client.drive.permissions.create({
-				fields: "*",
-				fileId: folder.id,
-				resource: {
-					allowFileDiscovery: true,
-					domain,
-					role: "fileOrganizer",
-					type: "domain",
+			const _permissionResult = await getGapi().client.drive.permissions.create(
+				{
+					fields: "*",
+					fileId: folder.id,
+					resource: {
+						allowFileDiscovery: true,
+						domain,
+						role: "fileOrganizer",
+						type: "domain",
+					},
+					supportsAllDrives,
 				},
-				supportsAllDrives,
-			});
+			);
 		}
 		return folder;
 	} catch (err) {
@@ -359,8 +363,8 @@ export function createFileWithContent(name, ifid, data) {
 		close_delim;
 
 	return new Promise((resolve, _reject) => {
-		getGapi().client
-			.request({
+		getGapi()
+			.client.request({
 				path: driveUploadPath,
 				method: "POST",
 				params: {
@@ -537,8 +541,8 @@ export async function uploadBinaryFile({
  */
 export function getFileDescription(driveId) {
 	return new Promise((resolve, _reject) => {
-		getGapi().client.drive.files
-			.get({
+		getGapi()
+			.client.drive.files.get({
 				fileId: driveId,
 				fields: fileFields,
 				includeItemsFromAllDrives: true,
@@ -590,8 +594,8 @@ export function downloadFile(driveId) {
 	return withAuthRetry(
 		() =>
 			new Promise((resolve, reject) => {
-				getGapi().client.drive.files
-					.get({
+				getGapi()
+					.client.drive.files.get({
 						fileId: driveId,
 						alt: "media",
 					})
@@ -611,8 +615,8 @@ export function downloadFile(driveId) {
  */
 export function renameFile(driveId, newName, supportsAllDrives = true) {
 	return new Promise((resolve, reject) => {
-		getGapi().client.drive.files
-			.update({
+		getGapi()
+			.client.drive.files.update({
 				fileId: driveId,
 				name: newName,
 				fields: fileFields,
@@ -636,8 +640,8 @@ export function renameFile(driveId, newName, supportsAllDrives = true) {
  */
 export function updateMetadata(driveId, metadata) {
 	return new Promise((resolve, reject) => {
-		getGapi().client.drive.files
-			.update({
+		getGapi()
+			.client.drive.files.update({
 				fileId: driveId,
 				...metadata,
 				fields: fileFields,
@@ -662,8 +666,8 @@ export function updateMetadata(driveId, metadata) {
  */
 export function moveFile(driveId, sourceId, targetId) {
 	return new Promise((resolve, reject) => {
-		getGapi().client.drive.files
-			.update({
+		getGapi()
+			.client.drive.files.update({
 				fileId: driveId,
 				removeParents: sourceId,
 				addParents: targetId,
@@ -687,8 +691,8 @@ export function moveFile(driveId, sourceId, targetId) {
  */
 export function deleteFile(driveId) {
 	return new Promise((resolve, reject) => {
-		getGapi().client.drive.files
-			.delete({
+		getGapi()
+			.client.drive.files.delete({
 				fileId: driveId,
 			})
 			.then(resolve, reject);
@@ -705,8 +709,8 @@ export function deleteFile(driveId) {
  */
 export function deleteRevision(fileId, revisionId) {
 	return new Promise((resolve, reject) => {
-		getGapi().client.drive.revisions
-			.delete({
+		getGapi()
+			.client.drive.revisions.delete({
 				fileId,
 				revisionId,
 			})
@@ -727,8 +731,8 @@ export function updateFile(driveId, newData, supportsAllDrives = true) {
 	return withAuthRetry(
 		() =>
 			new Promise((resolve, reject) => {
-				getGapi().client
-					.request({
+				getGapi()
+					.client.request({
 						path: `${driveUploadPath}/${driveId}`,
 						method: "PATCH",
 						params: {
@@ -781,8 +785,8 @@ export function updateFileMultipart(
 		close_delim;
 
 	return new Promise((resolve, reject) => {
-		getGapi().client
-			.request({
+		getGapi()
+			.client.request({
 				path: `${driveUploadPath}/${driveId}`,
 				method: "PATCH",
 				params: {

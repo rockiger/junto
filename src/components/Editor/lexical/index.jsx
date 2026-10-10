@@ -1,4 +1,4 @@
-import LexicalWikiEditor from './LexicalWikiEditor'
+import LexicalWikiEditor from "./LexicalWikiEditor";
 
-export default LexicalWikiEditor
-export { LexicalWikiEditor }
+export default LexicalWikiEditor;
+export { LexicalWikiEditor };

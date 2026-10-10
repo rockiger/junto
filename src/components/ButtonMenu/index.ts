@@ -4,4 +4,4 @@ export {
 	type ButtonMenuItem,
 	type ButtonMenuPosition,
 	type ButtonMenuProps,
-} from './ButtonMenu'
+} from "./ButtonMenu";

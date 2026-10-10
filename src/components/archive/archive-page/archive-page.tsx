@@ -1,52 +1,52 @@
-import { Navigate } from '@tanstack/react-router'
-import { Spinner } from 'components/gsuite-components/'
+import { Navigate } from "@tanstack/react-router";
+import { Spinner } from "components/gsuite-components/";
 import {
 	Tab,
 	TabList,
 	TabPanel,
 	TabPanels,
 	Tabs,
-} from 'components/gsuite-components/tabs'
+} from "components/gsuite-components/tabs";
 import {
 	Disclosure,
 	DisclosureHeader,
 	DisclosurePanel,
-} from 'components/gsuite-components/disclosure'
-import FileList from 'components/Home/FileList'
-import type { SortBy } from 'components/Home/FileList/fileList-component'
-import { WikiList } from 'components/wiki-list'
-import { LOCALSTORAGE_NAME } from 'lib/constants'
-import { isArchived } from 'lib/helper'
-import { useGoogleAuth } from 'lib/googleAuth'
-import { useFileTree } from 'lib/query/files-queries'
-import { useIsDesktop } from 'lib/hooks/useMediaQuery'
-import FileDocumentIcon from 'mdi-react/FileDocumentIcon'
-import { SelectionIndicator } from 'react-aria-components'
-import { useMemo, useState } from 'react'
-import type { IFile } from 'types/app-state'
+} from "components/gsuite-components/disclosure";
+import FileList from "components/Home/FileList";
+import type { SortBy } from "components/Home/FileList/fileList-component";
+import { WikiList } from "components/wiki-list";
+import { LOCALSTORAGE_NAME } from "lib/constants";
+import { isArchived } from "lib/helper";
+import { useGoogleAuth } from "lib/googleAuth";
+import { useFileTree } from "lib/query/files-queries";
+import { useIsDesktop } from "lib/hooks/useMediaQuery";
+import FileDocumentIcon from "mdi-react/FileDocumentIcon";
+import { SelectionIndicator } from "react-aria-components";
+import { useMemo, useState } from "react";
+import type { IFile } from "types/app-state";
 
-const localStorageKey = `${LOCALSTORAGE_NAME}-sortBy`
-const sortByLS = localStorage.getItem(localStorageKey)
+const localStorageKey = `${LOCALSTORAGE_NAME}-sortBy`;
+const sortByLS = localStorage.getItem(localStorageKey);
 
 function ArchivePage() {
-	const { isSignedIn, isSigningIn } = useGoogleAuth()
-	const { data: initialFiles = [] } = useFileTree()
-	const isDesktop = useIsDesktop()
+	const { isSignedIn, isSigningIn } = useGoogleAuth();
+	const { data: initialFiles = [] } = useFileTree();
+	const isDesktop = useIsDesktop();
 	const archivedFiles = useMemo(
 		() => filterIsArchived(initialFiles),
 		[initialFiles],
-	)
+	);
 	const [sortBy, setSortBy] = useState(
 		sortByLS &&
-			(sortByLS === 'modifiedByMeTime' || sortByLS === 'viewedByMeTime')
+			(sortByLS === "modifiedByMeTime" || sortByLS === "viewedByMeTime")
 			? sortByLS
-			: 'modifiedByMeTime',
-	)
+			: "modifiedByMeTime",
+	);
 
 	const setSortByAndLocalStorage = (nextSortBy: SortBy) => {
-		setSortBy(nextSortBy)
-		localStorage.setItem(localStorageKey, nextSortBy)
-	}
+		setSortBy(nextSortBy);
+		localStorage.setItem(localStorageKey, nextSortBy);
+	};
 
 	if (isSignedIn && !isSigningIn) {
 		return (
@@ -62,9 +62,7 @@ function ArchivePage() {
 								id="pages"
 							>
 								<div className="inline-flex max-w-full flex-col items-center gap-3 pt-3.5">
-									<span className="text-sm font-medium px-0.5">
-										Pages
-									</span>
+									<span className="text-sm font-medium px-0.5">Pages</span>
 									<SelectionIndicator className="bg-tab-selected h-[3px] w-full max-w-full shrink-0" />
 								</div>
 							</Tab>
@@ -73,18 +71,13 @@ function ArchivePage() {
 								id="wikis"
 							>
 								<div className="inline-flex max-w-full flex-col items-center gap-3 pt-3.5">
-									<span className="text-sm font-medium px-0.5">
-										Wikis
-									</span>
+									<span className="text-sm font-medium px-0.5">Wikis</span>
 									<SelectionIndicator className="bg-tab-selected h-[3px] w-full max-w-full shrink-0" />
 								</div>
 							</Tab>
 						</TabList>
 						<TabPanels>
-							<TabPanel
-								id="pages"
-								className="flex items-center justify-center"
-							>
+							<TabPanel id="pages" className="flex items-center justify-center">
 								<FileList
 									emptyIcon={FileDocumentIcon}
 									emptyMessage="Your archive is empty."
@@ -95,10 +88,7 @@ function ArchivePage() {
 									setSortBy={setSortByAndLocalStorage}
 								/>
 							</TabPanel>
-							<TabPanel
-								id="wikis"
-								className="flex items-center justify-center"
-							>
+							<TabPanel id="wikis" className="flex items-center justify-center">
 								<WikiList
 									files={archivedFiles}
 									isDashboard={false}
@@ -129,30 +119,30 @@ function ArchivePage() {
 									emptySubline="The archive will show pages you archived"
 									files={archivedFiles}
 									locationLookupFiles={initialFiles}
-									sortBy={'viewedByMeTime' as SortBy}
+									sortBy={"viewedByMeTime" as SortBy}
 								/>
 							</DisclosurePanel>
 						</Disclosure>
 					</div>
 				)}
 			</>
-		)
+		);
 	}
 
 	if (!isSignedIn && isSigningIn) {
 		return (
-			<div style={{ marginTop: '2rem' }}>
+			<div style={{ marginTop: "2rem" }}>
 				<Spinner />
 			</div>
-		)
+		);
 	}
 
-	return <Navigate to="/" replace />
+	return <Navigate to="/" replace />;
 }
 
 function filterIsArchived(files: IFile[]) {
-	return files.filter(file => isArchived(file))
+	return files.filter((file) => isArchived(file));
 }
 
-export default ArchivePage
-export { ArchivePage }
+export default ArchivePage;
+export { ArchivePage };

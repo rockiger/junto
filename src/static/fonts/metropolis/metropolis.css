@@ -5,7 +5,10 @@
 	font-weight: 700;
 	font-stretch: 100%;
 	font-display: swap;
-	src: local("Metropolis Bold"), local("Metropolis-Bold"), url(metropolis-bold.woff2) format("woff2");
+	src:
+		local("Metropolis Bold"),
+		local("Metropolis-Bold"),
+		url(metropolis-bold.woff2) format("woff2");
 }
 /* metropolis-bold-italic */
 @font-face {
@@ -14,7 +17,10 @@
 	font-weight: 700;
 	font-stretch: 100%;
 	font-display: swap;
-	src: local("Metropolis Bold Italic"), local("Metropolis-BoldItalic"), url(metropolis-bold-italic.woff2) format("woff2");
+	src:
+		local("Metropolis Bold Italic"),
+		local("Metropolis-BoldItalic"),
+		url(metropolis-bold-italic.woff2) format("woff2");
 }
 /* metropolis-medium */
 @font-face {
@@ -23,7 +29,10 @@
 	font-weight: 500;
 	font-stretch: 100%;
 	font-display: swap;
-	src: local("Metropolis Medium"), local("Metropolis-Medium"), url(metropolis-medium.woff2) format("woff2");
+	src:
+		local("Metropolis Medium"),
+		local("Metropolis-Medium"),
+		url(metropolis-medium.woff2) format("woff2");
 }
 /* metropolis */
 @font-face {
@@ -32,7 +41,10 @@
 	font-weight: 400;
 	font-stretch: 100%;
 	font-display: swap;
-	src: local("Metropolis Regular"), local("Metropolis-Regular"), url(metropolis.woff2) format("woff2");
+	src:
+		local("Metropolis Regular"),
+		local("Metropolis-Regular"),
+		url(metropolis.woff2) format("woff2");
 }
 /* metropolis-regular-italic */
 @font-face {
@@ -41,7 +53,10 @@
 	font-weight: 400;
 	font-stretch: 100%;
 	font-display: swap;
-	src: local("Metropolis Regular Italic"), local("Metropolis-RegularItalic"), url(metropolis-regular-italic.woff2) format("woff2");
+	src:
+		local("Metropolis Regular Italic"),
+		local("Metropolis-RegularItalic"),
+		url(metropolis-regular-italic.woff2) format("woff2");
 }
 /* metropolis-semi-bold */
 @font-face {
@@ -50,6 +65,8 @@
 	font-weight: 600;
 	font-stretch: 100%;
 	font-display: swap;
-	src: local("Metropolis Semi Bold"), local("Metropolis-SemiBold"), url(metropolis-semi-bold.woff2) format("woff2");
+	src:
+		local("Metropolis Semi Bold"),
+		local("Metropolis-SemiBold"),
+		url(metropolis-semi-bold.woff2) format("woff2");
 }
-

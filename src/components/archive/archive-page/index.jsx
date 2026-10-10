@@ -1,2 +1,2 @@
-export {default} from './archive-page'
-export * from './archive-page'
+export { default } from "./archive-page";
+export * from "./archive-page";

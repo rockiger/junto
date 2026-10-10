@@ -1,4 +1,4 @@
-import Page from './page'
+import Page from "./page";
 
-export default Page
-export { Page }
+export default Page;
+export { Page };

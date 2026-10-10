@@ -1,2 +1,2 @@
-export {default} from './wiki-list'
-export * from './wiki-list'
+export { default } from "./wiki-list";
+export * from "./wiki-list";

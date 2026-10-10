@@ -180,7 +180,7 @@
 }
 
 @layer base {
-	.pub-theme {	
+	.pub-theme {
 		font-family: var(--font-pub);
 		font-size: var(--text-pub-body);
 		line-height: var(--text-pub-body--line-height);

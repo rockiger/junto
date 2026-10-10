@@ -73,4 +73,4 @@ If you know markdown you can use it as a shortcut to structure your content. You
 - \\* bullet point
 
 > > quote
-`
+`;

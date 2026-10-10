@@ -1,56 +1,56 @@
-import { Event } from "components/Tracking"
-import { useGoogleAuth } from "lib/googleAuth"
-import { useCallback, useEffect } from "react"
-import GoogleDriveLogo from "static/googleDriveLogo.svg"
-import gsuiteIntegrations from "static/img/gsuite-integrations.png"
-import instantSearch from "static/img/instant-search.png"
-import page01 from "static/img/page01.webp"
-import page02 from "static/img/page02.webp"
-import logo from 'static/logo_48.svg'
-import { AndEndsInSuccess } from "./AndEndsInSuccess"
-import { GoogleButton } from "./GoogleButton"
-import { HasAPlan } from "./HasAPlan"
-import { HasAProblem } from "./HasAProblem"
-import { Testimonials } from "./Testimonials"
-
+import { Event } from "components/Tracking";
+import { useGoogleAuth } from "lib/googleAuth";
+import { useCallback, useEffect } from "react";
+import GoogleDriveLogo from "static/googleDriveLogo.svg";
+import gsuiteIntegrations from "static/img/gsuite-integrations.png";
+import instantSearch from "static/img/instant-search.png";
+import page01 from "static/img/page01.webp";
+import page02 from "static/img/page02.webp";
+import logo from "static/logo_48.svg";
+import { AndEndsInSuccess } from "./AndEndsInSuccess";
+import { GoogleButton } from "./GoogleButton";
+import { HasAPlan } from "./HasAPlan";
+import { HasAProblem } from "./HasAProblem";
+import { Testimonials } from "./Testimonials";
 
 const imgShadow =
-	"w-full max-w-full rounded-lg border border-[#eee] shadow-[0px_1px_8px_0px_rgba(0,0,0,0.2),0px_3px_4px_0px_rgba(0,0,0,0.14),0px_3px_3px_-2px_rgba(0,0,0,0.12)]"
+	"w-full max-w-full rounded-lg border border-[#eee] shadow-[0px_1px_8px_0px_rgba(0,0,0,0.2),0px_3px_4px_0px_rgba(0,0,0,0.14),0px_3px_3px_-2px_rgba(0,0,0,0.12)]";
 
 export default function FrontPage() {
-	const { signIn } = useGoogleAuth()
+	const { signIn } = useGoogleAuth();
 
 	const handleFrontpageSignIn = useCallback(
 		(label: string) => {
-			Event("Frontpage", "GoogleButton", label)
-			signIn()
+			Event("Frontpage", "GoogleButton", label);
+			signIn();
 		},
 		[signIn],
-	)
+	);
 
 	useEffect(() => {
-		const prevTitle = document.title
-		document.title = "Fulcrum.wiki - A knowledge base for you and your AI-agents"
+		const prevTitle = document.title;
+		document.title =
+			"Fulcrum.wiki - A knowledge base for you and your AI-agents";
 
-		const body = document.body
-		const prevOverflow = body.style.overflow
-		const prevFontSize = body.style.fontSize
-		body.style.overflow = "auto"
-		body.style.fontSize = "1rem"
+		const body = document.body;
+		const prevOverflow = body.style.overflow;
+		const prevFontSize = body.style.fontSize;
+		body.style.overflow = "auto";
+		body.style.fontSize = "1rem";
 
-		const appMain = document.querySelector<HTMLElement>(".App-main")
-		const prevAppMainPadding = appMain?.style.padding
-		if (appMain) appMain.style.padding = "0"
+		const appMain = document.querySelector<HTMLElement>(".App-main");
+		const prevAppMainPadding = appMain?.style.padding;
+		if (appMain) appMain.style.padding = "0";
 
 		return () => {
-			document.title = prevTitle
-			body.style.overflow = prevOverflow
-			body.style.fontSize = prevFontSize
+			document.title = prevTitle;
+			body.style.overflow = prevOverflow;
+			body.style.fontSize = prevFontSize;
 			if (appMain && prevAppMainPadding !== undefined) {
-				appMain.style.padding = prevAppMainPadding
+				appMain.style.padding = prevAppMainPadding;
 			}
-		}
-	}, [])
+		};
+	}, []);
 
 	return (
 		<>
@@ -60,7 +60,6 @@ export default function FrontPage() {
 			>
 				<div className="block mx-auto lg:-mx-6 lg:-mt-6 lg:flex lg:flex-row">
 					<div className="col mx-auto flex flex-1 flex-col justify-center pb-6 space-y-6 lg:px-6">
-
 						<div
 							id="product-logo"
 							className="flex h-full items-center gap-2 mb-0 mx-auto text-fg-default no-underline lg:mx-0"
@@ -70,11 +69,13 @@ export default function FrontPage() {
 								src={logo}
 								alt="App logo"
 							/>
-							<div className="font-semibold leading-none pt-1 text-2xl">Fulcrum Wiki</div>
+							<div className="font-semibold leading-none pt-1 text-2xl">
+								Fulcrum Wiki
+							</div>
 						</div>
 						<h1 className="frontpage-header text-4xl mb-6 mt-4 leading-tight font-semibold mx-auto text-center lg:text-left">
-							Knowledge base for you and AI-agents,
-							On <img
+							Knowledge base for you and AI-agents, On{" "}
+							<img
 								alt="Google Drive"
 								className="bottom-px h-[40px] inline relative"
 								src={GoogleDriveLogo}
@@ -82,8 +83,8 @@ export default function FrontPage() {
 							.
 						</h1>
 						<p>
-							<b>Capture</b> knowledge. <b>Find and remember</b> information faster.{" "}
-							<b>Update</b> your ideas automatically.
+							<b>Capture</b> knowledge. <b>Find and remember</b> information
+							faster. <b>Update</b> your ideas automatically.
 						</p>
 						<p>
 							Personal notes, research, business knowledge - everything{" "}
@@ -106,9 +107,7 @@ export default function FrontPage() {
 				</div>
 			</div>
 			<div className="fixed right-5 bottom-5 max-sm:hidden">
-				<GoogleButton
-					onClick={() => handleFrontpageSignIn("Floating")}
-				/>
+				<GoogleButton onClick={() => handleFrontpageSignIn("Floating")} />
 			</div>
 			<HasAProblem />
 			<AndEndsInSuccess />
@@ -141,9 +140,7 @@ export default function FrontPage() {
 				</div>
 			</div>
 			<div className="my-12 px-[6%] sm:my-32">
-				<div
-					className="mx-auto flex flex-col lg:-mx-6 lg:-mt-6 lg:flex-row lg:max-w-full"
-				>
+				<div className="mx-auto flex flex-col lg:-mx-6 lg:-mt-6 lg:flex-row lg:max-w-full">
 					<div className="col mx-auto flex flex-1 flex-col justify-center px-6 py-6 space-y-4 lg:px-6">
 						<h2 className="frontpage-header max-w-180 text-3xl leading-tight font-medium max-sm:text-3xl">
 							Easily find & navigate your work
@@ -154,9 +151,9 @@ export default function FrontPage() {
 							your work. Access your most recent and important work instantly.
 						</p>
 						<p>
-							<strong>Don&apos;t waste your time</strong>{' '}
-							searching. Find what you are looking for with a powerful search -
-							just like you expect from any other Google product.
+							<strong>Don&apos;t waste your time</strong> searching. Find what
+							you are looking for with a powerful search - just like you expect
+							from any other Google product.
 						</p>
 						<img
 							alt="Search"
@@ -192,10 +189,8 @@ export default function FrontPage() {
 			<Testimonials />
 			<HasAPlan />
 			<div className="mb-20 flex flex-col items-center">
-				<GoogleButton
-					onClick={() => handleFrontpageSignIn("HasAPlan")}
-				/>
+				<GoogleButton onClick={() => handleFrontpageSignIn("HasAPlan")} />
 			</div>
 		</>
-	)
+	);
 }

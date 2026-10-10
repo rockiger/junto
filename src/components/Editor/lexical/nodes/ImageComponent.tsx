@@ -1,7 +1,7 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { useLexicalEditable } from '@lexical/react/useLexicalEditable'
-import { useLexicalNodeSelection } from '@lexical/react/useLexicalNodeSelection'
-import clsx from 'clsx'
+import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
+import { useLexicalEditable } from "@lexical/react/useLexicalEditable";
+import { useLexicalNodeSelection } from "@lexical/react/useLexicalNodeSelection";
+import clsx from "clsx";
 import {
 	$getNodeByKey,
 	$getSelection,
@@ -11,8 +11,8 @@ import {
 	DRAGSTART_COMMAND,
 	mergeRegister,
 	type NodeKey,
-} from 'lexical'
-import { downloadFileBlob, parseDriveImageFileId } from 'lib/gdrive'
+} from "lexical";
+import { downloadFileBlob, parseDriveImageFileId } from "lib/gdrive";
 import {
 	type JSX,
 	useCallback,
@@ -20,16 +20,16 @@ import {
 	useMemo,
 	useRef,
 	useState,
-} from 'react'
-import ImageResizer from '../ui/ImageResizer'
-import { $isImageNode } from './ImageNode'
+} from "react";
+import ImageResizer from "../ui/ImageResizer";
+import { $isImageNode } from "./ImageNode";
 
 interface ImageComponentProps {
-	altText: string
-	height: 'inherit' | number
-	nodeKey: NodeKey
-	src: string
-	width: 'inherit' | number
+	altText: string;
+	height: "inherit" | number;
+	nodeKey: NodeKey;
+	src: string;
+	width: "inherit" | number;
 }
 
 export default function ImageComponent({
@@ -39,129 +39,125 @@ export default function ImageComponent({
 	width,
 	height,
 }: ImageComponentProps): JSX.Element {
-	const imageRef = useRef<HTMLImageElement>(null)
+	const imageRef = useRef<HTMLImageElement>(null);
 	const [isSelected, setSelected, clearSelection] =
-		useLexicalNodeSelection(nodeKey)
-	const [isResizing, setIsResizing] = useState(false)
-	const [editor] = useLexicalComposerContext()
-	const isEditable = useLexicalEditable()
-	const driveFileId = parseDriveImageFileId(src)
+		useLexicalNodeSelection(nodeKey);
+	const [isResizing, setIsResizing] = useState(false);
+	const [editor] = useLexicalComposerContext();
+	const isEditable = useLexicalEditable();
+	const driveFileId = parseDriveImageFileId(src);
 	const [displaySrc, setDisplaySrc] = useState<string | null>(
 		driveFileId ? null : src,
-	)
-	const [loading, setLoading] = useState(true)
-	const [failed, setFailed] = useState(false)
+	);
+	const [loading, setLoading] = useState(true);
+	const [failed, setFailed] = useState(false);
 
 	const isInNodeSelection = useMemo(
 		() =>
 			isSelected &&
 			editor.read(() => {
-				const selection = $getSelection()
-				return $isNodeSelection(selection) && selection.has(nodeKey)
+				const selection = $getSelection();
+				return $isNodeSelection(selection) && selection.has(nodeKey);
 			}),
 		[editor, isSelected, nodeKey],
-	)
+	);
 
 	useEffect(() => {
 		if (!driveFileId) {
-			setDisplaySrc(src)
-			setFailed(false)
-			setLoading(true)
-			return
+			setDisplaySrc(src);
+			setFailed(false);
+			setLoading(true);
+			return;
 		}
 
-		let objectUrl: string | null = null
-		let cancelled = false
-		setDisplaySrc(null)
-		setFailed(false)
-		setLoading(true)
+		let objectUrl: string | null = null;
+		let cancelled = false;
+		setDisplaySrc(null);
+		setFailed(false);
+		setLoading(true);
 
 		downloadFileBlob(driveFileId)
 			.then((blob) => {
-				if (cancelled) return
-				objectUrl = URL.createObjectURL(blob)
-				setDisplaySrc(objectUrl)
+				if (cancelled) return;
+				objectUrl = URL.createObjectURL(blob);
+				setDisplaySrc(objectUrl);
 			})
 			.catch(() => {
-				if (!cancelled) setFailed(true)
-			})
+				if (!cancelled) setFailed(true);
+			});
 
 		return () => {
-			cancelled = true
-			if (objectUrl) URL.revokeObjectURL(objectUrl)
-		}
-	}, [src, driveFileId])
+			cancelled = true;
+			if (objectUrl) URL.revokeObjectURL(objectUrl);
+		};
+	}, [src, driveFileId]);
 
 	const onClick = useCallback(
 		(payload: MouseEvent) => {
 			if (isResizing) {
-				return true
+				return true;
 			}
 			if (payload.target === imageRef.current) {
 				if (payload.shiftKey) {
-					setSelected(!isSelected)
+					setSelected(!isSelected);
 				} else {
-					clearSelection()
-					setSelected(true)
+					clearSelection();
+					setSelected(true);
 				}
-				return true
+				return true;
 			}
-			return false
+			return false;
 		},
 		[isResizing, isSelected, setSelected, clearSelection],
-	)
+	);
 
 	useEffect(() => {
 		return mergeRegister(
-			editor.registerCommand(
-				CLICK_COMMAND,
-				onClick,
-				COMMAND_PRIORITY_LOW,
-			),
+			editor.registerCommand(CLICK_COMMAND, onClick, COMMAND_PRIORITY_LOW),
 			editor.registerCommand(
 				DRAGSTART_COMMAND,
 				(event: DragEvent) => {
 					if (event.target === imageRef.current) {
-						event.preventDefault()
-						return true
+						event.preventDefault();
+						return true;
 					}
-					return false
+					return false;
 				},
 				COMMAND_PRIORITY_LOW,
 			),
-		)
-	}, [editor, onClick])
+		);
+	}, [editor, onClick]);
 
 	const onResizeEnd = (
-		nextWidth: 'inherit' | number,
-		nextHeight: 'inherit' | number,
+		nextWidth: "inherit" | number,
+		nextHeight: "inherit" | number,
 	) => {
 		setTimeout(() => {
-			setIsResizing(false)
-		}, 200)
+			setIsResizing(false);
+		}, 200);
 
 		editor.update(() => {
-			const node = $getNodeByKey(nodeKey)
+			const node = $getNodeByKey(nodeKey);
 			if ($isImageNode(node)) {
-				node.setWidthAndHeight(nextWidth, nextHeight)
+				node.setWidthAndHeight(nextWidth, nextHeight);
 			}
-		})
-	}
+		});
+	};
 
 	const onResizeStart = () => {
-		setIsResizing(true)
-	}
+		setIsResizing(true);
+	};
 
-	const draggable = isInNodeSelection && !isResizing
-	const isFocused = (isSelected || isResizing) && isEditable
-	const hasExplicitSize = width !== 'inherit' || height !== 'inherit'
+	const draggable = isInNodeSelection && !isResizing;
+	const isFocused = (isSelected || isResizing) && isEditable;
+	const hasExplicitSize = width !== "inherit" || height !== "inherit";
 
 	if (failed) {
 		return (
 			<span className="text-fg-muted italic">
-				{altText || 'Image failed to load'}
+				{altText || "Image failed to load"}
 			</span>
-		)
+		);
 	}
 
 	return (
@@ -182,16 +178,14 @@ export default function ImageComponent({
 						onError={() => setFailed(true)}
 						onLoad={() => setLoading(false)}
 						className={clsx(
-							!hasExplicitSize && 'max-h-[20em]',
-							loading ? 'hidden' : 'block',
-							isFocused &&
-							isInNodeSelection &&
-							'lexical-image-focused',
-							isFocused && isInNodeSelection && 'lexical-image-draggable',
+							!hasExplicitSize && "max-h-[20em]",
+							loading ? "hidden" : "block",
+							isFocused && isInNodeSelection && "lexical-image-focused",
+							isFocused && isInNodeSelection && "lexical-image-draggable",
 						)}
 						style={{
-							height: height === 'inherit' ? undefined : height,
-							width: width === 'inherit' ? undefined : width,
+							height: height === "inherit" ? undefined : height,
+							width: width === "inherit" ? undefined : width,
 						}}
 					/>
 				</div>
@@ -205,5 +199,5 @@ export default function ImageComponent({
 				/>
 			)}
 		</>
-	)
+	);
 }

@@ -1,4 +1,4 @@
-import FileList from './fileList-container'
+import FileList from "./fileList-container";
 
-export default FileList
-export { FileList }
+export default FileList;
+export { FileList };

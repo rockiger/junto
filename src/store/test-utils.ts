@@ -1,1 +1,1 @@
-export { resetAppStore } from './app-store'
+export { resetAppStore } from "./app-store";

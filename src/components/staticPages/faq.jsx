@@ -1,17 +1,17 @@
-import { FulcrumFaq } from 'components/help/fulcrum-faq'
+import { FulcrumFaq } from "components/help/fulcrum-faq";
 
 export function FAQ() {
-    document.title = 'Fulcrum FAQ - Fulcrum.wiki'
+	document.title = "Fulcrum FAQ - Fulcrum.wiki";
 
-    return (
-        <>
-            <FulcrumFaq />
-            <style>{`
+	return (
+		<>
+			<FulcrumFaq />
+			<style>{`
                 body {
                     overflow-y: auto;
                     font-size: 1rem;
                 }
             `}</style>
-        </>
-    )
+		</>
+	);
 }

@@ -1,7 +1,7 @@
-import { vi } from 'vitest'
+import { vi } from "vitest";
 
-vi.mock('lib/googleAuth', async () => {
-	const actual = await vi.importActual('lib/googleAuth/tokenStore')
+vi.mock("lib/googleAuth", async () => {
+	const actual = await vi.importActual("lib/googleAuth/tokenStore");
 	return {
 		...actual,
 		useGoogleAuth: () => ({
@@ -10,11 +10,11 @@ vi.mock('lib/googleAuth', async () => {
 			isReady: true,
 			isSignedIn: false,
 			isSigningIn: false,
-			userId: '',
+			userId: "",
 		}),
 		AppGoogleAuthProvider: ({ children }) => children,
-	}
-})
+	};
+});
 
 const auth2Instance = {
 	isSignedIn: {
@@ -25,18 +25,17 @@ const auth2Instance = {
 	signOut: () => Promise.resolve(),
 	currentUser: {
 		get: () => ({
-			getAuthResponse: () => ({ access_token: '' }),
-			reloadAuthResponse: () =>
-				Promise.resolve({ access_token: '' }),
+			getAuthResponse: () => ({ access_token: "" }),
+			reloadAuthResponse: () => Promise.resolve({ access_token: "" }),
 		}),
 	},
-}
+};
 
 // Mock gapi
 global.window.gapi = {
 	load: (_name, callback) => {
 		if (callback) {
-			callback()
+			callback();
 		}
 	},
 	client: {
@@ -49,4 +48,4 @@ global.window.gapi = {
 	auth: {
 		getToken: () => null,
 	},
-}
+};

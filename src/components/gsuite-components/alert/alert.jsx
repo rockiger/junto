@@ -1,9 +1,9 @@
 //@ts-check
-import { Modal } from '../modal'
+import { Modal } from "../modal";
 
-import Button from '../button'
+import Button from "../button";
 
-export { Alert }
+export { Alert };
 
 /**
  * @typedef AlertExtraProps
@@ -17,33 +17,33 @@ export { Alert }
  * @param {import('../modal/modal').ModalProps & AlertExtraProps} props
  */
 export default function Alert({
-    cancelLabel = 'Cancel',
-    children,
-    maxWidth = 'xs',
-    okLabel = 'Ok',
-    onClose,
-    onOk,
-    ...rest
+	cancelLabel = "Cancel",
+	children,
+	maxWidth = "xs",
+	okLabel = "Ok",
+	onClose,
+	onOk,
+	...rest
 }) {
-    return (
-        <Modal
-            {...rest}
-            buttons={[
-                <Button key="close" onClick={onClose} primary={!onOk}>
-                    {onOk ? cancelLabel : 'Close'}
-                </Button>,
-                onOk ? (
-                    <Button key="ok" primary onClick={onOk}>
-                        {okLabel}
-                    </Button>
-                ) : null,
-            ]}
-            maxWidth={maxWidth}
-            onClose={onClose}
-        >
-            {children}
-        </Modal>
-    )
+	return (
+		<Modal
+			{...rest}
+			buttons={[
+				<Button key="close" onClick={onClose} primary={!onOk}>
+					{onOk ? cancelLabel : "Close"}
+				</Button>,
+				onOk ? (
+					<Button key="ok" primary onClick={onOk}>
+						{okLabel}
+					</Button>
+				) : null,
+			]}
+			maxWidth={maxWidth}
+			onClose={onClose}
+		>
+			{children}
+		</Modal>
+	);
 }
 
 /**
@@ -57,9 +57,9 @@ export default function Alert({
 
 /** @type {AlertType} */
 export const emptyAlert = {
-    buttonText: '',
-    content: '',
-    isOpen: false,
-    onOk: () => {},
-    title: '',
-}
+	buttonText: "",
+	content: "",
+	isOpen: false,
+	onOk: () => {},
+	title: "",
+};

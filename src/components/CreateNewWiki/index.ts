@@ -1,5 +1,5 @@
 export {
-    CreateNewWiki,
-    CreateNewWikiDialog,
-    getState,
-} from './create-new-wiki'
+	CreateNewWiki,
+	CreateNewWikiDialog,
+	getState,
+} from "./create-new-wiki";

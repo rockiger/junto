@@ -1,7 +1,7 @@
-import React, { ReactElement } from 'react'
+import React, { type ReactElement } from "react";
 
-interface Props {}
+type Props = {};
 
 export default function FrontPageHero({}: Props): ReactElement {
-    return <div></div>
+	return <div></div>;
 }

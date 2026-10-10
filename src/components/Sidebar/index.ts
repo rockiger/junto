@@ -1,5 +1,5 @@
-import Sidebar from './Sidebar-container'
+import Sidebar from "./Sidebar-container";
 
-export * from './Sidebar-container'
+export * from "./Sidebar-container";
 
-export default Sidebar
+export default Sidebar;

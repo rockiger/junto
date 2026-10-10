@@ -1,15 +1,15 @@
-import { ProgressBar } from 'react-aria-components'
-import { useAppStore } from 'store/app-store'
+import { ProgressBar } from "react-aria-components";
+import { useAppStore } from "store/app-store";
 
 /**
  * Fixed banner showing the progress of the one-time .gwiki -> .md migration.
  */
 export function MigrationProgress() {
-	const migration = useAppStore((s) => s.migration)
-	if (!migration?.running) return null
+	const migration = useAppStore((s) => s.migration);
+	if (!migration?.running) return null;
 
-	const { done, total } = migration
-	const maxValue = Math.max(total, 1)
+	const { done, total } = migration;
+	const maxValue = Math.max(total, 1);
 
 	return (
 		<div className="fixed bottom-4 left-1/2 z-2000 w-80 max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-panel bg-surface-paper px-5 py-3 shadow-lg/25">
@@ -33,7 +33,7 @@ export function MigrationProgress() {
 				)}
 			</ProgressBar>
 		</div>
-	)
+	);
 }
 
-export default MigrationProgress
+export default MigrationProgress;

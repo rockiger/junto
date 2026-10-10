@@ -1,2 +1,2 @@
-export { default } from './link-button'
-export * from './link-button'
+export { default } from "./link-button";
+export * from "./link-button";

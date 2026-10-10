@@ -1,7 +1,7 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { useLexicalEditable } from '@lexical/react/useLexicalEditable'
-import { useLexicalNodeSelection } from '@lexical/react/useLexicalNodeSelection'
-import clsx from 'clsx'
+import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
+import { useLexicalEditable } from "@lexical/react/useLexicalEditable";
+import { useLexicalNodeSelection } from "@lexical/react/useLexicalNodeSelection";
+import clsx from "clsx";
 import {
 	$getNodeByKey,
 	$getSelection,
@@ -11,8 +11,8 @@ import {
 	DRAGSTART_COMMAND,
 	mergeRegister,
 	type NodeKey,
-} from 'lexical'
-import { downloadFileBlob } from 'lib/gdrive'
+} from "lexical";
+import { downloadFileBlob } from "lib/gdrive";
 import {
 	useCallback,
 	useEffect,
@@ -20,32 +20,32 @@ import {
 	useRef,
 	useState,
 	type JSX,
-} from 'react'
-import { useFileTree } from 'lib/query/files-queries'
-import { upsertFilesInTree } from 'lib/query/files-cache'
-import { queryClient } from 'lib/query/query-client'
-import type { IFile } from 'types/app-state'
+} from "react";
+import { useFileTree } from "lib/query/files-queries";
+import { upsertFilesInTree } from "lib/query/files-cache";
+import { queryClient } from "lib/query/query-client";
+import type { IFile } from "types/app-state";
 import {
 	getSvgFileName,
 	resolveAndDownloadExcalidrawScene,
 	resolveExcalidrawDriveFileId,
 	uploadExcalidrawSvgOnly,
-} from '../lib/excalidrawDrive'
-import { sceneJsonToSvgString } from '../lib/excalidrawExport'
+} from "../lib/excalidrawDrive";
+import { sceneJsonToSvgString } from "../lib/excalidrawExport";
 import {
 	useExcalidrawEditor,
 	useOpenExcalidrawModal,
-} from '../lib/ExcalidrawEditorContext'
-import ImageResizer from '../ui/ImageResizer'
-import { $isExcalidrawNode } from './ExcalidrawNode'
+} from "../lib/ExcalidrawEditorContext";
+import ImageResizer from "../ui/ImageResizer";
+import { $isExcalidrawNode } from "./ExcalidrawNode";
 
 interface ExcalidrawComponentProps {
-	driveFileId: string | null
-	fileName: string
-	height: 'inherit' | number
-	nodeKey: NodeKey
-	sceneJson: string | null
-	width: 'inherit' | number
+	driveFileId: string | null;
+	fileName: string;
+	height: "inherit" | number;
+	nodeKey: NodeKey;
+	sceneJson: string | null;
+	width: "inherit" | number;
 }
 
 export default function ExcalidrawComponent({
@@ -56,68 +56,68 @@ export default function ExcalidrawComponent({
 	sceneJson,
 	width,
 }: ExcalidrawComponentProps): JSX.Element {
-	const previewRef = useRef<HTMLImageElement>(null)
-	const [editor] = useLexicalComposerContext()
-	const isEditable = useLexicalEditable()
+	const previewRef = useRef<HTMLImageElement>(null);
+	const [editor] = useLexicalComposerContext();
+	const isEditable = useLexicalEditable();
 	const [isSelected, setSelected, clearSelection] =
-		useLexicalNodeSelection(nodeKey)
-	const [isResizing, setIsResizing] = useState(false)
-	const { fileId, previewVersions } = useExcalidrawEditor()
-	const previewVersion = previewVersions[nodeKey] ?? 0
-	const openModal = useOpenExcalidrawModal()
-	const { data: initialFiles = [] } = useFileTree()
+		useLexicalNodeSelection(nodeKey);
+	const [isResizing, setIsResizing] = useState(false);
+	const { fileId, previewVersions } = useExcalidrawEditor();
+	const previewVersion = previewVersions[nodeKey] ?? 0;
+	const openModal = useOpenExcalidrawModal();
+	const { data: initialFiles = [] } = useFileTree();
 	const [resolvedSceneJson, setResolvedSceneJson] = useState<string | null>(
 		sceneJson,
-	)
-	const [displaySrc, setDisplaySrc] = useState<string | null>(null)
-	const [loading, setLoading] = useState(true)
-	const [editLoading, setEditLoading] = useState(false)
-	const [failed, setFailed] = useState(false)
+	);
+	const [displaySrc, setDisplaySrc] = useState<string | null>(null);
+	const [loading, setLoading] = useState(true);
+	const [editLoading, setEditLoading] = useState(false);
+	const [failed, setFailed] = useState(false);
 
-	const hasExplicitSize = width !== 'inherit' || height !== 'inherit'
+	const hasExplicitSize = width !== "inherit" || height !== "inherit";
 
 	const isInNodeSelection = useMemo(
 		() =>
 			isSelected &&
 			editor.read(() => {
-				const selection = $getSelection()
-				return $isNodeSelection(selection) && selection.has(nodeKey)
+				const selection = $getSelection();
+				return $isNodeSelection(selection) && selection.has(nodeKey);
 			}),
 		[editor, isSelected, nodeKey],
-	)
+	);
 
-	const allFiles = useMemo(() => initialFiles as IFile[], [initialFiles])
-	const allFilesRef = useRef(allFiles)
-	allFilesRef.current = allFiles
+	const allFiles = useMemo(() => initialFiles as IFile[], [initialFiles]);
+	const allFilesRef = useRef(allFiles);
+	allFilesRef.current = allFiles;
 
 	const cacheSceneOnNode = useCallback(
 		(jsonDriveId: string, json: string) => {
-			setResolvedSceneJson(json)
+			setResolvedSceneJson(json);
 			editor.update(() => {
-				const node = $getNodeByKey(nodeKey)
+				const node = $getNodeByKey(nodeKey);
 				if ($isExcalidrawNode(node)) {
-					node.setDriveFileId(jsonDriveId)
-					node.setSceneJson(json)
+					node.setDriveFileId(jsonDriveId);
+					node.setSceneJson(json);
 				}
-			})
+			});
 		},
 		[editor, nodeKey],
-	)
+	);
 
 	const ensureSceneJson = useCallback(async (): Promise<string | null> => {
-		if (resolvedSceneJson) return resolvedSceneJson
-		if (sceneJson) return sceneJson
-		if (!fileId) return null
+		if (resolvedSceneJson) return resolvedSceneJson;
+		if (sceneJson) return sceneJson;
+		if (!fileId) return null;
 
 		const result = await resolveAndDownloadExcalidrawScene({
 			driveFileId,
 			fileName,
 			files: allFiles,
 			pageFileId: fileId,
-		})
-		if (!result) return null
-		cacheSceneOnNode(result.driveFileId, result.sceneJson)
-		return result.sceneJson
+		});
+		if (!result) return null;
+		cacheSceneOnNode(result.driveFileId, result.sceneJson);
+		return result.sceneJson;
 	}, [
 		allFiles,
 		cacheSceneOnNode,
@@ -126,129 +126,123 @@ export default function ExcalidrawComponent({
 		fileName,
 		resolvedSceneJson,
 		sceneJson,
-	])
+	]);
 
 	useEffect(() => {
 		if (!fileId) {
-			setLoading(false)
-			return
+			setLoading(false);
+			return;
 		}
 
-		let objectUrl: string | null = null
-		let cancelled = false
-		const currentFiles = allFilesRef.current
+		let objectUrl: string | null = null;
+		let cancelled = false;
+		const currentFiles = allFilesRef.current;
 
 		async function loadPreview() {
-			const pageId = fileId
-			if (!pageId) return
+			const pageId = fileId;
+			if (!pageId) return;
 
-			setLoading(true)
-			setFailed(false)
-			setDisplaySrc(null)
+			setLoading(true);
+			setFailed(false);
+			setDisplaySrc(null);
 
 			try {
 				const sceneResult =
 					sceneJson != null
-						? { driveFileId: driveFileId ?? '', sceneJson }
+						? { driveFileId: driveFileId ?? "", sceneJson }
 						: await resolveAndDownloadExcalidrawScene({
 								driveFileId,
 								fileName,
 								files: currentFiles,
 								pageFileId: pageId,
-							})
-				if (cancelled) return
+							});
+				if (cancelled) return;
 
 				if (!sceneResult) {
 					if (!cancelled) {
-						setLoading(false)
-						setFailed(true)
+						setLoading(false);
+						setFailed(true);
 					}
-					return
+					return;
 				}
 
 				if (!sceneJson) {
-					cacheSceneOnNode(
-						sceneResult.driveFileId,
-						sceneResult.sceneJson,
-					)
+					cacheSceneOnNode(sceneResult.driveFileId, sceneResult.sceneJson);
 				}
 
-				const svgFileName = getSvgFileName(fileName)
+				const svgFileName = getSvgFileName(fileName);
 				let svgDriveId = await resolveExcalidrawDriveFileId(
 					svgFileName,
 					pageId,
 					allFilesRef.current,
-				)
+				);
 
 				if (!svgDriveId) {
-					const svgString = await sceneJsonToSvgString(
-						sceneResult.sceneJson,
-					)
-					if (cancelled) return
+					const svgString = await sceneJsonToSvgString(sceneResult.sceneJson);
+					if (cancelled) return;
 
-					const { svgDriveFileId, svgFile } =
-						await uploadExcalidrawSvgOnly({
-							jsonFileName: fileName,
-							pageFileId: pageId,
-							files: allFilesRef.current,
-							svg: svgString,
-						})
-					svgDriveId = svgDriveFileId
+					const { svgDriveFileId, svgFile } = await uploadExcalidrawSvgOnly({
+						jsonFileName: fileName,
+						pageFileId: pageId,
+						files: allFilesRef.current,
+						svg: svgString,
+					});
+					svgDriveId = svgDriveFileId;
 
-					upsertFilesInTree(queryClient, [svgFile])
+					upsertFilesInTree(queryClient, [svgFile]);
 				}
 
 				if (!svgDriveId) {
 					if (!cancelled) {
-						setLoading(false)
-						setFailed(true)
+						setLoading(false);
+						setFailed(true);
 					}
-					return
+					return;
 				}
 
-				const blob = await downloadFileBlob(svgDriveId)
-				if (cancelled) return
-				objectUrl = URL.createObjectURL(blob)
-				setDisplaySrc(objectUrl)
-				setLoading(false)
+				const blob = await downloadFileBlob(svgDriveId);
+				if (cancelled) return;
+				objectUrl = URL.createObjectURL(blob);
+				setDisplaySrc(objectUrl);
+				setLoading(false);
 			} catch {
 				if (!cancelled) {
-					setLoading(false)
-					setFailed(true)
+					setLoading(false);
+					setFailed(true);
 				}
 			}
 		}
 
-		void loadPreview()
+		void loadPreview();
 		return () => {
-			cancelled = true
-			if (objectUrl) URL.revokeObjectURL(objectUrl)
-		}
-	}, [cacheSceneOnNode, fileId, fileName, previewVersion])
+			cancelled = true;
+			if (objectUrl) URL.revokeObjectURL(objectUrl);
+		};
+	}, [cacheSceneOnNode, fileId, fileName, previewVersion]);
 
 	useEffect(() => {
 		if (sceneJson) {
-			setResolvedSceneJson(sceneJson)
+			setResolvedSceneJson(sceneJson);
 		}
-	}, [sceneJson])
+	}, [sceneJson]);
 
 	const onDoubleClick = useCallback(() => {
-		if (!isEditable || editLoading) return
-		setEditLoading(true)
+		if (!isEditable || editLoading) return;
+		setEditLoading(true);
 		void ensureSceneJson()
 			.then((json) => {
-				if (!json) return
+				if (!json) return;
 				openModal({
-					mode: 'edit',
+					mode: "edit",
 					nodeKey,
 					fileName,
 					driveFileId,
 					sceneJson: json,
-				})
+				});
 			})
 			.finally(() => {
-				setEditLoading(false)
-			})
+				setEditLoading(false);
+			});
 	}, [
 		driveFileId,
 		editLoading,
@@ -257,26 +251,26 @@ export default function ExcalidrawComponent({
 		isEditable,
 		nodeKey,
 		openModal,
-	])
+	]);
 
 	const onClick = useCallback(
 		(payload: MouseEvent) => {
-			if (isResizing) return true
-			const target = payload.target as HTMLElement
+			if (isResizing) return true;
+			const target = payload.target as HTMLElement;
 			if (!target.closest(`[data-excalidraw-node-key="${nodeKey}"]`)) {
-				return false
+				return false;
 			}
 			if (payload.detail === 2) {
-				onDoubleClick()
-				return true
+				onDoubleClick();
+				return true;
 			}
 			if (payload.shiftKey) {
-				setSelected(!isSelected)
+				setSelected(!isSelected);
 			} else {
-				clearSelection()
-				setSelected(true)
+				clearSelection();
+				setSelected(true);
 			}
-			return true
+			return true;
 		},
 		[
 			clearSelection,
@@ -286,7 +280,7 @@ export default function ExcalidrawComponent({
 			onDoubleClick,
 			setSelected,
 		],
-	)
+	);
 
 	useEffect(() => {
 		return mergeRegister(
@@ -295,54 +289,51 @@ export default function ExcalidrawComponent({
 				DRAGSTART_COMMAND,
 				(event: DragEvent) => {
 					if (event.target === previewRef.current) {
-						event.preventDefault()
-						return true
+						event.preventDefault();
+						return true;
 					}
-					return false
+					return false;
 				},
 				COMMAND_PRIORITY_LOW,
 			),
-		)
-	}, [editor, onClick])
+		);
+	}, [editor, onClick]);
 
 	const onResizeEnd = (
-		nextWidth: 'inherit' | number,
-		nextHeight: 'inherit' | number,
+		nextWidth: "inherit" | number,
+		nextHeight: "inherit" | number,
 	) => {
 		setTimeout(() => {
-			setIsResizing(false)
-		}, 200)
+			setIsResizing(false);
+		}, 200);
 
 		editor.update(() => {
-			const node = $getNodeByKey(nodeKey)
+			const node = $getNodeByKey(nodeKey);
 			if ($isExcalidrawNode(node)) {
-				node.setWidthAndHeight(nextWidth, nextHeight)
+				node.setWidthAndHeight(nextWidth, nextHeight);
 			}
-		})
-	}
+		});
+	};
 
 	const onResizeStart = () => {
-		setIsResizing(true)
-	}
+		setIsResizing(true);
+	};
 
-	const draggable = isInNodeSelection && !isResizing
-	const isFocused = (isSelected || isResizing) && isEditable
+	const draggable = isInNodeSelection && !isResizing;
+	const isFocused = (isSelected || isResizing) && isEditable;
 
 	if (failed) {
 		return (
 			<span className="text-fg-muted italic">
 				Drawing not found: {fileName}
 			</span>
-		)
+		);
 	}
 
 	return (
 		<>
 			{loading && (
-				<div
-					aria-hidden
-					className="lexical-excalidraw-placeholder"
-				>
+				<div aria-hidden className="lexical-excalidraw-placeholder">
 					Loading drawing…
 				</div>
 			)}
@@ -359,24 +350,20 @@ export default function ExcalidrawComponent({
 						draggable={false}
 						onLoad={() => setLoading(false)}
 						className={clsx(
-							'lexical-excalidraw-preview-img',
-							!hasExplicitSize && 'lexical-excalidraw-preview-img--auto',
-							loading ? 'hidden' : 'block',
-							isFocused &&
-								isInNodeSelection &&
-								'lexical-excalidraw-focused',
-							isFocused &&
-								isInNodeSelection &&
-								'lexical-excalidraw-draggable',
+							"lexical-excalidraw-preview-img",
+							!hasExplicitSize && "lexical-excalidraw-preview-img--auto",
+							loading ? "hidden" : "block",
+							isFocused && isInNodeSelection && "lexical-excalidraw-focused",
+							isFocused && isInNodeSelection && "lexical-excalidraw-draggable",
 						)}
 						style={{
-							height: height === 'inherit' ? undefined : height,
-							width: width === 'inherit' ? undefined : width,
+							height: height === "inherit" ? undefined : height,
+							width: width === "inherit" ? undefined : width,
 						}}
 					/>
 					{isEditable && !loading && (
 						<div className="lexical-excalidraw-hint">
-							{editLoading ? 'Loading drawing…' : 'Double-click to edit'}
+							{editLoading ? "Loading drawing…" : "Double-click to edit"}
 						</div>
 					)}
 				</div>
@@ -395,5 +382,5 @@ export default function ExcalidrawComponent({
 				/>
 			)}
 		</>
-	)
+	);
 }
