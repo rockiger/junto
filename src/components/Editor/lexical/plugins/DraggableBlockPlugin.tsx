@@ -1,5 +1,5 @@
-import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { $createListItemNode } from "@lexical/list";
+import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import clsx from "clsx";
 import {
 	$createParagraphNode,
@@ -16,6 +16,7 @@ import {
 	type MouseEvent as ReactMouseEvent,
 	useCallback,
 	useEffect,
+	useLayoutEffect,
 	useMemo,
 	useRef,
 	useState,
@@ -27,6 +28,13 @@ import { $isCheckListItem } from "./draggableBlock/checkListDragUtils";
 import { WikiDraggableBlockPlugin } from "./draggableBlock/WikiDraggableBlockPlugin";
 import "./DraggableBlockPlugin.css";
 import {
+	PageWidthIcon,
+	PageWidthPicker,
+	pageWidthIconProps,
+} from "components/pageWidth/PageWidthPicker";
+import type { PageWidth } from "lib/pageWidth";
+import { $effectiveBlockWidth, $setBlockWidth } from "../blockWidth";
+import {
 	filterWikiComponentPickerOptions,
 	getWikiBaseOptions,
 	getWikiDynamicOptions,
@@ -34,6 +42,7 @@ import {
 } from "./wikiComponentPickerOptions";
 
 const DRAGGABLE_BLOCK_MENU_CLASSNAME = "draggable-block-menu";
+const BLOCK_WIDTH_CONTROL_CLASSNAME = "lexical-block-width-control";
 
 type PickerState = {
 	insertBefore: boolean;
@@ -41,15 +50,19 @@ type PickerState = {
 };
 
 function isOnMenu(element: HTMLElement): boolean {
-	return !!element.closest(`.${DRAGGABLE_BLOCK_MENU_CLASSNAME}`);
+	return !!element.closest(
+		`.${DRAGGABLE_BLOCK_MENU_CLASSNAME}, .${BLOCK_WIDTH_CONTROL_CLASSNAME}`,
+	);
 }
 
 export interface DraggableBlockPluginProps {
 	anchorElem: HTMLElement;
+	pageWidth: PageWidth;
 }
 
 export default function DraggableBlockPlugin({
 	anchorElem,
+	pageWidth,
 }: DraggableBlockPluginProps) {
 	const [editor] = useLexicalComposerContext();
 	const menuRef = useRef<HTMLDivElement>(null);
@@ -67,6 +80,14 @@ export default function DraggableBlockPlugin({
 	const [pickerPosition, setPickerPosition] = useState<{
 		left: number;
 		top: number;
+	} | null>(null);
+	const [blockWidthTarget, setBlockWidthTarget] = useState<{
+		key: NodeKey;
+		width: PageWidth;
+	} | null>(null);
+	const [widthPicker, setWidthPicker] = useState<{
+		key: NodeKey;
+		width: PageWidth;
 	} | null>(null);
 
 	const onInsertImage = useCallback(async () => {
@@ -208,7 +229,71 @@ export default function DraggableBlockPlugin({
 
 		window.addEventListener("keydown", handleKeyDown);
 		return () => window.removeEventListener("keydown", handleKeyDown);
-	}, [highlightedIndex, isPickerOpen, options, selectOption]);
+	}, [isPickerOpen, options, selectOption]);
+
+	useEffect(() => {
+		if (!draggableElement) {
+			setBlockWidthTarget(null);
+			return;
+		}
+		editor.read(() => {
+			const node = $getNearestNodeFromDOMNode(draggableElement);
+			const top = node?.getTopLevelElement();
+			if (!top) {
+				setBlockWidthTarget(null);
+				return;
+			}
+			setBlockWidthTarget({
+				key: top.getKey(),
+				width: $effectiveBlockWidth(top, pageWidth),
+			});
+		});
+	}, [draggableElement, editor, pageWidth]);
+
+	useEffect(() => {
+		if (!widthPicker) return;
+
+		const handleClickOutside = (event: globalThis.MouseEvent) => {
+			const target = event.target;
+			if (
+				target instanceof Element &&
+				target.closest(`.${BLOCK_WIDTH_CONTROL_CLASSNAME}`)
+			) {
+				return;
+			}
+			setWidthPicker(null);
+		};
+
+		document.addEventListener("mousedown", handleClickOutside);
+		return () => document.removeEventListener("mousedown", handleClickOutside);
+	}, [widthPicker]);
+
+	const openWidthPicker = (event: ReactMouseEvent<HTMLButtonElement>) => {
+		event.preventDefault();
+		event.stopPropagation();
+		if (!blockWidthTarget) return;
+		setWidthPicker({
+			key: blockWidthTarget.key,
+			width: blockWidthTarget.width,
+		});
+	};
+
+	const selectBlockWidth = (nextWidth: PageWidth) => {
+		if (!widthPicker) return;
+		let nextKey = widthPicker.key;
+		editor.update(() => {
+			const node = $getNodeByKey(widthPicker.key);
+			if (!node) return;
+			const updatedKey = $setBlockWidth(node, nextWidth, pageWidth);
+			if (updatedKey) nextKey = updatedKey;
+		});
+		setWidthPicker((current) =>
+			current ? { ...current, key: nextKey, width: nextWidth } : current,
+		);
+		setBlockWidthTarget((current) =>
+			current ? { ...current, key: nextKey, width: nextWidth } : current,
+		);
+	};
 
 	const openComponentPicker = (event: ReactMouseEvent<HTMLButtonElement>) => {
 		event.preventDefault();
@@ -241,9 +326,79 @@ export default function DraggableBlockPlugin({
 		setIsPickerOpen(true);
 	};
 
+	// Optisch an der rechten oberen Ecke des Blocks, aber als Geschwister
+	// des Editors. Liegt die Schaltfläche im Block, entfernt Lexical sie
+	// beim nächsten Klick und removeChild wirft.
+	const widthIcon = pageWidthIconProps(
+		widthPicker?.width ?? blockWidthTarget?.width ?? pageWidth,
+	);
+	const widthHostKey = widthPicker?.key ?? blockWidthTarget?.key ?? null;
+	const widthHost = widthHostKey ? editor.getElementByKey(widthHostKey) : null;
+	const widthControlRef = useRef<HTMLDivElement>(null);
+
+	useLayoutEffect(() => {
+		const control = widthControlRef.current;
+		const host = widthHost;
+		if (!control || !host) return;
+
+		const place = () => {
+			if (!host.isConnected) return;
+			const hostRect = host.getBoundingClientRect();
+			const anchorRect = anchorElem.getBoundingClientRect();
+			const top = hostRect.top - anchorRect.top + 8;
+			const left =
+				hostRect.right - anchorRect.left - (control.offsetWidth || 20) - 8;
+			control.style.transform = `translate(${left}px, ${top}px)`;
+		};
+
+		place();
+		const root = editor.getRootElement();
+		root?.addEventListener("scroll", place, { passive: true });
+		window.addEventListener("resize", place);
+		const unregister = editor.registerUpdateListener(() => {
+			place();
+		});
+		return () => {
+			root?.removeEventListener("scroll", place);
+			window.removeEventListener("resize", place);
+			unregister();
+		};
+	}, [anchorElem, editor, widthHost, widthPicker]);
+
 	return (
 		<>
 			<ImageUrlModal ref={imageUrlModalRef} />
+			{widthHost
+				? createPortal(
+						<div
+							ref={widthControlRef}
+							className={BLOCK_WIDTH_CONTROL_CLASSNAME}
+						>
+							<button
+								type="button"
+								className="lexical-block-width-button"
+								title="Block width"
+								onClick={openWidthPicker}
+							>
+								<PageWidthIcon
+									columnWidth={widthIcon.columnWidth}
+									columnX={widthIcon.columnX}
+									size={16}
+								/>
+							</button>
+							{widthPicker ? (
+								<div className="lexical-block-width-popover">
+									<PageWidthPicker
+										groupLabel="Block width"
+										pageWidth={widthPicker.width}
+										onPageWidthChange={selectBlockWidth}
+									/>
+								</div>
+							) : null}
+						</div>,
+						anchorElem,
+					)
+				: null}
 			{isPickerOpen && pickerPosition
 				? createPortal(
 						<div

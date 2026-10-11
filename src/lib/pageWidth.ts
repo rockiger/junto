@@ -1,3 +1,15 @@
+/**
+ * Seitenbreite eines Dokuments.
+ *
+ * Drei Stufen, von schmal nach breit: readable (640px), wide (960px), full
+ * (keine Grenze). readable ist der Standard und wird nicht ins Markdown
+ * geschrieben, damit Dokumente ohne Frontmatter unverändert bleiben.
+ * wide und full stehen als `pageWidth` im Frontmatter.
+ *
+ * Der frühere Wert `reduced` wird beim Lesen als readable behandelt.
+ * Die Pixelwerte müssen zu `--page-readable-max-width` und
+ * `--page-wide-max-width` in Lexical.css passen.
+ */
 export const PAGE_WIDTH_READABLE = "readable" as const;
 export const PAGE_WIDTH_WIDE = "wide" as const;
 export const PAGE_WIDTH_FULL = "full" as const;
@@ -10,9 +22,13 @@ export const PAGE_WIDTHS = [
 
 export type PageWidth = (typeof PAGE_WIDTHS)[number];
 
+export function isPageWidth(value: string): value is PageWidth {
+	return (PAGE_WIDTHS as readonly string[]).includes(value);
+}
+
 export const DEFAULT_PAGE_WIDTH: PageWidth = PAGE_WIDTH_READABLE;
 
-/** Legacy frontmatter value; treated as readable. */
+/** Früherer Frontmatter-Wert, vor der dritten Breite. */
 const LEGACY_PAGE_WIDTH_REDUCED = "reduced";
 
 const FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;

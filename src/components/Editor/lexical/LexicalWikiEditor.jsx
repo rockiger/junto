@@ -160,7 +160,10 @@ function WikiEditorInner({
 				</div>
 			</div>
 			{!readOnly && floatingAnchorElem && (
-				<DraggableBlockPlugin anchorElem={floatingAnchorElem} />
+				<DraggableBlockPlugin
+					anchorElem={floatingAnchorElem}
+					pageWidth={pageWidth}
+				/>
 			)}
 			{!readOnly && <WikiSlashCommandPlugin />}
 			<HistoryPlugin />

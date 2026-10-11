@@ -1,15 +1,22 @@
 .lexical-content {
 	outline: none;
+	--page-readable-max-width: 640px;
+	--page-wide-max-width: 960px;
 }
 
-/* Text column only. Tables, images, and layouts stay full width.
-   Widths match PAGE_READING_MAX_WIDTH_PX and PAGE_WIDE_MAX_WIDTH_PX. */
+/*
+ * Seitenspalte: nur direkte Textkinder. Tabellen, Bilder und Layouts
+ * bleiben ohne eigene Hülle über die volle Editorbreite.
+ * Ein BlockWidthNode ist selbst das direkte Kind und trägt seine Breite
+ * über data-block-width; die Seitenspalte greift dann nicht mehr.
+ * Pixelwerte: PAGE_READING_MAX_WIDTH_PX und PAGE_WIDE_MAX_WIDTH_PX.
+ */
 .lexical-content[data-page-width="readable"] {
-	--page-text-max-width: 640px;
+	--page-text-max-width: var(--page-readable-max-width);
 }
 
 .lexical-content[data-page-width="wide"] {
-	--page-text-max-width: 960px;
+	--page-text-max-width: var(--page-wide-max-width);
 }
 
 .lexical-content:is([data-page-width="readable"], [data-page-width="wide"])
@@ -30,6 +37,24 @@
 	margin-right: auto;
 	max-width: var(--page-text-max-width);
 	width: 100%;
+}
+
+.lexical-block-width {
+	margin-left: auto;
+	margin-right: auto;
+	width: 100%;
+}
+
+.lexical-block-width[data-block-width="readable"] {
+	max-width: var(--page-readable-max-width);
+}
+
+.lexical-block-width[data-block-width="wide"] {
+	max-width: var(--page-wide-max-width);
+}
+
+.lexical-block-width[data-block-width="full"] {
+	max-width: none;
 }
 
 .lexical-editor-scroller {

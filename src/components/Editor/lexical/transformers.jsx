@@ -25,12 +25,19 @@ import {
 	TableRowNode,
 } from "@lexical/table";
 import { $createParagraphNode, $isParagraphNode, $isTextNode } from "lexical";
-import { $createImageNode, $isImageNode, ImageNode } from "./nodes/ImageNode";
+import { isPageWidth } from "../../../lib/pageWidth";
+import { getLayoutColumnCount, LAYOUT_COLUMN_SEPARATOR } from "./layoutPresets";
+import {
+	$createBlockWidthNode,
+	$isBlockWidthNode,
+	BlockWidthNode,
+} from "./nodes/BlockWidthNode";
 import {
 	$createExcalidrawNode,
 	$isExcalidrawNode,
 	ExcalidrawNode,
 } from "./nodes/ExcalidrawNode";
+import { $createImageNode, $isImageNode, ImageNode } from "./nodes/ImageNode";
 import {
 	$createLayoutContainerNode,
 	$isLayoutContainerNode,
@@ -41,7 +48,6 @@ import {
 	$isLayoutItemNode,
 	LayoutItemNode,
 } from "./nodes/LayoutItemNode";
-import { getLayoutColumnCount, LAYOUT_COLUMN_SEPARATOR } from "./layoutPresets";
 
 // markdown-it-imsize: ![alt](url =100x200)
 const IMAGE_IMSIZE_SUFFIX_REG_EXP = /\s+=(\d*)x(\d*)$/;
@@ -327,8 +333,59 @@ export const EXCALIDRAW = {
 	type: "multiline-element",
 };
 
+/*
+ * Eigene Blockbreite.
+ *
+ * `:::width wide` … `:::endwidth` umschließt den inneren Markdown-Block.
+ * Der Abschluss ist absichtlich nicht `:::`: Layout (`::: layout` … `:::`)
+ * und Excalidraw (`::: excalidraw` … `:::`) dürfen darin stehen, ohne die
+ * Hülle vorzeitig zu schließen.
+ *
+ * Export nutzt $convertToMarkdownString für die Kinder. traverseChildren
+ * würde Überschriften, Tabellen und Layouts nur als Text ausgeben.
+ */
+
+const BLOCK_WIDTH_START_REG_EXP = /^:::width (readable|wide|full)\s*$/;
+const BLOCK_WIDTH_END_REG_EXP = /^:::endwidth\s*$/;
+
+export const BLOCK_WIDTH = {
+	dependencies: [BlockWidthNode],
+	export: (node) => {
+		if (!$isBlockWidthNode(node)) return null;
+		const inner = $convertToMarkdownString(WIKI_TRANSFORMERS, node).replace(
+			/\s+$/,
+			"",
+		);
+		return `:::width ${node.getWidth()}\n${inner}\n:::endwidth`;
+	},
+	regExpEnd: BLOCK_WIDTH_END_REG_EXP,
+	regExpStart: BLOCK_WIDTH_START_REG_EXP,
+	replace: (rootNode, children, startMatch, _endMatch, linesInBetween) => {
+		const width = startMatch[1];
+		if (!isPageWidth(width)) return false;
+		const frame = $createBlockWidthNode(width);
+		if (linesInBetween) {
+			const markdown = linesInBetween
+				.join("\n")
+				.replace(/^\n+/, "")
+				.replace(/\n+$/, "");
+			if (markdown.length > 0) {
+				$convertFromMarkdownString(markdown, WIKI_TRANSFORMERS, frame);
+			}
+		} else if (children) {
+			for (const child of children) frame.append(child);
+		}
+		if (frame.getChildrenSize() === 0) {
+			frame.append($createParagraphNode());
+		}
+		rootNode.append(frame);
+	},
+	type: "multiline-element",
+};
+
 export const WIKI_TRANSFORMERS = [
 	TABLE,
+	BLOCK_WIDTH,
 	LAYOUT,
 	EXCALIDRAW,
 	IMAGE,

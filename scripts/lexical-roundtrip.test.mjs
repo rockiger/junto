@@ -3,38 +3,39 @@
  * must be byte-idempotent for all converted .gwiki samples, otherwise every
  * open+save would create a new Drive revision.
  */
-import { readdir, readFile } from "node:fs/promises"
-import path from "node:path"
-import { describe, expect, it } from "bun:test"
-import { createHeadlessEditor } from "@lexical/headless"
+
+import { describe, expect, it } from "bun:test";
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
+import { createHeadlessEditor } from "@lexical/headless";
 import {
 	$exportWikiMarkdown,
 	$importWikiMarkdown,
 	WIKI_NODES,
-} from "../src/components/Editor/lexical/markdown.js"
-import { slate0ValueToMarkdown } from "./lib/slate0.47ToMarkdown.mjs"
+} from "../src/components/Editor/lexical/markdown.js";
+import { slate0ValueToMarkdown } from "./lib/slate0.47ToMarkdown.mjs";
 
-const root = path.join(import.meta.dirname, "..", "slate_samples")
+const root = path.join(import.meta.dirname, "..", "slate_samples");
 
 function roundTrip(markdown) {
 	const editor = createHeadlessEditor({
 		nodes: WIKI_NODES,
 		onError: (err) => {
-			throw err
+			throw err;
 		},
-	})
-	editor.update(() => $importWikiMarkdown(markdown), { discrete: true })
-	let out = ""
+	});
+	editor.update(() => $importWikiMarkdown(markdown), { discrete: true });
+	let out = "";
 	editor.read(() => {
-		out = $exportWikiMarkdown()
-	})
-	return out
+		out = $exportWikiMarkdown();
+	});
+	return out;
 }
 
 describe("Markdown -> Lexical -> Markdown round trip", () => {
 	it("empty document", () => {
-		expect(roundTrip("")).toBe("")
-	})
+		expect(roundTrip("")).toBe("");
+	});
 
 	it("basic blocks are byte-idempotent", () => {
 		const md = [
@@ -72,9 +73,9 @@ describe("Markdown -> Lexical -> Markdown round trip", () => {
 			"| --- | --- |",
 			"| headless | table |",
 			"",
-		].join("\n")
-		expect(roundTrip(md)).toBe(md)
-	})
+		].join("\n");
+		expect(roundTrip(md)).toBe(md);
+	});
 
 	it("column layouts are byte-idempotent", () => {
 		const md = [
@@ -116,9 +117,37 @@ describe("Markdown -> Lexical -> Markdown round trip", () => {
 			"Q4",
 			":::",
 			"",
-		].join("\n")
-		expect(roundTrip(md)).toBe(md)
-	})
+		].join("\n");
+		expect(roundTrip(md)).toBe(md);
+	});
+
+	it("block widths are byte-idempotent", () => {
+		const md = [
+			":::width wide",
+			"A wide paragraph.",
+			":::endwidth",
+			"",
+			":::width full",
+			"# Full heading",
+			":::endwidth",
+			"",
+			":::width readable",
+			"| H1 | H2 |",
+			"| --- | --- |",
+			"| a | b |",
+			":::endwidth",
+			"",
+			":::width full",
+			"::: layout 1fr 1fr",
+			"Left",
+			":::column",
+			"Right",
+			":::",
+			":::endwidth",
+			"",
+		].join("\n");
+		expect(roundTrip(md)).toBe(md);
+	});
 
 	it("excalidraw blocks are byte-idempotent", () => {
 		const md = [
@@ -130,53 +159,53 @@ describe("Markdown -> Lexical -> Markdown round trip", () => {
 			"::: excalidraw my-page-deadbeef.excalidraw.json",
 			":::",
 			"",
-		].join("\n")
-		expect(roundTrip(md)).toBe(md)
-	})
+		].join("\n");
+		expect(roundTrip(md)).toBe(md);
+	});
 
 	it("inserted excalidraw node serializes to markdown block", async () => {
 		const { $createExcalidrawNode } = await import(
 			"../src/components/Editor/lexical/nodes/ExcalidrawNode.tsx"
-		)
-		const { $insertNodeToNearestRoot } = await import("@lexical/utils")
-		const { HISTORY_MERGE_TAG } = await import("lexical")
+		);
+		const { $insertNodeToNearestRoot } = await import("@lexical/utils");
+		const { HISTORY_MERGE_TAG } = await import("lexical");
 		const editor = createHeadlessEditor({
 			nodes: WIKI_NODES,
 			onError: (err) => {
-				throw err
+				throw err;
 			},
-		})
+		});
 		editor.update(
 			() => {
 				$insertNodeToNearestRoot(
 					$createExcalidrawNode({
 						fileName: "meeting-notes-a1b2c3d4.excalidraw.json",
 					}),
-				)
+				);
 			},
 			{ discrete: true, tag: HISTORY_MERGE_TAG },
-		)
-		let out = ""
+		);
+		let out = "";
 		editor.read(() => {
-			out = $exportWikiMarkdown()
-		})
+			out = $exportWikiMarkdown();
+		});
 		expect(out).toBe(
 			"::: excalidraw meeting-notes-a1b2c3d4.excalidraw.json\n:::\n\n",
-		)
-	})
+		);
+	});
 
 	it("all converted slate_samples are byte-idempotent", async () => {
 		const files = (await readdir(root)).filter((f) =>
 			f.toLowerCase().endsWith(".gwiki"),
-		)
-		expect(files.length).toBeGreaterThan(0)
+		);
+		expect(files.length).toBeGreaterThan(0);
 		for (const file of files) {
-			const raw = await readFile(path.join(root, file), "utf8")
-			const md = slate0ValueToMarkdown(raw)
-			const once = roundTrip(md)
-			expect(once).toBe(md)
+			const raw = await readFile(path.join(root, file), "utf8");
+			const md = slate0ValueToMarkdown(raw);
+			const once = roundTrip(md);
+			expect(once).toBe(md);
 			// stability of the round trip itself
-			expect(roundTrip(once)).toBe(once)
+			expect(roundTrip(once)).toBe(once);
 		}
-	})
-})
+	});
+});

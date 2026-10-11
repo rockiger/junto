@@ -1,6 +1,5 @@
 import { CodeHighlightNode, CodeNode } from "@lexical/code";
 import { AutoLinkNode, LinkNode } from "@lexical/link";
-import { WikiLinkNode, $createWikiLinkNode } from "./nodes/WikiLinkNode";
 import { ListItemNode, ListNode } from "@lexical/list";
 import {
 	$convertFromMarkdownString,
@@ -8,10 +7,12 @@ import {
 } from "@lexical/markdown";
 import { HeadingNode, QuoteNode } from "@lexical/rich-text";
 import { TableCellNode, TableNode, TableRowNode } from "@lexical/table";
-import { ImageNode } from "./nodes/ImageNode";
+import { BlockWidthNode } from "./nodes/BlockWidthNode";
 import { ExcalidrawNode } from "./nodes/ExcalidrawNode";
+import { ImageNode } from "./nodes/ImageNode";
 import { LayoutContainerNode } from "./nodes/LayoutContainerNode";
 import { LayoutItemNode } from "./nodes/LayoutItemNode";
+import { $createWikiLinkNode, WikiLinkNode } from "./nodes/WikiLinkNode";
 import { WIKI_TRANSFORMERS } from "./transformers";
 
 /** All nodes the wiki editor (and headless conversions) need. */
@@ -39,6 +40,7 @@ export const WIKI_NODES = [
 	TableCellNode,
 	ImageNode,
 	ExcalidrawNode,
+	BlockWidthNode,
 	LayoutContainerNode,
 	LayoutItemNode,
 ];
