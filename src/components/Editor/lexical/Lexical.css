@@ -2,21 +2,33 @@
 	outline: none;
 }
 
-/* Reduced page width: text blocks only; tables, images, layouts stay full width */
-.lexical-content.lexical-content--reduced-width > .lexical-paragraph,
-.lexical-content.lexical-content--reduced-width > .lexical-h1,
-.lexical-content.lexical-content--reduced-width > .lexical-h2,
-.lexical-content.lexical-content--reduced-width > .lexical-h3,
-.lexical-content.lexical-content--reduced-width > .lexical-h4,
-.lexical-content.lexical-content--reduced-width > .lexical-h5,
-.lexical-content.lexical-content--reduced-width > .lexical-h6,
-.lexical-content.lexical-content--reduced-width > .lexical-quote,
-.lexical-content.lexical-content--reduced-width > .lexical-list-ol,
-.lexical-content.lexical-content--reduced-width > .lexical-list-ul,
-.lexical-content.lexical-content--reduced-width > .lexical-code {
+/* Text column only. Tables, images, and layouts stay full width.
+   Widths match PAGE_READING_MAX_WIDTH_PX and PAGE_WIDE_MAX_WIDTH_PX. */
+.lexical-content[data-page-width="readable"] {
+	--page-text-max-width: 640px;
+}
+
+.lexical-content[data-page-width="wide"] {
+	--page-text-max-width: 960px;
+}
+
+.lexical-content:is([data-page-width="readable"], [data-page-width="wide"])
+	> :is(
+		.lexical-paragraph,
+		.lexical-h1,
+		.lexical-h2,
+		.lexical-h3,
+		.lexical-h4,
+		.lexical-h5,
+		.lexical-h6,
+		.lexical-quote,
+		.lexical-list-ol,
+		.lexical-list-ul,
+		.lexical-code
+	) {
 	margin-left: auto;
 	margin-right: auto;
-	max-width: 640px;
+	max-width: var(--page-text-max-width);
 	width: 100%;
 }
 

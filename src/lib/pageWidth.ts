@@ -1,14 +1,35 @@
+export const PAGE_WIDTH_READABLE = "readable" as const;
+export const PAGE_WIDTH_WIDE = "wide" as const;
 export const PAGE_WIDTH_FULL = "full" as const;
-export const PAGE_WIDTH_REDUCED = "reduced" as const;
 
-export type PageWidth = typeof PAGE_WIDTH_FULL | typeof PAGE_WIDTH_REDUCED;
+export const PAGE_WIDTHS = [
+	PAGE_WIDTH_READABLE,
+	PAGE_WIDTH_WIDE,
+	PAGE_WIDTH_FULL,
+] as const;
 
-export const DEFAULT_PAGE_WIDTH: PageWidth = PAGE_WIDTH_REDUCED;
+export type PageWidth = (typeof PAGE_WIDTHS)[number];
+
+export const DEFAULT_PAGE_WIDTH: PageWidth = PAGE_WIDTH_READABLE;
+
+/** Legacy frontmatter value; treated as readable. */
+const LEGACY_PAGE_WIDTH_REDUCED = "reduced";
 
 const FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
-const PAGE_WIDTH_RE = /^pageWidth:\s*(full|reduced)\s*$/m;
+const PAGE_WIDTH_RE = /^pageWidth:\s*(readable|wide|full|reduced)\s*$/m;
 
 export const PAGE_READING_MAX_WIDTH_PX = 640;
+export const PAGE_WIDE_MAX_WIDTH_PX = 960;
+
+function normalizePageWidth(value: string | undefined): PageWidth {
+	if (value === LEGACY_PAGE_WIDTH_REDUCED || value === PAGE_WIDTH_READABLE) {
+		return PAGE_WIDTH_READABLE;
+	}
+	if (value === PAGE_WIDTH_WIDE || value === PAGE_WIDTH_FULL) {
+		return value;
+	}
+	return DEFAULT_PAGE_WIDTH;
+}
 
 export function parsePageContent(content: string): {
 	pageWidth: PageWidth;
@@ -20,7 +41,7 @@ export function parsePageContent(content: string): {
 	}
 
 	const widthMatch = match[1].match(PAGE_WIDTH_RE);
-	const pageWidth = (widthMatch?.[1] as PageWidth) ?? DEFAULT_PAGE_WIDTH;
+	const pageWidth = normalizePageWidth(widthMatch?.[1]);
 	const body = content.slice(match[0].length);
 
 	return { pageWidth, body };

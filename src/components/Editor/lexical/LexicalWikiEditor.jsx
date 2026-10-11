@@ -14,7 +14,7 @@ import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { TabIndentationPlugin } from "@lexical/react/LexicalTabIndentationPlugin";
 import { TablePlugin } from "@lexical/react/LexicalTablePlugin";
 import { $getRoot } from "lexical";
-import { PAGE_WIDTH_REDUCED } from "lib/pageWidth";
+import { PAGE_WIDTH_FULL } from "lib/pageWidth";
 import {
 	forwardRef,
 	useCallback,
@@ -133,10 +133,9 @@ function WikiEditorInner({
 						contentEditable={
 							<ContentEditable
 								aria-placeholder={PLACEHOLDER_TEXT}
-								className={
-									pageWidth === PAGE_WIDTH_REDUCED
-										? "lexical-content lexical-content--reduced-width"
-										: "lexical-content"
+								className="lexical-content"
+								data-page-width={
+									pageWidth === PAGE_WIDTH_FULL ? undefined : pageWidth
 								}
 								placeholder={
 									<div

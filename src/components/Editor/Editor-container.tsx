@@ -12,8 +12,6 @@ import { API_KEY } from "lib/constants";
 import { updateMetadata } from "lib/gdrive";
 import { getMetaById } from "lib/helper";
 import {
-	PAGE_WIDTH_FULL,
-	PAGE_WIDTH_REDUCED,
 	type PageWidth,
 	parsePageContent,
 	serializePageContent,
@@ -283,16 +281,18 @@ const EditorLogic = React.forwardRef(
 			[fileId, initialValue, onChangeMarkdown],
 		);
 
-		const handlePageWidthToggle = useCallback(() => {
-			const nextPageWidth =
-				pageWidth === PAGE_WIDTH_FULL ? PAGE_WIDTH_REDUCED : PAGE_WIDTH_FULL;
-			if (canEdit) {
-				handlePageWidthChange(nextPageWidth);
-			} else {
-				setPageWidth(nextPageWidth);
-				pageWidthRef.current = nextPageWidth;
-			}
-		}, [canEdit, handlePageWidthChange, pageWidth]);
+		const handlePageWidthSelect = useCallback(
+			(nextPageWidth: PageWidth) => {
+				if (nextPageWidth === pageWidth) return;
+				if (canEdit) {
+					handlePageWidthChange(nextPageWidth);
+				} else {
+					setPageWidth(nextPageWidth);
+					pageWidthRef.current = nextPageWidth;
+				}
+			},
+			[canEdit, handlePageWidthChange, pageWidth],
+		);
 
 		const onKeyDown = (ev) => {
 			if (!readOnly) {
@@ -347,7 +347,7 @@ const EditorLogic = React.forwardRef(
 						<PageMenu
 							canEdit={canEdit}
 							fileId={fileId}
-							onPageWidthToggle={handlePageWidthToggle}
+							onPageWidthChange={handlePageWidthSelect}
 							pageWidth={pageWidth}
 						/>
 					</Hint>

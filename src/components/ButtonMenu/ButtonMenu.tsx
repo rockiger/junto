@@ -6,13 +6,13 @@ import CheckIcon from "mdi-react/CheckIcon";
 import MenuDownIcon from "mdi-react/MenuDownIcon";
 import { type ComponentType, type ReactNode, useState } from "react";
 import {
+	Tooltip as AriaTooltip,
 	Menu,
 	MenuItem,
 	MenuTrigger,
 	Popover,
-	Tooltip as AriaTooltip,
-	TooltipTrigger,
 	type PopoverProps,
+	TooltipTrigger,
 } from "react-aria-components";
 
 export type ButtonMenuPosition = "center" | "left" | "right";
@@ -29,6 +29,7 @@ export interface ButtonMenuItem {
 export interface ButtonMenuProps {
 	buttonType?: ButtonMenuButtonType;
 	children: ReactNode;
+	header?: ReactNode;
 	items: ButtonMenuItem[];
 	position?: ButtonMenuPosition;
 	selectable?: boolean;
@@ -50,6 +51,7 @@ const menuItemClass =
 export function ButtonMenu({
 	buttonType = "IconButton",
 	children,
+	header,
 	items,
 	position = "center",
 	selectable = false,
@@ -93,29 +95,38 @@ export function ButtonMenu({
 				offset={0}
 				placement={placementByPosition[position]}
 			>
-				<Menu className="max-h-[inherit] overflow-auto py-1 outline-none">
-					{items.map(({ key, name, handler, icon: Icon, active }) => (
-						<MenuItem
-							key={key}
-							className={menuItemClass}
-							id={String(key)}
-							textValue={name}
-							onAction={() => handler?.()}
-						>
-							{selectable && (
-								<span className="flex w-5 shrink-0 items-center justify-center">
-									{active ? (
-										<CheckIcon id="ButtenMenu-Checkmark" size={16} />
-									) : null}
+				{header != null && (
+					<div
+						className={items.length > 0 ? "border-b border-edge" : undefined}
+					>
+						{header}
+					</div>
+				)}
+				{items.length > 0 && (
+					<Menu className="max-h-[inherit] overflow-auto py-1 outline-none">
+						{items.map(({ key, name, handler, icon: Icon, active }) => (
+							<MenuItem
+								key={key}
+								className={menuItemClass}
+								id={String(key)}
+								textValue={name}
+								onAction={() => handler?.()}
+							>
+								{selectable && (
+									<span className="flex w-5 shrink-0 items-center justify-center">
+										{active ? (
+											<CheckIcon id="ButtenMenu-Checkmark" size={16} />
+										) : null}
+									</span>
+								)}
+								{Icon && !active && <Icon className="shrink-0" />}
+								<span className={clsx("truncate", active && "text-accent")}>
+									{name}
 								</span>
-							)}
-							{Icon && !active && <Icon className="shrink-0" />}
-							<span className={clsx("truncate", active && "text-accent")}>
-								{name}
-							</span>
-						</MenuItem>
-					))}
-				</Menu>
+							</MenuItem>
+						))}
+					</Menu>
+				)}
 			</Popover>
 		</MenuTrigger>
 	);
