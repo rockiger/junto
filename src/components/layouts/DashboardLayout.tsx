@@ -138,7 +138,8 @@ export default function DashboardLayout() {
 			<main
 				ref={mainContentRef}
 				id="main-content"
-				className="bg-surface-container pb-32 min-h-[calc(100dvh-64px)] lg:bg-surface-paper lg:h-[calc(100dvh-64px-84px)] lg:min-h-0 lg:overflow-y-auto lg:scrollbar-gutter-stable"
+				tabIndex={-1}
+				className="bg-surface-container pb-32 min-h-[calc(100dvh-64px)] outline-none lg:bg-surface-paper lg:h-[calc(100dvh-64px-84px)] lg:min-h-0 lg:overflow-y-auto lg:scrollbar-gutter-stable"
 			>
 				<Outlet />
 			</main>

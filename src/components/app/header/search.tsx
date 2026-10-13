@@ -62,6 +62,22 @@ export const Search: FC<SearchProps> = ({
 	);
 
 	const inputRef = useRef<HTMLInputElement>(null);
+	const focusTimerRef = useRef<number | null>(null);
+
+	const releaseSearchFocus = useCallback(() => {
+		if (focusTimerRef.current !== null) {
+			window.clearTimeout(focusTimerRef.current);
+			focusTimerRef.current = null;
+		}
+		inputRef.current?.blur();
+		setIsSearchFieldActive(false);
+		// Die Seite wird erst nach der Navigation eingehängt.
+		requestAnimationFrame(() => {
+			requestAnimationFrame(() => {
+				document.getElementById("main-content")?.focus({ preventScroll: true });
+			});
+		});
+	}, [setIsSearchFieldActive]);
 
 	useEffect(() => {
 		if (pathname === "/search") {
@@ -80,7 +96,10 @@ export const Search: FC<SearchProps> = ({
 		(kind: string) => {
 			setIsSearchFieldActive(true);
 			setShowSearch(true);
-			setTimeout(() => {
+			if (focusTimerRef.current !== null) {
+				window.clearTimeout(focusTimerRef.current);
+			}
+			focusTimerRef.current = window.setTimeout(() => {
 				inputRef.current?.focus();
 			}, 100);
 			Event("Search", "Activate search", kind);
@@ -286,6 +305,7 @@ export const Search: FC<SearchProps> = ({
 				<SearchAutocomplete
 					clearSearch={clearSearch}
 					filteredFiles={filteredFiles}
+					onResultSelected={releaseSearchFocus}
 					onSubmitSearch={() => submitSearch("footer")}
 					searchValue={searchValue}
 					selectedRow={selectedRow}

@@ -88,6 +88,7 @@ function formatSearchResultDate(modifiedTime: string | undefined): string {
 export type SearchAutocompleteProps = {
 	clearSearch: () => void;
 	filteredFiles: IFile[];
+	onResultSelected?: () => void;
 	onSubmitSearch: () => void;
 	searchValue: string;
 	selectedRow: number | null;
@@ -98,6 +99,7 @@ export type SearchAutocompleteProps = {
 export const SearchAutocomplete: FC<SearchAutocompleteProps> = ({
 	clearSearch,
 	filteredFiles,
+	onResultSelected,
 	onSubmitSearch,
 	searchValue,
 	selectedRow,
@@ -117,6 +119,7 @@ export const SearchAutocomplete: FC<SearchAutocompleteProps> = ({
 				params: { id: filteredFiles[selectedRow].id },
 			});
 			clearSearch();
+			onResultSelected?.();
 			Event("Search", "Submit Selected", "keydown Enter");
 		}
 		setSubmitSelected(false);
@@ -124,6 +127,7 @@ export const SearchAutocomplete: FC<SearchAutocompleteProps> = ({
 		clearSearch,
 		filteredFiles,
 		navigate,
+		onResultSelected,
 		selectedRow,
 		setSubmitSelected,
 		submitSelected,
@@ -145,7 +149,6 @@ export const SearchAutocomplete: FC<SearchAutocompleteProps> = ({
 					"lg:border-b lg:border-x lg:border-edge-strong lg:rounded-b-3xl lg:shadow-md",
 				)}
 				id="SearchAutocomplete_MenuList"
-				onMouseDown={(ev) => ev.preventDefault()}
 			>
 				{results.map((file, index) => {
 					const filename = getTitleFromFile(file);
@@ -162,8 +165,10 @@ export const SearchAutocomplete: FC<SearchAutocompleteProps> = ({
 								isSelected && "bg-grey-200",
 							)}
 							key={file.id}
+							onMouseDown={(ev) => ev.preventDefault()}
 							onClick={() => {
 								clearSearch();
+								onResultSelected?.();
 								Event("Search", "Submit Selected", "click");
 							}}
 							to="/page/$id"

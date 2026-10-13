@@ -61,8 +61,9 @@ export default function FocusLayout({ children }: FocusLayoutProps) {
 			<Sidebar />
 			<main
 				id="main-content"
+				tabIndex={-1}
 				className={clsx(
-					"min-h-0 flex-1 bg-surface-paper",
+					"min-h-0 flex-1 bg-surface-paper outline-none",
 					"lg:flex lg:flex-col lg:h-[calc(100dvh-64px)] lg:min-h-0 lg:overflow-y-auto lg:scrollbar-gutter-stable lg:bg-surface-paper lg:rounded-t-2xl",
 				)}
 				style={{ gridArea: "main" }}
