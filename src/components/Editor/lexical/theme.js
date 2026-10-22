@@ -71,4 +71,6 @@ export const wikiTheme = {
 	layoutContainer: "lexical-layout-container",
 	layoutItem: "lexical-layout-item",
 	excalidraw: "lexical-excalidraw",
+	mermaid: "lexical-mermaid",
+	childrenDisplay: "lexical-children-display",
 };

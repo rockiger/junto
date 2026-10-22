@@ -38,7 +38,9 @@ export default function InternalWikiLinkPlugin({ readOnly }) {
 			event.preventDefault();
 			event.stopPropagation();
 
-			if (readOnly) {
+			// Links inside the child-pages block are the macro, not document
+			// links. They navigate in edit mode too; the link popup stays closed.
+			if (readOnly || anchor.closest("[data-children-display]")) {
 				router.navigate({ to: "/page/$id", params: { id: pageId } });
 			}
 		};

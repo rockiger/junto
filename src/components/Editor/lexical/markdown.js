@@ -8,8 +8,10 @@ import {
 import { HeadingNode, QuoteNode } from "@lexical/rich-text";
 import { TableCellNode, TableNode, TableRowNode } from "@lexical/table";
 import { BlockWidthNode } from "./nodes/BlockWidthNode";
+import { ChildrenDisplayNode } from "./nodes/ChildrenDisplayNode";
 import { ExcalidrawNode } from "./nodes/ExcalidrawNode";
 import { ImageNode } from "./nodes/ImageNode";
+import { MermaidNode } from "./nodes/MermaidNode";
 import { LayoutContainerNode } from "./nodes/LayoutContainerNode";
 import { LayoutItemNode } from "./nodes/LayoutItemNode";
 import { $createWikiLinkNode, WikiLinkNode } from "./nodes/WikiLinkNode";
@@ -40,6 +42,8 @@ export const WIKI_NODES = [
 	TableCellNode,
 	ImageNode,
 	ExcalidrawNode,
+	MermaidNode,
+	ChildrenDisplayNode,
 	BlockWidthNode,
 	LayoutContainerNode,
 	LayoutItemNode,

@@ -27,6 +27,7 @@ const TERMINAL_BLOCK_TYPES = new Set([
 	"table",
 	"layout-container",
 	"excalidraw",
+	"mermaid",
 ]);
 
 function $rootChild(node: LexicalNode): LexicalNode | null {

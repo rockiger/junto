@@ -1,4 +1,5 @@
 import { DialogModal } from "components/gsuite-components/modal/dialog-modal";
+import { filterLinkItems } from "./filterLinkItems";
 import {
 	type ComponentType,
 	type FormEvent,
@@ -7,9 +8,11 @@ import {
 	forwardRef,
 	useCallback,
 	useImperativeHandle,
+	useMemo,
 	useRef,
 	useState,
 } from "react";
+import { useFilter } from "react-aria";
 import {
 	Button,
 	ComboBox,
@@ -125,6 +128,12 @@ export const LinkModal = forwardRef<LinkModalHandle, LinkModalProps>(
 
 		useImperativeHandle(ref, () => ({ show }), [show]);
 
+		const { contains } = useFilter({ sensitivity: "base" });
+		const suggestions = useMemo(
+			() => filterLinkItems(items, href, contains),
+			[contains, href, items],
+		);
+
 		const handleLinkSelect = useCallback(
 			(key: Key | null) => {
 				if (key == null) return;
@@ -171,7 +180,7 @@ export const LinkModal = forwardRef<LinkModalHandle, LinkModalProps>(
 							inputValue={href}
 							onInputChange={setHref}
 							onSelectionChange={handleLinkSelect}
-							items={items}
+							items={suggestions}
 							className="flex flex-col gap-1"
 						>
 							<Label className="text-sm font-semibold text-text-default">

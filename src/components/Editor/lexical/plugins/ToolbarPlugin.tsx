@@ -107,6 +107,7 @@ import { $createWikiLinkNode } from "../nodes/WikiLinkNode";
 import { INSERT_EXCALIDRAW_COMMAND } from "./ExcalidrawPlugin";
 import { INSERT_IMAGE_COMMAND } from "./ImagesPlugin";
 import { INSERT_LAYOUT_COMMAND } from "./LayoutPlugin";
+import { $editLinkNode } from "./linkNodeEdit";
 
 const ICON_CLASS = "size-[18px]";
 const MENU_ICON_CLASS = "size-5 shrink-0";
@@ -345,11 +346,7 @@ export default function ToolbarPlugin({
 				$isLinkNode,
 			);
 			if (linkParent) {
-				linkParent.setURL(href);
-				if (text && text !== linkParent.getTextContent()) {
-					linkParent.clear();
-					linkParent.append($createTextNode(text));
-				}
+				$editLinkNode(linkParent.getKey(), href, text);
 			} else if (selection.isCollapsed()) {
 				const link = $createWikiLinkNode(href);
 				link.append($createTextNode(text || href));

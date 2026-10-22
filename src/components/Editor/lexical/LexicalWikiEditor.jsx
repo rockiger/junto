@@ -32,6 +32,7 @@ import BlockExitPlugin from "./plugins/BlockExitPlugin";
 import CodeHighlightPlugin from "./plugins/CodeHighlightPlugin";
 import DraggableBlockPlugin from "./plugins/DraggableBlockPlugin";
 import ExcalidrawPlugin from "./plugins/ExcalidrawPlugin";
+import FloatingLinkEditorPlugin from "./plugins/FloatingLinkEditorPlugin";
 import GoogleDriveLinkPlugin from "./plugins/GoogleDriveLinkPlugin";
 import ImagesPlugin from "./plugins/ImagesPlugin";
 import InternalWikiLinkPlugin from "./plugins/InternalWikiLinkPlugin";
@@ -176,7 +177,8 @@ function WikiEditorInner({
 			<LinkPlugin />
 			<GoogleDriveLinkPlugin />
 			<InternalWikiLinkPlugin readOnly={readOnly} />
-			<ClickableLinkPlugin />
+			{!readOnly && <FloatingLinkEditorPlugin items={items} />}
+			<ClickableLinkPlugin disabled={!readOnly} />
 			<TablePlugin />
 			<TabIndentationPlugin />
 			<MarkdownShortcutPlugin transformers={WIKI_TRANSFORMERS} />

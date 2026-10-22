@@ -31,7 +31,9 @@
 		.lexical-quote,
 		.lexical-list-ol,
 		.lexical-list-ul,
-		.lexical-code
+		.lexical-code,
+		.lexical-mermaid,
+		.lexical-children-display
 	) {
 	margin-left: auto;
 	margin-right: auto;
@@ -81,6 +83,20 @@
 .lexical-link {
 	color: #4285f4;
 	cursor: pointer;
+}
+
+.lexical-children-display ul {
+	margin: 0.25em 0;
+	padding-left: 1.25rem;
+}
+
+.lexical-children-display a {
+	color: #4285f4;
+}
+
+.lexical-children-display-empty {
+	margin: 0;
+	color: #999;
 }
 
 .lexical-image {
@@ -265,6 +281,61 @@
 code::after,
 code::before {
 	content: "";
+}
+
+.lexical-mermaid {
+	margin: 0.5rem 0;
+}
+
+.lexical-mermaid-diagram {
+	overflow-x: auto;
+}
+
+.lexical-mermaid-diagram svg {
+	display: block;
+	height: auto;
+	max-width: 100%;
+}
+
+.lexical-mermaid-pending {
+	min-height: 4rem;
+}
+
+.lexical-mermaid-error {
+	background-color: #f1f3f4;
+	color: #8a1f11;
+	font-family: Menlo, Consolas, Monaco, monospace;
+	font-size: 0.875rem;
+	margin: 0;
+	overflow-x: auto;
+	padding: 1rem;
+	white-space: pre-wrap;
+}
+
+.lexical-mermaid-source {
+	margin-top: 0.5rem;
+}
+
+.lexical-mermaid-source summary {
+	color: #5f6368;
+	cursor: pointer;
+	font-size: 0.8125rem;
+}
+
+.lexical-mermaid-source textarea {
+	background-color: #f1f3f4;
+	border: 0;
+	box-sizing: border-box;
+	display: block;
+	font-family: Menlo, Consolas, Monaco, monospace;
+	font-size: 0.875rem;
+	line-height: 1.5;
+	margin-top: 0.25rem;
+	min-height: 8rem;
+	padding: 1rem;
+	resize: vertical;
+	tab-size: 4;
+	width: 100%;
 }
 
 .lexical-token-comment {

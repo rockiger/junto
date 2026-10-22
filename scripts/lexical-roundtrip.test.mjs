@@ -163,6 +163,37 @@ describe("Markdown -> Lexical -> Markdown round trip", () => {
 		expect(roundTrip(md)).toBe(md);
 	});
 
+	it("mermaid blocks are byte-idempotent", () => {
+		const md = [
+			"Intro",
+			"",
+			"```js",
+			"const x = 1",
+			"```",
+			"",
+			"```mermaid",
+			"flowchart TD",
+			'    Start(["Start<br/>Timer 30 Min"]) --> S1["1. Inbox leeren<br/>5 Min"]',
+			'    S1 --> S2["2. Next + Projekte<br/>10 Min"]',
+			'    S2 --> S3["3. Waiting<br/>2 Min"]',
+			'    S3 --> S4["4. Kalender & Keystone<br/>8 Min"]',
+			'    S4 --> S5["5. Someday/Maybe scan<br/>5 Min"]',
+			'    S5 --> Done(["Review fertig<br/>Eintrag gespeichert"])',
+			"```",
+			"",
+			"After",
+			"",
+		].join("\n");
+		expect(roundTrip(md)).toBe(md);
+	});
+
+	it("child page blocks are byte-idempotent", () => {
+		const md = ["Before", "", "::: children", ":::", "", "After", ""].join(
+			"\n",
+		);
+		expect(roundTrip(md)).toBe(md);
+	});
+
 	it("inserted excalidraw node serializes to markdown block", async () => {
 		const { $createExcalidrawNode } = await import(
 			"../src/components/Editor/lexical/nodes/ExcalidrawNode.tsx"

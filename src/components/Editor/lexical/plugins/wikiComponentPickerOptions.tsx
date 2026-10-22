@@ -7,6 +7,7 @@ import {
 import { $createHeadingNode, $createQuoteNode } from "@lexical/rich-text";
 import { $setBlocksType } from "@lexical/selection";
 import { INSERT_TABLE_COMMAND } from "@lexical/table";
+import { $insertNodeToNearestRoot } from "@lexical/utils";
 import {
 	$createParagraphNode,
 	$getSelection,
@@ -16,6 +17,7 @@ import {
 } from "lexical";
 import type { ReactNode } from "react";
 import CodeBracesIcon from "mdi-react/CodeBracesIcon";
+import FileTreeIcon from "mdi-react/FileTreeIcon";
 import FormatHeader2Icon from "mdi-react/FormatHeader2Icon";
 import FormatHeader3Icon from "mdi-react/FormatHeader3Icon";
 import FormatListBulletedIcon from "mdi-react/FormatListBulletedIcon";
@@ -29,6 +31,7 @@ import ViewColumnIcon from "mdi-react/ViewColumnIcon";
 import { LAYOUT_PRESETS } from "../layoutPresets";
 import DrawIcon from "mdi-react/DrawIcon";
 import { INSERT_EXCALIDRAW_COMMAND } from "./ExcalidrawPlugin";
+import { $createChildrenDisplayNode } from "../nodes/ChildrenDisplayNode";
 import { INSERT_IMAGE_COMMAND } from "./ImagesPlugin";
 import { INSERT_LAYOUT_COMMAND } from "./LayoutPlugin";
 
@@ -184,6 +187,15 @@ export function getWikiBaseOptions(
 			icon: <DrawIcon className={ICON_CLASS} />,
 			onSelect: () => {
 				editor.dispatchCommand(INSERT_EXCALIDRAW_COMMAND, undefined);
+			},
+		},
+		{
+			key: "children",
+			title: "Child pages",
+			keywords: ["children", "child pages", "unterseiten", "subpages"],
+			icon: <FileTreeIcon className={ICON_CLASS} />,
+			onSelect: () => {
+				$insertNodeToNearestRoot($createChildrenDisplayNode());
 			},
 		},
 		{

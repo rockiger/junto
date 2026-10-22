@@ -37,6 +37,16 @@ import {
 	$isExcalidrawNode,
 	ExcalidrawNode,
 } from "./nodes/ExcalidrawNode";
+import {
+	$createChildrenDisplayNode,
+	$isChildrenDisplayNode,
+	ChildrenDisplayNode,
+} from "./nodes/ChildrenDisplayNode";
+import {
+	$createMermaidNode,
+	$isMermaidNode,
+	MermaidNode,
+} from "./nodes/MermaidNode";
 import { $createImageNode, $isImageNode, ImageNode } from "./nodes/ImageNode";
 import {
 	$createLayoutContainerNode,
@@ -333,6 +343,80 @@ export const EXCALIDRAW = {
 	type: "multiline-element",
 };
 
+/* -------- Mermaid (```mermaid … ```) -------- */
+
+const MERMAID_START_REG_EXP = /^(`{3,})mermaid$/;
+
+function mermaidFenceFor(code, fence) {
+	if (!code.includes(fence)) return fence;
+	const ticks = code.match(/`{3,}/g);
+	if (!ticks) return fence;
+	const max = Math.max(...ticks.map((tick) => tick.length));
+	return max >= fence.length ? "`".repeat(max + 1) : fence;
+}
+
+function exportMermaidMarkdown(code, fence) {
+	const opener = mermaidFenceFor(code, fence);
+	if (code.length === 0) return `${opener}mermaid\n${opener}`;
+	return `${opener}mermaid\n${code}\n${opener}`;
+}
+
+export const MERMAID = {
+	dependencies: [MermaidNode],
+	export: (node) => {
+		if (!$isMermaidNode(node)) return null;
+		return exportMermaidMarkdown(node.getCode(), node.getFence());
+	},
+	handleImportAfterStartMatch: ({
+		lines,
+		rootNode,
+		startLineIndex,
+		startMatch,
+	}) => {
+		const fence = startMatch[1];
+		const endRegex = new RegExp(`^\`{${fence.length},}$`);
+		let endLineIndex = -1;
+		for (let i = startLineIndex + 1; i < lines.length; i++) {
+			if (endRegex.test(lines[i])) {
+				endLineIndex = i;
+				break;
+			}
+		}
+		const closed = endLineIndex !== -1;
+		const inner = lines.slice(
+			startLineIndex + 1,
+			closed ? endLineIndex : lines.length,
+		);
+		rootNode.append(
+			$createMermaidNode({ code: inner.join("\n"), fence }),
+		);
+		return [true, closed ? endLineIndex : lines.length - 1];
+	},
+	regExpEnd: /^`{3,}$/,
+	regExpStart: MERMAID_START_REG_EXP,
+	replace: () => false,
+	type: "multiline-element",
+};
+
+/* -------- Child pages (::: children :::) -------- */
+
+const CHILDREN_START_REG_EXP = /^::: children\s*$/;
+const CHILDREN_END_REG_EXP = /^:::\s*$/;
+
+export const CHILDREN = {
+	dependencies: [ChildrenDisplayNode],
+	export: (node) => {
+		if (!$isChildrenDisplayNode(node)) return null;
+		return "::: children\n:::";
+	},
+	regExpEnd: CHILDREN_END_REG_EXP,
+	regExpStart: CHILDREN_START_REG_EXP,
+	replace: (rootNode) => {
+		rootNode.append($createChildrenDisplayNode());
+	},
+	type: "multiline-element",
+};
+
 /*
  * Eigene Blockbreite.
  *
@@ -388,6 +472,8 @@ export const WIKI_TRANSFORMERS = [
 	BLOCK_WIDTH,
 	LAYOUT,
 	EXCALIDRAW,
+	CHILDREN,
+	MERMAID,
 	IMAGE,
 	UNDERLINE,
 	CHECK_LIST,
