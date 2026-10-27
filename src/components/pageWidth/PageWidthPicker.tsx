@@ -79,8 +79,6 @@ export function PageWidthPicker({
 	onPageWidthChange: (pageWidth: PageWidth) => void
 	pageWidth: PageWidth
 }) {
-	const selected = PAGE_WIDTH_ITEMS.find((item) => item.width === pageWidth)
-
 	return (
 		<div className="flex w-full flex-col gap-1.5 px-3 py-2">
 			<ToggleButtonGroup

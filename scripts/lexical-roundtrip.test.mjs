@@ -121,6 +121,39 @@ describe("Markdown -> Lexical -> Markdown round trip", () => {
 		expect(roundTrip(md)).toBe(md);
 	});
 
+	it("block formatting inside columns is byte-idempotent", () => {
+		const md = [
+			"::: layout 1fr 1fr",
+			"## Beispiel",
+			"",
+			"Text with **bold** and *italic*.",
+			"",
+			"- one",
+			"- two",
+			"",
+			"- [x] done",
+			"- [ ] open",
+			"",
+			"> A quote",
+			"",
+			"```js",
+			"const x = 1",
+			"```",
+			"",
+			"| H1 | H2 |",
+			"| --- | --- |",
+			"| a | b |",
+			":::column",
+			"### Rechts",
+			"",
+			"1. first",
+			"2. second",
+			":::",
+			"",
+		].join("\n");
+		expect(roundTrip(md)).toBe(md);
+	});
+
 	it("block widths are byte-idempotent", () => {
 		const md = [
 			":::width wide",

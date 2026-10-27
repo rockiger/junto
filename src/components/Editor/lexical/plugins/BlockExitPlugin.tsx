@@ -172,8 +172,13 @@ function $handleArrowUp(editor: LexicalEditor, event: KeyboardEvent): boolean {
 	return true;
 }
 
-function $handleEnter(editor: LexicalEditor, event: KeyboardEvent): boolean {
-	if (!editor.isEditable() || event.shiftKey || event.altKey) return false;
+function $handleEnter(
+	editor: LexicalEditor,
+	event: KeyboardEvent | null,
+): boolean {
+	if (event === null || !editor.isEditable() || event.shiftKey || event.altKey) {
+		return false;
+	}
 	const selection = $getSelection();
 	if ($isNodeSelection(selection)) {
 		const node = selection.getNodes()[0];
@@ -227,8 +232,9 @@ export function registerBlockExit(editor: LexicalEditor): () => void {
 	return mergeRegister(
 		unregisterCommands,
 		editor.registerRootListener((rootElement) => {
-			const scroller = rootElement?.closest(".lexical-editor-scroller");
-			if (rootElement === null || scroller === null) return;
+			if (rootElement === null) return;
+			const scroller = rootElement.closest(".lexical-editor-scroller");
+			if (!(scroller instanceof HTMLElement)) return;
 			const anchor = rootElement.parentElement;
 			const onMouseDown = (event: MouseEvent) => {
 				if (!editor.isEditable() || event.button !== 0) return;

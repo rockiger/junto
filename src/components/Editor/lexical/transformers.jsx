@@ -280,9 +280,14 @@ function createLayoutItemFromMarkdown(textContent) {
 	return item;
 }
 
+/*
+ * Spalteninhalt als vollständiges Markdown. traverseChildren würde
+ * Überschriften, Listen, Zitate, Code und Tabellen nur als Text ausgeben:
+ * `## Beispiel` käme als `Beispiel` zurück.
+ */
 export const LAYOUT = {
 	dependencies: [LayoutContainerNode, LayoutItemNode],
-	export: (node, traverseChildren) => {
+	export: (node) => {
 		if (!$isLayoutContainerNode(node)) return null;
 
 		const template = node.getTemplateColumns();
@@ -290,7 +295,10 @@ export const LAYOUT = {
 		let first = true;
 		for (const child of node.getChildren()) {
 			if (!$isLayoutItemNode(child)) continue;
-			const markdown = traverseChildren(child);
+			const markdown = $convertToMarkdownString(WIKI_TRANSFORMERS, child).replace(
+				/\s+$/,
+				"",
+			);
 			if (!first) parts.push(LAYOUT_COLUMN_SEPARATOR);
 			parts.push(markdown);
 			first = false;
