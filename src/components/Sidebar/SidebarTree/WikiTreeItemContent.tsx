@@ -16,21 +16,30 @@ import { useWikiTreeAddChild } from "./useWikiTreeAddChild";
 type WikiTreeItemContentProps = {
 	node: WikiTreeNode;
 	isActive: boolean;
+	isSelected?: boolean;
+	isMoving?: boolean;
+	showAdd?: boolean;
+	fullWidth?: boolean;
 };
 
 export function WikiTreeItemContent({
 	node,
 	isActive,
+	isSelected = false,
+	isMoving = false,
+	showAdd = true,
+	fullWidth = false,
 }: WikiTreeItemContentProps) {
 	const contentRef = useRef<HTMLDivElement>(null);
-	const [showAddButton, setShowAddButton] = useState(false);
+	const [showActions, setShowActions] = useState(false);
+	const highlighted = isActive || isSelected;
 	const onAddChild = useWikiTreeAddChild();
 
 	useEffect(() => {
-		if (isActive && contentRef.current) {
+		if ((isActive || isSelected) && contentRef.current) {
 			contentRef.current.scrollIntoView({ block: "nearest" });
 		}
-	}, [isActive]);
+	}, [isActive, isSelected]);
 
 	return (
 		<TreeItemContent>
@@ -38,13 +47,15 @@ export function WikiTreeItemContent({
 				<div
 					ref={contentRef}
 					className={clsx(
-						"group flex h-8 w-[226px] grow cursor-pointer items-center overflow-hidden rounded-full p-1 text-base leading-4 text-fg-default",
+						"flex h-8 grow cursor-pointer items-center overflow-hidden rounded-full p-1 text-base leading-4 text-fg-default",
+						fullWidth ? "w-full" : "w-[226px]",
 						"pl-[calc((var(--tree-item-level)-1)*16px)]",
-						isActive && "bg-[#e8f0fe] text-accent",
-						!isActive && "hover:bg-black/4",
+						highlighted && "bg-[#e8f0fe] text-accent",
+						!highlighted && "hover:bg-black/4",
+						isMoving && "ring-2 ring-accent ring-inset",
 					)}
-					onMouseEnter={() => setShowAddButton(true)}
-					onMouseLeave={() => setShowAddButton(false)}
+					onMouseEnter={() => setShowActions(true)}
+					onMouseLeave={() => setShowActions(false)}
 				>
 					{hasChildItems ? (
 						<Button
@@ -52,7 +63,7 @@ export function WikiTreeItemContent({
 							aria-label="open"
 							className={clsx(
 								"m-[3px] shrink-0 border-0 bg-transparent p-0",
-								isActive && "text-accent",
+								highlighted && "text-accent",
 							)}
 						>
 							{isExpanded ? <MenuDownIcon /> : <MenuRightIcon />}
@@ -60,13 +71,10 @@ export function WikiTreeItemContent({
 					) : (
 						<CircleSmallIcon className="m-[3px] shrink-0" />
 					)}
-					<div
-						className="max-w-[calc(100%-40px)] grow truncate leading-normal"
-						title={node.label}
-					>
+					<div className="min-w-0 grow truncate leading-normal" title={node.label}>
 						{node.label}
 					</div>
-					{showAddButton && (
+					{showActions && showAdd && (
 						<Button
 							aria-label="add"
 							className="ml-[3px] hidden shrink-0 cursor-pointer rounded-full border-0 bg-transparent p-0 hover:bg-black/8 sm:flex"

@@ -10,7 +10,7 @@ import {
 	getExpandedAncestorPageIds,
 } from "./SidebarTree-helper";
 import Spinner from "../../gsuite-components/spinner";
-import { WikiSidebarTree } from "./WikiSidebarTree";
+import { MovableWikiTree } from "./MovableWikiTree";
 import type { IFile } from "types/app-state";
 
 type SidebarTreeComponentProps = {
@@ -50,7 +50,7 @@ export const SidebarTreeComponent = ({
 				<Spinner style={{ marginTop: "2rem" }} />
 			)}
 			{(!isEmpty(initialFiles) || !isFetching) && myHomeRoot && (
-				<WikiSidebarTree
+				<MovableWikiTree
 					aria-label="My wiki pages"
 					items={[myHomeRoot]}
 					routeExpandedKeys={expandedPageIds}

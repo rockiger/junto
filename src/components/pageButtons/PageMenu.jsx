@@ -4,6 +4,7 @@ import { useHistoryMenu } from "components/history/history";
 import { PageWidthPicker } from "components/pageWidth/PageWidthPicker";
 import DotsVerticalIcon from "mdi-react/DotsVerticalIcon";
 import { useShareMenuItem } from "./ShareMenuItem";
+import { useMovePageMenuItem } from "./useMovePageMenuItem";
 
 export function PageMenu({ canEdit, fileId, onPageWidthChange, pageWidth }) {
 	const archiveMenuEntry = useArchiveMenuEntry({ fileId });
@@ -11,9 +12,11 @@ export function PageMenu({ canEdit, fileId, onPageWidthChange, pageWidth }) {
 	const historyItem = useHistoryMenu({ fileId });
 	const { HistoryModal } = historyItem;
 	const shareButton = useShareMenuItem({ fileId });
+	const movePage = useMovePageMenuItem(fileId);
 
 	const items = canEdit
 		? [
+				movePage.item,
 				{
 					key: 1,
 					name: archiveMenuEntry.title,
@@ -32,22 +35,25 @@ export function PageMenu({ canEdit, fileId, onPageWidthChange, pageWidth }) {
 					handler: shareButton.handler,
 					icon: shareButton.icon,
 				},
-			]
+			].filter(Boolean)
 		: [];
 
 	return (
-		<ButtonMenu
-			header={
-				<PageWidthPicker
-					onPageWidthChange={onPageWidthChange}
-					pageWidth={pageWidth}
-				/>
-			}
-			items={items}
-		>
-			<DotsVerticalIcon />
-			{ArchiveAlert && <ArchiveAlert />}
-			{HistoryModal && <HistoryModal />}
-		</ButtonMenu>
+		<>
+			<ButtonMenu
+				header={
+					<PageWidthPicker
+						onPageWidthChange={onPageWidthChange}
+						pageWidth={pageWidth}
+					/>
+				}
+				items={items}
+			>
+				<DotsVerticalIcon />
+				{ArchiveAlert && <ArchiveAlert />}
+				{HistoryModal && <HistoryModal />}
+			</ButtonMenu>
+			{canEdit && movePage.dialog}
+		</>
 	);
 }

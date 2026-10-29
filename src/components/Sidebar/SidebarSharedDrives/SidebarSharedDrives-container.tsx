@@ -11,7 +11,7 @@ import {
 	getExpandedAncestorPageIds,
 	isPageUnderWikiRoot,
 } from "../SidebarTree/SidebarTree-helper";
-import { WikiSidebarTree } from "../SidebarTree/WikiSidebarTree";
+import { MovableWikiTree } from "../SidebarTree/MovableWikiTree";
 
 export function SidebarSharedDrives() {
 	const { data: initialFiles = [] } = useFileTree();
@@ -62,7 +62,7 @@ export function SidebarSharedDrives() {
 	}
 
 	return (
-		<WikiSidebarTree
+		<MovableWikiTree
 			aria-label="Shared drive wikis"
 			items={sharedDriveRoots}
 			routeExpandedKeys={routeExpandedKeys}
