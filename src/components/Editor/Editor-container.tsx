@@ -1,42 +1,49 @@
 // @ts-nocheck
 
-import { useLocation } from "@tanstack/react-router";
-import { Hint } from "components/gsuite-components/hint";
-import Alert from "components/gsuite-components/alert/alert";
-import { PageButtons, ToggleReadOnlyButton } from "components/pageButtons";
-import { PageMenu } from "components/pageButtons/PageMenu";
-import { ToggleStarredButton } from "components/pageButtons/ToggleStarredButton";
-import { Event } from "components/Tracking";
-import { isHotkey } from "is-hotkey";
-import { API_KEY } from "lib/constants";
-import { updateMetadata } from "lib/gdrive";
-import { getMetaById } from "lib/helper";
+import { useLocation } from "@tanstack/react-router"
+import Alert from "components/gsuite-components/alert/alert"
+import { Hint } from "components/gsuite-components/hint"
+import { PageButtons, ToggleReadOnlyButton } from "components/pageButtons"
+import { PageMenu } from "components/pageButtons/PageMenu"
+import { ToggleStarredButton } from "components/pageButtons/ToggleStarredButton"
+import { Event } from "components/Tracking"
+import { isHotkey } from "is-hotkey"
+import { API_KEY, OVERVIEW_NAME } from "lib/constants"
+import { updateMetadata } from "lib/gdrive"
+import { getMetaById } from "lib/helper"
 import {
 	type PageWidth,
 	parsePageContent,
 	serializePageContent,
-} from "lib/pageWidth";
-import { patchFileCaches } from "lib/query/files-cache";
-import { useFileTree } from "lib/query/files-queries";
-import { queryClient } from "lib/query/query-client";
-import { debounce } from "lodash";
-import { useSnackbar } from "notistack";
+} from "lib/pageWidth"
+import { patchFileCaches } from "lib/query/files-cache"
+import { useFileTree } from "lib/query/files-queries"
+import { queryClient } from "lib/query/query-client"
+import {
+	hasOpenOverlay,
+	isEditableTarget,
+	isHelpModSlash,
+	isPlainKey,
+	isSearchModP,
+} from "lib/shortcuts/keyboard"
+import { debounce } from "lodash"
+import { useSnackbar } from "notistack"
 import React, {
 	useCallback,
 	useEffect,
 	useMemo,
 	useRef,
 	useState,
-} from "react";
-import { Beforeunload } from "react-beforeunload";
+} from "react"
+import { Beforeunload } from "react-beforeunload"
 import {
 	convertFilesToAutocompletItems,
 	initStorage,
 	save,
-} from "./Editor-helper";
-import LexicalWikiEditor from "./lexical";
+} from "./Editor-helper"
+import LexicalWikiEditor from "./lexical"
 
-const isSaveHotkey = isHotkey("mod+Enter");
+const isSaveHotkey = isHotkey("mod+Enter")
 
 const EditorLogic = React.forwardRef(
 	(
@@ -56,262 +63,327 @@ const EditorLogic = React.forwardRef(
 		},
 		editorRef,
 	) => {
-		const { data: initialFiles = [] } = useFileTree();
-		const { enqueueSnackbar } = useSnackbar();
-		const { searchStr } = useLocation();
+		const { data: initialFiles = [] } = useFileTree()
+		const { enqueueSnackbar } = useSnackbar()
+		const { searchStr } = useLocation()
 		const hasEdit =
 			searchStr === "?edit" ||
 			(searchStr.startsWith("?") &&
-				new URLSearchParams(searchStr.slice(1)).has("edit"));
-		const [readOnly, setReadOnly] = useState(!hasEdit);
-		const [reloadConfirmOpen, setReloadConfirmOpen] = useState(false);
-		const [_height, setHeight] = useState("calc(100dvh - 65px - 57px)");
+				new URLSearchParams(searchStr.slice(1)).has("edit"))
+		const [readOnly, setReadOnly] = useState(!hasEdit)
+		const [reloadConfirmOpen, setReloadConfirmOpen] = useState(false)
+		const [_height, setHeight] = useState("calc(100dvh - 65px - 57px)")
 		const [{ pageWidth: initialPageWidth }] = useState(() =>
 			parsePageContent(initialValue),
-		);
-		const [pageWidth, setPageWidth] = useState<PageWidth>(initialPageWidth);
-		const pageWidthRef = useRef(pageWidth);
-		const checkingRemoteUpdateRef = useRef(false);
-		const lastRemoteCheckRef = useRef(0);
-		const readOnlyRef = useRef(readOnly);
+		)
+		const [pageWidth, setPageWidth] = useState<PageWidth>(initialPageWidth)
+		const pageWidthRef = useRef(pageWidth)
+		const checkingRemoteUpdateRef = useRef(false)
+		const lastRemoteCheckRef = useRef(0)
+		const readOnlyRef = useRef(readOnly)
+		const pageShortcutRef = useRef(null)
 		//const editorRef = useRef(null)
 
 		useEffect(() => {
-			readOnlyRef.current = readOnly;
-		}, [readOnly]);
+			readOnlyRef.current = readOnly
+		}, [readOnly])
 
-		const editorBody = parsePageContent(initialValue).body;
-
-		useEffect(() => {
-			pageWidthRef.current = pageWidth;
-		}, [pageWidth]);
+		const editorBody = parsePageContent(initialValue).body
 
 		useEffect(() => {
-			const parsed = parsePageContent(initialValue);
-			setPageWidth(parsed.pageWidth);
-		}, [fileId, initialValue]);
+			pageWidthRef.current = pageWidth
+		}, [pageWidth])
+
+		useEffect(() => {
+			const parsed = parsePageContent(initialValue)
+			setPageWidth(parsed.pageWidth)
+		}, [fileId, initialValue])
 
 		useEffect(() => {
 			async function onKeyDown(ev) {
-				if (ev.key === "e" && readOnly === true) {
-					ev.stopPropagation();
-					ev.preventDefault();
-					setReadOnly(false);
-					editorRef.current.focus();
-					Event("Editor", "Activate Editor", "Keyboard Shortcut");
-				} else if (isSaveHotkey(ev) && readOnly === false) {
-					ev.stopPropagation();
-					ev.preventDefault();
-					setReadOnly(true);
-					await saveToDriveAndLocalDB(fileId, initialValue);
-					Event("Editor", "Deactivate Editor", "Keyboard Shortcut");
+				const shortcut = pageShortcutRef.current
+				if (!shortcut) return
+				const typing = isEditableTarget(ev.target)
+				const overlay = hasOpenOverlay()
+				if (
+					isPlainKey(ev, "e") &&
+					shortcut.readOnly === true &&
+					shortcut.canEdit &&
+					!typing &&
+					!overlay
+				) {
+					ev.stopPropagation()
+					ev.preventDefault()
+					setReadOnly(false)
+					editorRef.current.focus()
+					Event("Editor", "Activate Editor", "Keyboard Shortcut")
+				} else if (isSaveHotkey(ev) && shortcut.readOnly === false) {
+					ev.stopPropagation()
+					ev.preventDefault()
+					setReadOnly(true)
+					await shortcut.saveToDriveAndLocalDB(
+						shortcut.fileId,
+						shortcut.initialValue,
+					)
+					Event("Editor", "Deactivate Editor", "Keyboard Shortcut")
+				} else if (
+					isPlainKey(ev, "f") &&
+					shortcut.canEdit &&
+					!typing &&
+					!overlay
+				) {
+					ev.stopPropagation()
+					ev.preventDefault()
+					shortcut.toggleStar()
+				} else if (
+					isPlainKey(ev, "r") &&
+					shortcut.canEdit &&
+					shortcut.readOnly &&
+					shortcut.fileName !== OVERVIEW_NAME &&
+					!typing &&
+					!overlay
+				) {
+					ev.stopPropagation()
+					ev.preventDefault()
+					shortcut.inputRef?.current?.focus()
+					shortcut.inputRef?.current?.select()
 				}
 			}
-			window.addEventListener("keydown", onKeyDown);
+			window.addEventListener("keydown", onKeyDown)
 
 			if (readOnly) {
-				setHeight(`calc(100dvh - 65px - 40px`);
+				setHeight(`calc(100dvh - 65px - 40px`)
 			} else {
-				setHeight(`calc(100dvh - 65px - 40px - 43px)`);
+				setHeight(`calc(100dvh - 65px - 40px - 43px)`)
 				setTimeout(() => {
-					if (editorRef.current) editorRef.current.focus();
-				}, 100);
+					if (editorRef.current) editorRef.current.focus()
+				}, 100)
 			}
 
 			return function cleanup() {
-				window.removeEventListener("keydown", onKeyDown);
-			};
+				window.removeEventListener("keydown", onKeyDown)
+			}
 			// eslint-disable-next-line
-		}, [readOnly]);
+		}, [readOnly])
 
 		useEffect(() => {
-			initStorage(initialValue, fileId);
+			initStorage(initialValue, fileId)
 			return async () => {
-				console.log("useEffect for save"); // check if gets fired to often
-				await saveToDriveAndLocalDB(fileId, initialValue);
-			};
+				console.log("useEffect for save") // check if gets fired to often
+				await saveToDriveAndLocalDB(fileId, initialValue)
+			}
 			// eslint-disable-next-line
-		}, []);
+		}, [])
 
-		useEffect(() => {}, [initialFiles, fileId]);
+		useEffect(() => { }, [initialFiles, fileId])
 
 		async function saveToDriveAndLocalDB(fileId, initialValue) {
-			console.log("saveToDriveAndLocalDB");
-			onChangeMarkdown.flush();
-			const { modifiedTime = undefined } = await save(fileId, initialValue);
+			console.log("saveToDriveAndLocalDB")
+			onChangeMarkdown.flush()
+			const { modifiedTime = undefined } = await save(fileId, initialValue)
 			if (modifiedTime) {
 				if (knownRemoteModifiedTimeRef) {
-					knownRemoteModifiedTimeRef.current = modifiedTime;
+					knownRemoteModifiedTimeRef.current = modifiedTime
 				}
-				patchFileCaches(queryClient, {}, fileId);
+				patchFileCaches(queryClient, {}, fileId)
 			}
 		}
 		async function onClickToggleButton(ev) {
-			ev.preventDefault();
-			ev.stopPropagation();
+			ev.preventDefault()
+			ev.stopPropagation()
 			if (readOnly === true) {
-				setReadOnly(false);
-				setTimeout(() => editorRef.current.focus(), 100);
-				Event("Editor", "Activate Editor", "Button");
+				setReadOnly(false)
+				setTimeout(() => editorRef.current.focus(), 100)
+				Event("Editor", "Activate Editor", "Button")
 			} else if (readOnly === false) {
-				setReadOnly(true);
-				Event("Editor", "Deactivate Editor", "Button");
-				await saveToDriveAndLocalDB(fileId, initialValue);
+				setReadOnly(true)
+				Event("Editor", "Deactivate Editor", "Button")
+				await saveToDriveAndLocalDB(fileId, initialValue)
 			}
 		}
 		const saveChecklistChanges = useMemo(
 			() =>
 				debounce(() => {
-					saveToDriveAndLocalDB(fileId, initialValue);
+					saveToDriveAndLocalDB(fileId, initialValue)
 				}, 500),
 			// eslint-disable-next-line react-hooks/exhaustive-deps
 			[fileId, initialValue],
-		);
+		)
 
 		useEffect(() => {
 			return () => {
-				saveChecklistChanges.cancel();
-			};
-		}, [saveChecklistChanges]);
+				saveChecklistChanges.cancel()
+			}
+		}, [saveChecklistChanges])
 
 		const onChangeMarkdown = useMemo(
 			() =>
 				debounce((markdown) => {
-					localStorage.setItem(fileId, markdown);
+					localStorage.setItem(fileId, markdown)
 				}, 300),
 			[fileId],
-		);
+		)
 
 		useEffect(() => {
-			if (contentReloadKey === 0) return;
-			initStorage(initialValue, fileId);
-			onChangeMarkdown.cancel();
-			saveChecklistChanges.cancel();
+			if (contentReloadKey === 0) return
+			initStorage(initialValue, fileId)
+			onChangeMarkdown.cancel()
+			saveChecklistChanges.cancel()
 		}, [
 			contentReloadKey,
 			fileId,
 			initialValue,
 			onChangeMarkdown,
 			saveChecklistChanges,
-		]);
+		])
 
 		useEffect(() => {
 			if (!fileLoaded || !checkRemoteUpdate || !onReloadFromRemote) {
-				return;
+				return
 			}
 
 			const handleRefocus = async () => {
-				if (document.visibilityState !== "visible") return;
-				if (reloadConfirmOpen) return;
+				if (document.visibilityState !== "visible") return
+				if (reloadConfirmOpen) return
 
-				const now = Date.now();
-				if (now - lastRemoteCheckRef.current < 1000) return;
-				if (checkingRemoteUpdateRef.current) return;
+				const now = Date.now()
+				if (now - lastRemoteCheckRef.current < 1000) return
+				if (checkingRemoteUpdateRef.current) return
 
-				checkingRemoteUpdateRef.current = true;
-				lastRemoteCheckRef.current = now;
+				checkingRemoteUpdateRef.current = true
+				lastRemoteCheckRef.current = now
 
 				try {
-					const hasUpdate = await checkRemoteUpdate();
-					if (!hasUpdate) return;
+					const hasUpdate = await checkRemoteUpdate()
+					if (!hasUpdate) return
 
 					if (readOnlyRef.current) {
-						const reloaded = await onReloadFromRemote();
+						const reloaded = await onReloadFromRemote()
 						if (reloaded) {
 							enqueueSnackbar("Page updated.", {
 								autoHideDuration: 3000,
-							});
+							})
 						}
 					} else {
-						setReloadConfirmOpen(true);
+						setReloadConfirmOpen(true)
 					}
 				} finally {
-					checkingRemoteUpdateRef.current = false;
+					checkingRemoteUpdateRef.current = false
 				}
-			};
+			}
 
-			document.addEventListener("visibilitychange", handleRefocus);
-			window.addEventListener("focus", handleRefocus);
+			document.addEventListener("visibilitychange", handleRefocus)
+			window.addEventListener("focus", handleRefocus)
 
 			return () => {
-				document.removeEventListener("visibilitychange", handleRefocus);
-				window.removeEventListener("focus", handleRefocus);
-			};
+				document.removeEventListener("visibilitychange", handleRefocus)
+				window.removeEventListener("focus", handleRefocus)
+			}
 		}, [
 			checkRemoteUpdate,
 			enqueueSnackbar,
 			fileLoaded,
 			onReloadFromRemote,
 			reloadConfirmOpen,
-		]);
+		])
 
 		const confirmRemoteReload = async () => {
-			onChangeMarkdown.flush();
-			saveChecklistChanges.cancel();
-			const reloaded = await onReloadFromRemote();
+			onChangeMarkdown.flush()
+			saveChecklistChanges.cancel()
+			const reloaded = await onReloadFromRemote()
 			if (reloaded) {
-				setReadOnly(true);
+				setReadOnly(true)
 			}
-			setReloadConfirmOpen(false);
-		};
+			setReloadConfirmOpen(false)
+		}
 
 		const handleMarkdownChange = useCallback(
 			(markdown) => {
-				const full = serializePageContent(markdown, pageWidthRef.current);
-				onChangeMarkdown(full);
+				const full = serializePageContent(markdown, pageWidthRef.current)
+				onChangeMarkdown(full)
 				if (readOnly && canEdit) {
-					saveChecklistChanges();
+					saveChecklistChanges()
 				}
 			},
 			[canEdit, onChangeMarkdown, readOnly, saveChecklistChanges],
-		);
+		)
 
 		const handlePageWidthChange = useCallback(
 			(nextPageWidth: PageWidth) => {
-				setPageWidth(nextPageWidth);
-				pageWidthRef.current = nextPageWidth;
-				onChangeMarkdown.flush();
-				const stored = localStorage.getItem(fileId) || "";
-				const { body } = parsePageContent(stored);
-				const full = serializePageContent(body, nextPageWidth);
-				localStorage.setItem(fileId, full);
-				saveToDriveAndLocalDB(fileId, initialValue);
+				setPageWidth(nextPageWidth)
+				pageWidthRef.current = nextPageWidth
+				onChangeMarkdown.flush()
+				const stored = localStorage.getItem(fileId) || ""
+				const { body } = parsePageContent(stored)
+				const full = serializePageContent(body, nextPageWidth)
+				localStorage.setItem(fileId, full)
+				saveToDriveAndLocalDB(fileId, initialValue)
 			},
 			// eslint-disable-next-line react-hooks/exhaustive-deps
 			[fileId, initialValue, onChangeMarkdown],
-		);
+		)
 
 		const handlePageWidthSelect = useCallback(
 			(nextPageWidth: PageWidth) => {
-				if (nextPageWidth === pageWidth) return;
+				if (nextPageWidth === pageWidth) return
 				if (canEdit) {
-					handlePageWidthChange(nextPageWidth);
+					handlePageWidthChange(nextPageWidth)
 				} else {
-					setPageWidth(nextPageWidth);
-					pageWidthRef.current = nextPageWidth;
+					setPageWidth(nextPageWidth)
+					pageWidthRef.current = nextPageWidth
 				}
 			},
 			[canEdit, handlePageWidthChange, pageWidth],
-		);
+		)
 
 		const onKeyDown = (ev) => {
-			if (!readOnly) {
-				if (isSaveHotkey(ev)) return;
-				ev.stopPropagation();
+			if (!readOnly && ev.key === "Escape") {
+				if (!hasOpenOverlay()) {
+					ev.preventDefault()
+					ev.stopPropagation()
+					setReadOnly(true)
+					void saveToDriveAndLocalDB(fileId, initialValue)
+					Event("Editor", "Deactivate Editor", "Keyboard Shortcut")
+				}
+				return
 			}
-		};
+			if (!readOnly) {
+				if (isSaveHotkey(ev) || isSearchModP(ev)) return
+				if (isHelpModSlash(ev, true) && ev.code === "Slash") return
+				ev.stopPropagation()
+			}
+		}
 
 		const star = async (fileId) => {
-			console.log("star page");
-			patchFileCaches(queryClient, { starred: true }, fileId);
-			await updateMetadata(fileId, { starred: true });
-		};
+			console.log("star page")
+			patchFileCaches(queryClient, { starred: true }, fileId)
+			await updateMetadata(fileId, { starred: true })
+		}
 
 		const unstar = async (fileId) => {
-			console.log("unstar page");
-			patchFileCaches(queryClient, { starred: false }, fileId);
-			await updateMetadata(fileId, { starred: false });
-		};
+			console.log("unstar page")
+			patchFileCaches(queryClient, { starred: false }, fileId)
+			await updateMetadata(fileId, { starred: false })
+		}
+
+		const toggleStar = () => {
+			if (getMetaById(fileId, initialFiles).starred) {
+				unstar(fileId)
+			} else {
+				star(fileId)
+			}
+		}
+
+		pageShortcutRef.current = {
+			canEdit,
+			fileId,
+			fileName,
+			initialValue,
+			inputRef,
+			readOnly,
+			saveToDriveAndLocalDB,
+			toggleStar,
+		}
 
 		// TODO: Move to editor-component
 		return (
@@ -332,13 +404,7 @@ const EditorLogic = React.forwardRef(
 										[getMetaById, initialFiles],
 										[_.get, ["starred"], false],
 									)}
-									onClick={() => {
-										if (getMetaById(fileId, initialFiles).starred) {
-											unstar(fileId);
-										} else {
-											star(fileId);
-										}
-									}}
+									onClick={toggleStar}
 								/>
 							</Hint>
 						</>
@@ -374,9 +440,9 @@ const EditorLogic = React.forwardRef(
 				{canEdit && !readOnly && (
 					<Beforeunload
 						onBeforeunload={async () => {
-							saveChecklistChanges.flush();
-							onChangeMarkdown.flush();
-							await saveToDriveAndLocalDB(fileId, initialValue);
+							saveChecklistChanges.flush()
+							onChangeMarkdown.flush()
+							await saveToDriveAndLocalDB(fileId, initialValue)
 						}}
 					/>
 				)}
@@ -393,7 +459,7 @@ const EditorLogic = React.forwardRef(
 					changes will be lost.
 				</Alert>
 			</div>
-		);
+		)
 	},
-);
-export default EditorLogic;
+)
+export default EditorLogic

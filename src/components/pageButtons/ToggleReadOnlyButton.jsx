@@ -1,10 +1,7 @@
-import React from "react";
-
+import { toKeyName } from "is-hotkey";
 import ContentSaveIcon from "mdi-react/ContentSaveIcon";
 import PencilOutlineIcon from "mdi-react/PencilOutlineIcon";
-
 import { Button } from "./Button";
-import { toKeyName } from "is-hotkey";
 
 import styles from "./toggle-read-only-button.module.scss";
 
@@ -19,7 +16,7 @@ export const ToggleReadOnlyButton = (props) => {
 			type={type}
 			onClick={onClick}
 			readOnly={readOnly}
-			title={readOnly ? `Edit (e)` : `Save (${modifier}+Enter)`}
+			title={readOnly ? `Edit (e)` : `Save (${modifier}+Enter or Esc)`}
 		>
 			{readOnly ? (
 				<PencilOutlineIcon />

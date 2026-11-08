@@ -1,13 +1,21 @@
-import { useNavigate, useRouterState } from "@tanstack/react-router";
-import clsx from "clsx";
-import IconButton from "components/gsuite-components/icon-button";
-import { Event } from "components/Tracking";
-import { useIsDesktop } from "lib/hooks/useMediaQuery";
-import { useFileTree } from "lib/query/files-queries";
-import { normalizeSearchQueryParam } from "lib/search/search-helper";
-import ArrowLeftIcon from "mdi-react/ArrowLeftIcon";
-import CloseIcon from "mdi-react/CloseIcon";
-import SearchIcon from "mdi-react/MagnifyIcon";
+import { useNavigate, useRouterState } from "@tanstack/react-router"
+import clsx from "clsx"
+import IconButton from "components/gsuite-components/icon-button"
+import { Event } from "components/Tracking"
+import { useIsDesktop } from "lib/hooks/useMediaQuery"
+import { useFileTree } from "lib/query/files-queries"
+import { normalizeSearchQueryParam } from "lib/search/search-helper"
+import {
+	hasOpenOverlay,
+	isEditableTarget,
+	isEditorEditableTarget,
+	isSearchModK,
+	isSearchModP,
+	isSearchSlash,
+} from "lib/shortcuts/keyboard"
+import ArrowLeftIcon from "mdi-react/ArrowLeftIcon"
+import CloseIcon from "mdi-react/CloseIcon"
+import SearchIcon from "mdi-react/MagnifyIcon"
 import {
 	type FC,
 	useCallback,
@@ -15,20 +23,20 @@ import {
 	useMemo,
 	useRef,
 	useState,
-} from "react";
-import { Button } from "react-aria-components";
+} from "react"
+import { Button } from "react-aria-components"
 import SearchAutocomplete, {
 	filterSearchAutocompleteFiles,
-} from "./search-autocomplete";
-import { type SearchSlot, useSearchUI } from "./search-ui-context";
+} from "./search-autocomplete"
+import { type SearchSlot, useSearchUI } from "./search-ui-context"
 
 export type SearchProps = {
-	clearSearch: () => void;
-	submit: () => void;
-	className?: string;
+	clearSearch: () => void
+	submit: () => void
+	className?: string
 	/** Which search chrome this instance is. Only the active slot handles `/`. */
-	slot?: SearchSlot;
-};
+	slot?: SearchSlot
+}
 
 export const Search: FC<SearchProps> = ({
 	clearSearch,
@@ -36,98 +44,108 @@ export const Search: FC<SearchProps> = ({
 	className,
 	slot = "header",
 }) => {
-	const navigate = useNavigate();
-	const pathname = useRouterState({ select: (s) => s.location.pathname });
+	const navigate = useNavigate()
+	const pathname = useRouterState({ select: (s) => s.location.pathname })
 	const routeQ = useRouterState({
 		select: (s) => {
-			const params = new URLSearchParams(s.location.searchStr);
-			return normalizeSearchQueryParam(params.get("q") ?? "");
+			const params = new URLSearchParams(s.location.searchStr)
+			return normalizeSearchQueryParam(params.get("q") ?? "")
 		},
-	});
-	const isDesktop = useIsDesktop();
-	const { data: initialFiles = [] } = useFileTree();
+	})
+	const isDesktop = useIsDesktop()
+	const { data: initialFiles = [] } = useFileTree()
 	const {
 		searchValue,
 		setSearchValue,
 		isSearchFieldActive,
 		setIsSearchFieldActive,
 		activeSearchSlot,
-	} = useSearchUI();
-	const [showSearch, setShowSearch] = useState(false);
-	const [selectedRow, setSelectedRow] = useState<number | null>(null);
-	const [submitSelected, setSubmitSelected] = useState(false);
+	} = useSearchUI()
+	const [showSearch, setShowSearch] = useState(false)
+	const [selectedRow, setSelectedRow] = useState<number | null>(null)
+	const [submitSelected, setSubmitSelected] = useState(false)
 	const filteredFiles = useMemo(
 		() => filterSearchAutocompleteFiles(initialFiles, searchValue),
 		[initialFiles, searchValue],
-	);
+	)
 
-	const inputRef = useRef<HTMLInputElement>(null);
-	const focusTimerRef = useRef<number | null>(null);
+	const inputRef = useRef<HTMLInputElement>(null)
+	const focusTimerRef = useRef<number | null>(null)
 
 	const releaseSearchFocus = useCallback(() => {
 		if (focusTimerRef.current !== null) {
-			window.clearTimeout(focusTimerRef.current);
-			focusTimerRef.current = null;
+			window.clearTimeout(focusTimerRef.current)
+			focusTimerRef.current = null
 		}
-		inputRef.current?.blur();
-		setIsSearchFieldActive(false);
+		inputRef.current?.blur()
+		setIsSearchFieldActive(false)
 		// Die Seite wird erst nach der Navigation eingehängt.
 		requestAnimationFrame(() => {
 			requestAnimationFrame(() => {
-				document.getElementById("main-content")?.focus({ preventScroll: true });
-			});
-		});
-	}, [setIsSearchFieldActive]);
+				document.getElementById("main-content")?.focus({ preventScroll: true })
+			})
+		})
+	}, [setIsSearchFieldActive])
 
 	useEffect(() => {
 		if (pathname === "/search") {
-			setSearchValue(routeQ);
+			setSearchValue(routeQ)
 		}
-	}, [pathname, routeQ, setSearchValue]);
+	}, [pathname, routeQ, setSearchValue])
 
 	const clearSearchOnPage = useCallback(() => {
-		clearSearch();
+		clearSearch()
 		if (pathname === "/search") {
-			void navigate({ to: "/search", search: { q: "" } });
+			void navigate({ to: "/search", search: { q: "" } })
 		}
-	}, [clearSearch, navigate, pathname]);
+	}, [clearSearch, navigate, pathname])
 
 	const activateSearch = useCallback(
 		(kind: string) => {
-			setIsSearchFieldActive(true);
-			setShowSearch(true);
+			setIsSearchFieldActive(true)
+			setShowSearch(true)
 			if (focusTimerRef.current !== null) {
-				window.clearTimeout(focusTimerRef.current);
+				window.clearTimeout(focusTimerRef.current)
 			}
 			focusTimerRef.current = window.setTimeout(() => {
-				inputRef.current?.focus();
-			}, 100);
-			Event("Search", "Activate search", kind);
+				inputRef.current?.focus()
+			}, 100)
+			Event("Search", "Activate search", kind)
 		},
 		[setIsSearchFieldActive],
-	);
+	)
 
 	useEffect(() => {
-		if (!isSearchFieldActive) setSelectedRow(null);
-	}, [isSearchFieldActive]);
+		if (!isSearchFieldActive) setSelectedRow(null)
+	}, [isSearchFieldActive])
 
 	useEffect(() => {
-		if (slot !== activeSearchSlot) return;
+		if (slot !== activeSearchSlot) return
 
 		function onKeyDown(ev: KeyboardEvent) {
-			if (ev.key === "/" && !isSearchFieldActive) {
-				ev.stopPropagation();
-				ev.preventDefault();
-				activateSearch("keydown /");
-				inputRef.current?.focus();
-			}
+			const slash = isSearchSlash(ev) && !isEditableTarget(ev.target)
+			const modP = isSearchModP(ev) && !hasOpenOverlay()
+			const modK =
+				isSearchModK(ev) &&
+				!isEditorEditableTarget(ev.target) &&
+				!isEditableTarget(ev.target) &&
+				!hasOpenOverlay()
+			if (!slash && !modP && !modK) return
+			if (isSearchFieldActive && !modP) return
+
+			ev.stopPropagation()
+			ev.preventDefault()
+			activateSearch(
+				slash ? "keydown /" : modP ? "keydown mod+p" : "keydown mod+k",
+			)
+			inputRef.current?.focus()
 		}
-		window.addEventListener("keydown", onKeyDown);
+		window.addEventListener("keydown", onKeyDown)
 
 		return function cleanup() {
-			window.removeEventListener("keydown", onKeyDown);
-		};
-	}, [activateSearch, activeSearchSlot, isSearchFieldActive, slot]);
+			window.removeEventListener("keydown", onKeyDown)
+		}
+	}, [activateSearch, activeSearchSlot, isSearchFieldActive, slot])
 
 	if (!isDesktop && !showSearch) {
 		return (
@@ -141,10 +159,10 @@ export const Search: FC<SearchProps> = ({
 			>
 				<div className="translate-y-[2px]">Search in Fulcrum</div>
 			</Button>
-		);
+		)
 	}
 
-	const desktopSearchActive = isDesktop && isSearchFieldActive;
+	const desktopSearchActive = isDesktop && isSearchFieldActive
 
 	return (
 		<div
@@ -162,8 +180,8 @@ export const Search: FC<SearchProps> = ({
 					ariaLabel="Clear search"
 					className=""
 					onClick={() => {
-						setSearchValue("");
-						setShowSearch(false);
+						setSearchValue("")
+						setShowSearch(false)
 					}}
 				>
 					<ArrowLeftIcon />
@@ -173,14 +191,14 @@ export const Search: FC<SearchProps> = ({
 				className={clsx(
 					"flex flex-1 items-center",
 					desktopSearchActive &&
-						"lg:gap-3 lg:px-2 lg:py-3 lg:border lg:border-b-0 lg:border-edge-strong lg:rounded-t-3xl lg:shadow-md lg:bg-surface-paper",
+					"lg:gap-3 lg:px-2 lg:py-3 lg:border lg:border-b-0 lg:border-edge-strong lg:rounded-t-3xl lg:shadow-md lg:bg-surface-paper",
 				)}
 			>
 				<IconButton
 					ariaLabel="Clear search"
 					className="hidden lg:flex"
 					onClick={() => {
-						submitSearch("click");
+						submitSearch("click")
 					}}
 				>
 					<SearchIcon
@@ -199,65 +217,65 @@ export const Search: FC<SearchProps> = ({
 					onClick={() => activateSearch("click")}
 					onFocus={() => activateSearch("focus")}
 					onBlur={(event) => {
-						const next = event.relatedTarget;
+						const next = event.relatedTarget
 						if (
 							next instanceof HTMLInputElement &&
 							next.name === "search-input"
 						) {
-							return;
+							return
 						}
 						setTimeout(() => {
-							const active = document.activeElement;
+							const active = document.activeElement
 							if (
 								active instanceof HTMLInputElement &&
 								active.name === "search-input"
 							) {
-								return;
+								return
 							}
-							setIsSearchFieldActive(false);
-						}, 100);
+							setIsSearchFieldActive(false)
+						}, 100)
 					}}
 					onChange={(ev) => {
-						setSearchValue(ev.target.value);
-						setSelectedRow(null);
+						setSearchValue(ev.target.value)
+						setSelectedRow(null)
 					}}
 					onKeyDown={(ev) => {
-						const border = Math.min(6, filteredFiles.length - 1);
+						const border = Math.min(6, filteredFiles.length - 1)
 						if (ev.key === "Enter") {
-							ev.preventDefault();
+							ev.preventDefault()
 							if (selectedRow === null) {
-								submitSearch("keydown Enter");
+								submitSearch("keydown Enter")
 							} else {
-								setSubmitSelected(true);
+								setSubmitSelected(true)
 							}
 						} else if (ev.key === "Escape") {
-							ev.preventDefault();
-							clearSearchOnPage();
-							setShowSearch(false);
+							ev.preventDefault()
+							clearSearchOnPage()
+							setShowSearch(false)
 						} else if (ev.key === "ArrowDown") {
-							ev.preventDefault();
+							ev.preventDefault()
 							if (filteredFiles.length < 1) {
-								setSelectedRow(null);
+								setSelectedRow(null)
 							} else if (selectedRow === null) {
-								setSelectedRow(0);
+								setSelectedRow(0)
 							} else if (selectedRow === border) {
-								setSelectedRow(null);
+								setSelectedRow(null)
 							} else {
-								setSelectedRow(selectedRow + 1);
+								setSelectedRow(selectedRow + 1)
 							}
 						} else if (ev.key === "ArrowUp") {
-							ev.preventDefault();
+							ev.preventDefault()
 							if (filteredFiles.length < 1) {
-								setSelectedRow(null);
+								setSelectedRow(null)
 							} else if (selectedRow === null) {
-								setSelectedRow(border);
+								setSelectedRow(border)
 							} else if (selectedRow === 0) {
-								setSelectedRow(null);
+								setSelectedRow(null)
 							} else {
-								setSelectedRow(selectedRow - 1);
+								setSelectedRow(selectedRow - 1)
 							}
 						} else if (isSearchFieldActive) {
-							ev.stopPropagation();
+							ev.stopPropagation()
 						}
 					}}
 					readOnly={!isDesktop && !isSearchFieldActive}
@@ -269,9 +287,9 @@ export const Search: FC<SearchProps> = ({
 						ariaLabel="Clear search"
 						className="hidden lg:flex"
 						onClick={() => {
-							clearSearchOnPage();
-							setSearchValue("");
-							inputRef.current?.focus();
+							clearSearchOnPage()
+							setSearchValue("")
+							inputRef.current?.focus()
 						}}
 					>
 						<CloseIcon />
@@ -284,9 +302,9 @@ export const Search: FC<SearchProps> = ({
 						ariaLabel="Clear search"
 						onClick={() =>
 							setTimeout(() => {
-								clearSearchOnPage();
-								setSearchValue("");
-								inputRef.current?.focus();
+								clearSearchOnPage()
+								setSearchValue("")
+								inputRef.current?.focus()
 							}, 100)
 						}
 					>
@@ -314,12 +332,12 @@ export const Search: FC<SearchProps> = ({
 				/>
 			) : null}
 		</div>
-	);
+	)
 
 	function submitSearch(kind: string) {
-		submit();
-		Event("Search", "Submit search", kind);
+		submit()
+		Event("Search", "Submit search", kind)
 	}
-};
+}
 
-export default Search;
+export default Search

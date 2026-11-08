@@ -43,11 +43,13 @@ import {
 	$isRangeSelection,
 	$isRootOrShadowRoot,
 	COMMAND_PRIORITY_CRITICAL,
+	COMMAND_PRIORITY_EDITOR,
 	type ElementNode,
 	FORMAT_TEXT_COMMAND,
 	SELECTION_CHANGE_COMMAND,
 	type TextFormatType,
 } from "lexical";
+import { OPEN_LINK_DIALOG_COMMAND } from "./editorCommands";
 import { driveImageSrc, uploadBinaryFile } from "lib/gdrive";
 import { appendToTree } from "lib/query/files-cache";
 import { useFileTree } from "lib/query/files-queries";
@@ -312,6 +314,10 @@ export default function ToolbarPlugin({
 
 	const onClickLink = async (event: MouseEvent) => {
 		event.preventDefault();
+		await openLinkDialog();
+	};
+
+	const openLinkDialog = async () => {
 		let text = "";
 		let href = "";
 		editor.getEditorState().read(() => {
@@ -335,6 +341,20 @@ export default function ToolbarPlugin({
 		}
 		editor.focus();
 	};
+
+	const openLinkDialogRef = useRef(openLinkDialog);
+	openLinkDialogRef.current = openLinkDialog;
+
+	useEffect(() => {
+		return editor.registerCommand(
+			OPEN_LINK_DIALOG_COMMAND,
+			() => {
+				void openLinkDialogRef.current();
+				return true;
+			},
+			COMMAND_PRIORITY_EDITOR,
+		);
+	}, [editor]);
 
 	function applyLink({ href, text }: { href: string; text: string }) {
 		let needsToggle = false;
@@ -515,21 +535,21 @@ export default function ToolbarPlugin({
 					<ToolbarButton
 						active={blockType === "h2"}
 						onMouseDown={toggleBlock("h2", () => $createHeadingNode("h2"))}
-						title="Heading 2"
+						title="Heading 2 (Ctrl+Alt+2)"
 					>
 						<FormatHeader2Icon className={ICON_CLASS} />
 					</ToolbarButton>
 					<ToolbarButton
 						active={blockType === "h3"}
 						onMouseDown={toggleBlock("h3", () => $createHeadingNode("h3"))}
-						title="Heading 3"
+						title="Heading 3 (Ctrl+Alt+3)"
 					>
 						<FormatHeader3Icon className={ICON_CLASS} />
 					</ToolbarButton>
 					<ToolbarButton
 						active={blockType === "quote"}
 						onMouseDown={toggleBlock("quote", $createQuoteNode)}
-						title="Quote"
+						title="Quote (Ctrl+Shift+9)"
 					>
 						<FormatQuoteCloseIcon className={ICON_CLASS} />
 					</ToolbarButton>
@@ -560,21 +580,21 @@ export default function ToolbarPlugin({
 					<ToolbarButton
 						active={formats.strikethrough}
 						onMouseDown={formatText("strikethrough")}
-						title="Strikethrough"
+						title="Strikethrough (Ctrl+Shift+X)"
 					>
 						<FormatStrikethroughIcon className="size-4" />
 					</ToolbarButton>
 					<ToolbarButton
 						active={formats.code}
 						onMouseDown={formatText("code")}
-						title="Inline code"
+						title="Inline code (Ctrl+E)"
 					>
 						<CodeTagsIcon className={ICON_CLASS} />
 					</ToolbarButton>
 				</ToolbarGroup>
 
 				<ToolbarGroup>
-					<ToolbarButton active={isLink} onMouseDown={onClickLink} title="Link">
+					<ToolbarButton active={isLink} onMouseDown={onClickLink} title="Link (Ctrl+K)">
 						<LinkIcon className={ICON_CLASS} />
 					</ToolbarButton>
 					<MenuTrigger>
@@ -638,14 +658,14 @@ export default function ToolbarPlugin({
 					<ToolbarButton
 						active={blockType === "bullet"}
 						onMouseDown={toggleList("bullet", INSERT_UNORDERED_LIST_COMMAND)}
-						title="Bulleted list"
+						title="Bulleted list (Ctrl+Shift+8)"
 					>
 						<FormatListBulletedIcon className={ICON_CLASS} />
 					</ToolbarButton>
 					<ToolbarButton
 						active={blockType === "number"}
 						onMouseDown={toggleList("number", INSERT_ORDERED_LIST_COMMAND)}
-						title="Numbered list"
+						title="Numbered list (Ctrl+Shift+7)"
 					>
 						<FormatListNumberedIcon className={ICON_CLASS} />
 					</ToolbarButton>
@@ -659,7 +679,7 @@ export default function ToolbarPlugin({
 					<ToolbarButton
 						active={blockType === "code"}
 						onMouseDown={toggleBlock("code", () => $createCodeNode())}
-						title="Code block"
+						title="Code block (Ctrl+Shift+0)"
 					>
 						<CodeTagsIcon className={ICON_CLASS} />
 					</ToolbarButton>

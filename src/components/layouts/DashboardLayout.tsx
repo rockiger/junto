@@ -1,78 +1,78 @@
-import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import clsx from "clsx";
-import Header from "components/app/header";
-import { useSearchUI } from "components/app/header/search-ui-context";
-import Sidebar from "components/app/sidebar";
-import { Hint } from "components/gsuite-components/hint";
-import { DashboardMobileDock } from "components/Home/dashboard-mobile";
-import { useGoogleAuth } from "lib/googleAuth";
-import { useIsDesktop } from "lib/hooks/useMediaQuery";
-import PlusIcon from "mdi-react/PlusIcon";
-import { useEffect, useRef } from "react";
-import logo from "../../static/logo_48.svg";
+import { Link, Outlet, useRouterState } from "@tanstack/react-router"
+import clsx from "clsx"
+import Header from "components/app/header"
+import { useSearchUI } from "components/app/header/search-ui-context"
+import Sidebar from "components/app/sidebar"
+import { Hint } from "components/gsuite-components/hint"
+import { DashboardMobileDock } from "components/Home/dashboard-mobile"
+import { useGoogleAuth } from "lib/googleAuth"
+import { useIsDesktop } from "lib/hooks/useMediaQuery"
+import PlusIcon from "mdi-react/PlusIcon"
+import { useEffect, useRef } from "react"
+import logo from "../../static/logo_48.svg"
 
 /**
  * Logged-in list/overview shell: header, sidebar, mobile dock, main padding.
  */
-const DASHBOARD_HEADLINE = "Welcome to Fulcrum Wiki";
-const SEARCH_HEADLINE = "Search results";
+const DASHBOARD_HEADLINE = "Welcome to Fulcrum Wiki"
+const SEARCH_HEADLINE = "Search results"
 
 /** Headlines for overview routes — must match SidebarItem `name` values. */
 const SECTION_HEADLINES: Record<string, string> = {
 	"/archive": "Archive",
 	"/shared-with-me": "Shared with me",
 	"/starred": "Starred",
-};
+}
 
 export default function DashboardLayout() {
-	const pathname = useRouterState({ select: (s) => s.location.pathname });
-	const isSearchPage = pathname === "/search";
-	const sectionHeadline = SECTION_HEADLINES[pathname];
-	const { isSignedIn } = useGoogleAuth();
+	const pathname = useRouterState({ select: (s) => s.location.pathname })
+	const isSearchPage = pathname === "/search"
+	const sectionHeadline = SECTION_HEADLINES[pathname]
+	const { isSignedIn } = useGoogleAuth()
 	const { isSearchFieldActive, setIsSearchFieldActive, setActiveSearchSlot } =
-		useSearchUI();
-	const isDesktop = useIsDesktop();
-	const isSearchFieldActiveRef = useRef(isSearchFieldActive);
-	isSearchFieldActiveRef.current = isSearchFieldActive;
-	const layoutRef = useRef<HTMLDivElement>(null);
-	const mainContentRef = useRef<HTMLElement>(null);
+		useSearchUI()
+	const isDesktop = useIsDesktop()
+	const isSearchFieldActiveRef = useRef(isSearchFieldActive)
+	isSearchFieldActiveRef.current = isSearchFieldActive
+	const layoutRef = useRef<HTMLDivElement>(null)
+	const mainContentRef = useRef<HTMLElement>(null)
 
 	useEffect(() => {
-		const main = mainContentRef.current;
-		const layout = layoutRef.current;
-		if (!main || !layout) return;
+		const main = mainContentRef.current
+		const layout = layoutRef.current
+		if (!main || !layout) return
 
 		const onScroll = () => {
-			const scrolled = main.scrollTop > 0;
+			const scrolled = main.scrollTop > 0
 			setActiveSearchSlot(
 				isDesktop && pathname === "/home" && !scrolled ? "inline" : "header",
-			);
-			const isScrolled = layout.dataset.mainScrolled === "true";
-			if (scrolled === isScrolled) return;
+			)
+			const isScrolled = layout.dataset.mainScrolled === "true"
+			if (scrolled === isScrolled) return
 
-			layout.dataset.mainScrolled = scrolled ? "true" : "false";
+			layout.dataset.mainScrolled = scrolled ? "true" : "false"
 
 			const headlineCenter = layout.querySelector<HTMLElement>(
 				".dashboard-headline__center",
-			);
+			)
 			const headlineLeft = layout.querySelector<HTMLElement>(
 				".dashboard-headline__left",
-			);
-			headlineCenter?.setAttribute("aria-hidden", scrolled ? "true" : "false");
-			headlineLeft?.setAttribute("aria-hidden", scrolled ? "false" : "true");
+			)
+			headlineCenter?.setAttribute("aria-hidden", scrolled ? "true" : "false")
+			headlineLeft?.setAttribute("aria-hidden", scrolled ? "false" : "true")
 
 			if (scrolled && isSearchFieldActiveRef.current) {
-				setIsSearchFieldActive(false);
+				setIsSearchFieldActive(false)
 			}
-		};
+		}
 
-		onScroll();
-		main.addEventListener("scroll", onScroll, { passive: true });
+		onScroll()
+		main.addEventListener("scroll", onScroll, { passive: true })
 		return () => {
-			main.removeEventListener("scroll", onScroll);
-			delete layout.dataset.mainScrolled;
-		};
-	}, [isDesktop, pathname, setActiveSearchSlot, setIsSearchFieldActive]);
+			main.removeEventListener("scroll", onScroll)
+			delete layout.dataset.mainScrolled
+		}
+	}, [isDesktop, pathname, setActiveSearchSlot, setIsSearchFieldActive])
 
 	return (
 		<div
@@ -102,7 +102,8 @@ export default function DashboardLayout() {
 				<Hint id="new_page" scope="dashboard">
 					<Link
 						className="bg-surface-paper inline-flex items-center font-medium gap-3 justify-center rounded-2xl shadow-md/50 outline-none px-4 py-4 focus-visible:ring-4 focus-visible:ring-accent-light hover:bg-surface-hover"
-						aria-label="New wiki or page"
+						aria-label="New wiki or page (c)"
+						title="New (c)"
 						to="/new"
 					>
 						<PlusIcon size={24} />
@@ -145,5 +146,5 @@ export default function DashboardLayout() {
 			</main>
 			<DashboardMobileDock />
 		</div>
-	);
+	)
 }

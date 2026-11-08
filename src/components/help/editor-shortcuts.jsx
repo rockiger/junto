@@ -1,5 +1,3 @@
-import React from "react";
-
 export { EditorShortcuts };
 
 function EditorShortcuts() {
@@ -20,7 +18,7 @@ function EditorShortcuts() {
 					</tr>
 					<tr>
 						<td>Save and close editor</td>
-						<td>Ctrl+Enter / ⌘+Enter</td>
+						<td>Ctrl+Enter / ⌘+Enter or Escape</td>
 					</tr>
 					<tr>
 						<td>﻿</td>
@@ -68,11 +66,11 @@ function EditorShortcuts() {
 					</tr>
 					<tr>
 						<td>Toggle strikethrough text</td>
-						<td>Ctrl+~ / ⌘+~</td>
+						<td>Ctrl+Shift+X / ⌘+Shift+X</td>
 					</tr>
 					<tr>
 						<td>Toggle monospaced text</td>
-						<td>Ctrl+` / ⌘+`</td>
+						<td>Ctrl+E / ⌘+E</td>
 					</tr>
 					<tr>
 						<td>﻿</td>

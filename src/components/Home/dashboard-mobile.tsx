@@ -1,113 +1,113 @@
 // @ts-nocheck
 
-import { Link, useLocation } from "@tanstack/react-router";
-import clsx from "clsx";
-import AccountMultipleIcon from "mdi-react/AccountMultipleIcon";
-import AccountMultipleOutlineIcon from "mdi-react/AccountMultipleOutlineIcon";
-import ArchiveIcon from "mdi-react/ArchiveIcon";
-import ArchiveOutlineIcon from "mdi-react/ArchiveOutlineIcon";
-import HomeIcon from "mdi-react/HomeIcon";
-import HomeOutlineIcon from "mdi-react/HomeOutlineIcon";
-import PlusIcon from "mdi-react/PlusIcon";
-import StarIcon from "mdi-react/StarIcon";
-import StarOutlineIcon from "mdi-react/StarOutlineIcon";
-import ViewGridOutlineIcon from "mdi-react/ViewGridOutlineIcon";
-import ViewListOutlineIcon from "mdi-react/ViewListOutlineIcon";
-import { useEffect, useRef, useState } from "react";
-import { ToggleButton, ToggleButtonGroup } from "react-aria-components";
+import { Link, useLocation } from "@tanstack/react-router"
+import clsx from "clsx"
+import AccountMultipleIcon from "mdi-react/AccountMultipleIcon"
+import AccountMultipleOutlineIcon from "mdi-react/AccountMultipleOutlineIcon"
+import ArchiveIcon from "mdi-react/ArchiveIcon"
+import ArchiveOutlineIcon from "mdi-react/ArchiveOutlineIcon"
+import HomeIcon from "mdi-react/HomeIcon"
+import HomeOutlineIcon from "mdi-react/HomeOutlineIcon"
+import PlusIcon from "mdi-react/PlusIcon"
+import StarIcon from "mdi-react/StarIcon"
+import StarOutlineIcon from "mdi-react/StarOutlineIcon"
+import ViewGridOutlineIcon from "mdi-react/ViewGridOutlineIcon"
+import ViewListOutlineIcon from "mdi-react/ViewListOutlineIcon"
+import { useEffect, useRef, useState } from "react"
+import { ToggleButton, ToggleButtonGroup } from "react-aria-components"
 
-const MOBILE_MQ = "(max-width: 949px)";
-const SCROLL_SHOW_HIDE_PX = 10;
+const MOBILE_MQ = "(max-width: 949px)"
+const SCROLL_SHOW_HIDE_PX = 10
 
 /** Hide FAB after net scroll down threshold; show after net scroll up (mobile dock only). */
 function useScrollHideFabLinks() {
-	const [fabVisible, setFabVisible] = useState(true);
-	const visibleRef = useRef(true);
-	const lastY = useRef(0);
-	const downAccum = useRef(0);
-	const upAccum = useRef(0);
-	const rafId = useRef<number | null>(null);
+	const [fabVisible, setFabVisible] = useState(true)
+	const visibleRef = useRef(true)
+	const lastY = useRef(0)
+	const downAccum = useRef(0)
+	const upAccum = useRef(0)
+	const rafId = useRef<number | null>(null)
 
 	useEffect(() => {
-		const mq = window.matchMedia(MOBILE_MQ);
+		const mq = window.matchMedia(MOBILE_MQ)
 
 		const setVisible = (next: boolean) => {
-			if (visibleRef.current === next) return;
-			visibleRef.current = next;
-			setFabVisible(next);
-		};
+			if (visibleRef.current === next) return
+			visibleRef.current = next
+			setFabVisible(next)
+		}
 
 		const resetAccumulatorsAtTop = (y: number) => {
 			if (y <= 0) {
-				downAccum.current = 0;
-				upAccum.current = 0;
-				setVisible(true);
+				downAccum.current = 0
+				upAccum.current = 0
+				setVisible(true)
 			}
-		};
+		}
 
 		const onScrollFrame = () => {
-			if (!mq.matches) return;
+			if (!mq.matches) return
 
-			const y = window.scrollY;
-			resetAccumulatorsAtTop(y);
+			const y = window.scrollY
+			resetAccumulatorsAtTop(y)
 
-			const delta = y - lastY.current;
-			lastY.current = y;
+			const delta = y - lastY.current
+			lastY.current = y
 
-			if (delta === 0) return;
+			if (delta === 0) return
 
 			if (delta > 0) {
-				downAccum.current += delta;
-				upAccum.current = 0;
+				downAccum.current += delta
+				upAccum.current = 0
 				if (downAccum.current >= SCROLL_SHOW_HIDE_PX && visibleRef.current) {
-					setVisible(false);
-					downAccum.current = 0;
+					setVisible(false)
+					downAccum.current = 0
 				}
 			} else {
-				upAccum.current += -delta;
-				downAccum.current = 0;
+				upAccum.current += -delta
+				downAccum.current = 0
 				if (upAccum.current >= SCROLL_SHOW_HIDE_PX && !visibleRef.current) {
-					setVisible(true);
-					upAccum.current = 0;
+					setVisible(true)
+					upAccum.current = 0
 				}
 			}
-		};
+		}
 
 		const onScroll = () => {
-			if (!mq.matches) return;
-			if (rafId.current != null) return;
+			if (!mq.matches) return
+			if (rafId.current != null) return
 			rafId.current = requestAnimationFrame(() => {
-				rafId.current = null;
-				onScrollFrame();
-			});
-		};
+				rafId.current = null
+				onScrollFrame()
+			})
+		}
 
 		const applyMq = () => {
 			if (!mq.matches) {
-				downAccum.current = 0;
-				upAccum.current = 0;
-				lastY.current = window.scrollY;
-				setVisible(true);
-				return;
+				downAccum.current = 0
+				upAccum.current = 0
+				lastY.current = window.scrollY
+				setVisible(true)
+				return
 			}
-			lastY.current = window.scrollY;
-			resetAccumulatorsAtTop(lastY.current);
-		};
+			lastY.current = window.scrollY
+			resetAccumulatorsAtTop(lastY.current)
+		}
 
-		applyMq();
-		mq.addEventListener("change", applyMq);
-		window.addEventListener("scroll", onScroll, { passive: true });
+		applyMq()
+		mq.addEventListener("change", applyMq)
+		window.addEventListener("scroll", onScroll, { passive: true })
 
 		return () => {
-			mq.removeEventListener("change", applyMq);
-			window.removeEventListener("scroll", onScroll);
+			mq.removeEventListener("change", applyMq)
+			window.removeEventListener("scroll", onScroll)
 			if (rafId.current != null) {
-				cancelAnimationFrame(rafId.current);
+				cancelAnimationFrame(rafId.current)
 			}
-		};
-	}, []);
+		}
+	}, [])
 
-	return fabVisible;
+	return fabVisible
 }
 
 /**
@@ -155,7 +155,7 @@ export function DashboardSectionToolbar({ title, className }) {
 				</ToggleButton>
 			</ToggleButtonGroup>
 		</div>
-	);
+	)
 }
 
 const NAV = [
@@ -187,17 +187,17 @@ const NAV = [
 		IconSelected: ArchiveIcon,
 		exact: false,
 	},
-];
+]
 
 /**
  * Drive-style FAB stack + bottom bar (narrow viewports only; shown via className wrappers).
  */
 export function DashboardMobileDock() {
-	const { pathname } = useLocation();
-	const fabVisible = useScrollHideFabLinks();
+	const { pathname } = useLocation()
+	const fabVisible = useScrollHideFabLinks()
 
 	const linkActive = (to, exact) =>
-		exact ? pathname === to : pathname === to || pathname.startsWith(`${to}/`);
+		exact ? pathname === to : pathname === to || pathname.startsWith(`${to}/`)
 
 	return (
 		<>
@@ -213,7 +213,8 @@ export function DashboardMobileDock() {
 			>
 				<Link
 					className="flex size-20 items-center justify-center rounded-2xl bg-icon-blue-light text-icon-blue shadow-lg/30 outline-none transition-transform active:scale-95 focus-visible:ring-4 focus-visible:ring-accent-light"
-					aria-label="New wiki or page"
+					aria-label="New wiki or page (c)"
+					title="New (c)"
 					to="/new"
 					tabIndex={fabVisible ? 0 : -1}
 				>
@@ -226,7 +227,7 @@ export function DashboardMobileDock() {
 				className="fixed inset-x-0 bottom-0 z-10 flex justify-around border-divider bg-surface-container pt-2 lg:hidden"
 			>
 				{NAV.map(({ to, label, Icon, IconSelected, exact }) => {
-					const active = linkActive(to, exact);
+					const active = linkActive(to, exact)
 					return (
 						<Link
 							key={to}
@@ -252,9 +253,9 @@ export function DashboardMobileDock() {
 							</span>
 							{label}
 						</Link>
-					);
+					)
 				})}
 			</nav>
 		</>
-	);
+	)
 }

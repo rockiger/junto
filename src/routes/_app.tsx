@@ -7,6 +7,7 @@ import {
 	useNavigate,
 } from "@tanstack/react-router";
 import { useGoogleAuth } from "lib/googleAuth";
+import { useCreatePageShortcut } from "lib/shortcuts/useCreatePageShortcut";
 import { useEffect } from "react";
 
 export const Route = createFileRoute("/_app")({
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/_app")({
 function AppShell() {
 	const navigate = useNavigate();
 	const { isSignedIn, isSigningIn } = useGoogleAuth();
+	useCreatePageShortcut();
 	const isPageEditor = useMatch({
 		from: "/_app/page/$id",
 		shouldThrow: false,
