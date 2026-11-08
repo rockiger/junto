@@ -295,10 +295,10 @@ export const LAYOUT = {
 		let first = true;
 		for (const child of node.getChildren()) {
 			if (!$isLayoutItemNode(child)) continue;
-			const markdown = $convertToMarkdownString(WIKI_TRANSFORMERS, child).replace(
-				/\s+$/,
-				"",
-			);
+			const markdown = $convertToMarkdownString(
+				WIKI_TRANSFORMERS,
+				child,
+			).replace(/\s+$/, "");
 			if (!first) parts.push(LAYOUT_COLUMN_SEPARATOR);
 			parts.push(markdown);
 			first = false;
@@ -395,9 +395,7 @@ export const MERMAID = {
 			startLineIndex + 1,
 			closed ? endLineIndex : lines.length,
 		);
-		rootNode.append(
-			$createMermaidNode({ code: inner.join("\n"), fence }),
-		);
+		rootNode.append($createMermaidNode({ code: inner.join("\n"), fence }));
 		return [true, closed ? endLineIndex : lines.length - 1];
 	},
 	regExpEnd: /^`{3,}$/,

@@ -8,7 +8,11 @@ import {
 } from "react-aria-components";
 import type { IFile } from "types/app-state";
 
-import { getDraggingPageId, PAGE_DRAG_TYPE, setDraggingPageId } from "./pageDrag";
+import {
+	getDraggingPageId,
+	PAGE_DRAG_TYPE,
+	setDraggingPageId,
+} from "./pageDrag";
 import type { WikiTreeNode } from "./SidebarTree-types";
 import {
 	resolveDropDestination,
@@ -76,8 +80,7 @@ export function useWikiTreeDrag({
 			if (!enabled || target.type !== "item") {
 				return "cancel";
 			}
-			const movingPageId =
-				dragPageIdRef.current ?? getDraggingPageId() ?? null;
+			const movingPageId = dragPageIdRef.current ?? getDraggingPageId() ?? null;
 			if (!movingPageId) {
 				return types.has(PAGE_DRAG_TYPE) ? "move" : "cancel";
 			}

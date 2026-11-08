@@ -1,48 +1,48 @@
-@import '_base.scss';
+@import "_base.scss";
 
 .FileList_content {
-    &__scrollable {
-        overflow-y: auto;
-        height: calc((100dvh - 65px) - 56px);
-    }
+	&__scrollable {
+		overflow-y: auto;
+		height: calc((100dvh - 65px) - 56px);
+	}
 
-    @media (max-width: $md-max) {
-        padding-left: 0.5rem;
-    }
+	@media (max-width: $md-max) {
+		padding-left: 0.5rem;
+	}
 }
 
 .FileList_header {
-    display: flex;
-    align-items: center;
-    padding: 2rem 0 0;
+	display: flex;
+	align-items: center;
+	padding: 2rem 0 0;
 
-    &:first-child {
-        padding: 0.5rem 0 0;
+	&:first-child {
+		padding: 0.5rem 0 0;
 
-        h1 {
-            width: 100%;
-        }
-    }
+		h1 {
+			width: 100%;
+		}
+	}
 
-    &_buttons {
-        align-items: center;
-        display: flex;
-        padding-right: 1.5rem;
-    }
+	&_buttons {
+		align-items: center;
+		display: flex;
+		padding-right: 1.5rem;
+	}
 
-    &_title {
-        margin: 0;
-    }
+	&_title {
+		margin: 0;
+	}
 }
 
 .FileList_tagline {
-    margin-top: 1rem;
-    font-weight: 500;
-    font-size: 1rem;
+	margin-top: 1rem;
+	font-weight: 500;
+	font-size: 1rem;
 }
 
 .sortCriteria {
-    @media (max-width: $md-max) {
-        display: none;
-    }
+	@media (max-width: $md-max) {
+		display: none;
+	}
 }

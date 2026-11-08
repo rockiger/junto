@@ -4,10 +4,7 @@ import MenuDownIcon from "mdi-react/MenuDownIcon";
 import { Button as ActionButton } from "components/gsuite-components/button";
 import { DialogModal } from "components/gsuite-components/modal/dialog-modal";
 import { getTitleFromFile, isArchived, isPage } from "lib/helper";
-import {
-	executePageMove,
-	moveErrorMessage,
-} from "lib/pages/executePageMove";
+import { executePageMove, moveErrorMessage } from "lib/pages/executePageMove";
 import {
 	resolveDropDestination,
 	type MoveBlockReason,
@@ -133,11 +130,7 @@ function MovePageForm({
 		if (!space) {
 			return new Set<string>();
 		}
-		const keys = getExpandedAncestorPageIds(
-			pageId,
-			files,
-			space.rootFolderId,
-		);
+		const keys = getExpandedAncestorPageIds(pageId, files, space.rootFolderId);
 		if (pending) {
 			for (const id of getExpandedAncestorPageIds(
 				pending.targetPageId,
@@ -207,8 +200,8 @@ function MovePageForm({
 	return (
 		<div className="flex flex-col gap-4">
 			<p className="text-sm leading-relaxed text-fg-default">
-				Choose a destination for “{movingLabel}”. Child pages move with it.
-				The tree stays sorted by name.
+				Choose a destination for “{movingLabel}”. Child pages move with it. The
+				tree stays sorted by name.
 			</p>
 
 			<Select
@@ -283,7 +276,9 @@ function MovePageForm({
 							showAdd={false}
 						/>
 					) : (
-						<p className="text-sm text-fg-muted">This space has no pages yet.</p>
+						<p className="text-sm text-fg-muted">
+							This space has no pages yet.
+						</p>
 					)}
 				</div>
 			) : (
@@ -398,7 +393,10 @@ function pagesInSpace(files: IFile[], space: WikiSpace, query: string) {
 		if (file.id === space.rootPageId || file.trashed || isArchived(file)) {
 			continue;
 		}
-		if (!isPage(file) || !isPageUnderWikiRoot(file.id, space.rootFolderId, files)) {
+		if (
+			!isPage(file) ||
+			!isPageUnderWikiRoot(file.id, space.rootFolderId, files)
+		) {
 			continue;
 		}
 		pages.push({ id: file.id, label: getTitleFromFile(file) });
@@ -409,7 +407,9 @@ function pagesInSpace(files: IFile[], space: WikiSpace, query: string) {
 	if (!needle) {
 		return ordered;
 	}
-	return ordered.filter((page) => page.label.toLocaleLowerCase("en").includes(needle));
+	return ordered.filter((page) =>
+		page.label.toLocaleLowerCase("en").includes(needle),
+	);
 }
 
 function destinationStatus(

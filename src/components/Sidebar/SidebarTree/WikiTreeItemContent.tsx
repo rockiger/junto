@@ -71,7 +71,10 @@ export function WikiTreeItemContent({
 					) : (
 						<CircleSmallIcon className="m-[3px] shrink-0" />
 					)}
-					<div className="min-w-0 grow truncate leading-normal" title={node.label}>
+					<div
+						className="min-w-0 grow truncate leading-normal"
+						title={node.label}
+					>
 						{node.label}
 					</div>
 					{showActions && showAdd && (

@@ -1,14 +1,14 @@
-@import '_base.scss';
+@import "_base.scss";
 
 .Spacer {
-    flex-grow: 1;
+	flex-grow: 1;
 }
 
 .HStack {
-    display: flex;
+	display: flex;
 }
 
 .VStack {
-    display: flex;
-    flex-direction: column;
+	display: flex;
+	flex-direction: column;
 }

@@ -7,11 +7,7 @@ import {
 	type LexicalEditor,
 } from "lexical";
 import { $createWikiLinkNode, WikiLinkNode } from "../nodes/WikiLinkNode";
-import {
-	$editLinkNode,
-	$removeLinkNode,
-	linkPopupHref,
-} from "./linkNodeEdit";
+import { $editLinkNode, $removeLinkNode, linkPopupHref } from "./linkNodeEdit";
 
 function createEditor() {
 	return createHeadlessEditor({

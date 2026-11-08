@@ -1,5 +1,5 @@
-@import './static/styles/breakpoints';
-@import './static/styles/palette';
+@import "./static/styles/breakpoints";
+@import "./static/styles/palette";
 
 $border-radius-pill: 66px;
 $border-color: #d5d5d5;
@@ -10,10 +10,12 @@ $hover-background: #eee;
 $search-border-radius: 8px;
 $selected-background: #e8f0fe;
 $selected-color: hsl(215, 79%, 46%);
-$shadow-1: rgba(65, 69, 73, 0.3) 0px 1px 1px 0px,
-    rgba(65, 69, 73, 0.15) 0px 1px 3px 1px;
-$shadow-2: 0 1px 2px 0 rgba(60, 64, 67, 0.3),
-    0 2px 6px 2px rgba(60, 64, 67, 0.15);
+$shadow-1:
+	rgba(65, 69, 73, 0.3) 0px 1px 1px 0px,
+	rgba(65, 69, 73, 0.15) 0px 1px 3px 1px;
+$shadow-2:
+	0 1px 2px 0 rgba(60, 64, 67, 0.3),
+	0 2px 6px 2px rgba(60, 64, 67, 0.15);
 $sidebar-width: 256px;
 $text-color: #3c4043;
 $tooltip-background: #616161;

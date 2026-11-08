@@ -118,11 +118,7 @@ describe("resolveDropDestination", () => {
 	});
 
 	test("still moves when the page is in place but its child folder is not", () => {
-		const drifted: IFile[] = [
-			...files,
-			page("P", "R"),
-			folder("FP", "X", "P"),
-		];
+		const drifted: IFile[] = [...files, page("P", "R"), folder("FP", "X", "P")];
 		expect(resolve("P", "O", "on", drifted)).toEqual({
 			ok: true,
 			destination: { type: "existing-folder", folderId: "R" },

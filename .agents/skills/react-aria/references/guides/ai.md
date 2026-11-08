@@ -7,10 +7,9 @@ Learn how to use the React Aria MCP Server, Agent Skills, and more to help you b
 [Node.js](https://nodejs.org/) must be installed on your system to run the MCP server.
 
 <Tabs
-  aria-label="MCP Clients"
-  density="compact"
->
-  <TabList><Tab id="cursor">Cursor</Tab><Tab id="vscode">VS Code</Tab><Tab id="claude-code">Claude Code</Tab><Tab id="codex">Codex</Tab><Tab id="gemini-cli">Gemini CLI</Tab><Tab id="other">Other</Tab></TabList>
+aria-label="MCP Clients"
+density="compact"
+> <TabList><Tab id="cursor">Cursor</Tab><Tab id="vscode">VS Code</Tab><Tab id="claude-code">Claude Code</Tab><Tab id="codex">Codex</Tab><Tab id="gemini-cli">Gemini CLI</Tab><Tab id="other">Other</Tab></TabList>
 
   <TabPanel id="cursor">
     Click the button to install:

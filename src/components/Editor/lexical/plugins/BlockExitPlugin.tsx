@@ -176,7 +176,12 @@ function $handleEnter(
 	editor: LexicalEditor,
 	event: KeyboardEvent | null,
 ): boolean {
-	if (event === null || !editor.isEditable() || event.shiftKey || event.altKey) {
+	if (
+		event === null ||
+		!editor.isEditable() ||
+		event.shiftKey ||
+		event.altKey
+	) {
 		return false;
 	}
 	const selection = $getSelection();

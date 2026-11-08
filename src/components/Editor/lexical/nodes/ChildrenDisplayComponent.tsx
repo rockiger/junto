@@ -37,9 +37,7 @@ function ChildPageList({ pages }: { pages: ChildPage[] }) {
 			{pages.map((page) => (
 				<li key={page.id}>
 					<a href={`/page/${page.id}`}>{page.title}</a>
-					{page.children.length > 0 && (
-						<ChildPageList pages={page.children} />
-					)}
+					{page.children.length > 0 && <ChildPageList pages={page.children} />}
 				</li>
 			))}
 		</ul>

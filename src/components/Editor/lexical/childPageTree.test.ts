@@ -36,9 +36,7 @@ describe("buildChildPageTree", () => {
 			file({ id: "page-b", name: "Alpha.md", parents: ["folder-a"] }),
 		];
 
-		expect(
-			buildChildPageTree(files[0], listChildren(files), titleOf),
-		).toEqual([
+		expect(buildChildPageTree(files[0], listChildren(files), titleOf)).toEqual([
 			{ children: [], id: "page-b", title: "Alpha" },
 			{ children: [], id: "page-z", title: "Zeta" },
 		]);
@@ -55,9 +53,7 @@ describe("buildChildPageTree", () => {
 			file({ id: "page-a", name: "Parent.md", parents: ["folder-c"] }),
 		];
 
-		expect(
-			buildChildPageTree(files[0], listChildren(files), titleOf),
-		).toEqual([
+		expect(buildChildPageTree(files[0], listChildren(files), titleOf)).toEqual([
 			{
 				children: [{ children: [], id: "page-c", title: "Gamma" }],
 				id: "page-b",

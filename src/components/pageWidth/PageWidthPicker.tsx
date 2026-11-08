@@ -2,39 +2,39 @@
  * Gemeinsame Breitenauswahl für das Seitenmenü und die Schaltfläche am Block.
  * Die Icons zeigen dieselbe Seite mit einer immer breiteren Textspalte.
  */
-import clsx from "clsx"
+import clsx from "clsx";
 import {
 	PAGE_WIDTH_FULL,
 	PAGE_WIDTH_READABLE,
 	PAGE_WIDTH_WIDE,
 	type PageWidth,
-} from "lib/pageWidth"
-import { ToggleButton, ToggleButtonGroup } from "react-aria-components"
+} from "lib/pageWidth";
+import { ToggleButton, ToggleButtonGroup } from "react-aria-components";
 
 const PAGE_WIDTH_ITEMS: {
-	columnWidth: number
-	columnX: number
-	name: string
-	width: PageWidth
+	columnWidth: number;
+	columnX: number;
+	name: string;
+	width: PageWidth;
 }[] = [
-		{
-			columnWidth: 4,
-			columnX: 10,
-			name: "Readable",
-			width: PAGE_WIDTH_READABLE,
-		},
-		{ columnWidth: 8, columnX: 8, name: "Wide", width: PAGE_WIDTH_WIDE },
-		{ columnWidth: 12, columnX: 6, name: "Full", width: PAGE_WIDTH_FULL },
-	]
+	{
+		columnWidth: 4,
+		columnX: 10,
+		name: "Readable",
+		width: PAGE_WIDTH_READABLE,
+	},
+	{ columnWidth: 8, columnX: 8, name: "Wide", width: PAGE_WIDTH_WIDE },
+	{ columnWidth: 12, columnX: 6, name: "Full", width: PAGE_WIDTH_FULL },
+];
 
 export function PageWidthIcon({
 	columnWidth,
 	columnX,
 	size = 20,
 }: {
-	columnWidth: number
-	columnX: number
-	size?: number
+	columnWidth: number;
+	columnX: number;
+	size?: number;
 }) {
 	return (
 		<svg
@@ -62,12 +62,12 @@ export function PageWidthIcon({
 				y="7"
 			/>
 		</svg>
-	)
+	);
 }
 
 export function pageWidthIconProps(width: PageWidth) {
-	const item = PAGE_WIDTH_ITEMS.find((entry) => entry.width === width)
-	return item ?? PAGE_WIDTH_ITEMS[0]
+	const item = PAGE_WIDTH_ITEMS.find((entry) => entry.width === width);
+	return item ?? PAGE_WIDTH_ITEMS[0];
 }
 
 export function PageWidthPicker({
@@ -75,9 +75,9 @@ export function PageWidthPicker({
 	onPageWidthChange,
 	pageWidth,
 }: {
-	groupLabel?: string
-	onPageWidthChange: (pageWidth: PageWidth) => void
-	pageWidth: PageWidth
+	groupLabel?: string;
+	onPageWidthChange: (pageWidth: PageWidth) => void;
+	pageWidth: PageWidth;
 }) {
 	return (
 		<div className="flex w-full flex-col gap-1.5 px-3 py-2">
@@ -88,8 +88,8 @@ export function PageWidthPicker({
 				selectedKeys={new Set([pageWidth])}
 				selectionMode="single"
 				onSelectionChange={(keys) => {
-					const next = [...keys][0]
-					if (typeof next === "string") onPageWidthChange(next as PageWidth)
+					const next = [...keys][0];
+					if (typeof next === "string") onPageWidthChange(next as PageWidth);
 				}}
 			>
 				{PAGE_WIDTH_ITEMS.map((item) => (
@@ -115,5 +115,5 @@ export function PageWidthPicker({
 				))}
 			</ToggleButtonGroup>
 		</div>
-	)
+	);
 }

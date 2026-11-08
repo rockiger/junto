@@ -1,9 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { moveErrorMessage, executePageMove } from "lib/pages/executePageMove";
-import {
-	resolveDropDestination,
-	type PageDrop,
-} from "lib/pages/movePagePlan";
+import { resolveDropDestination, type PageDrop } from "lib/pages/movePagePlan";
 import { useFileTree, useRootFolderId } from "lib/query/files-queries";
 
 import { getExpandedAncestorPageIds } from "./SidebarTree-helper";

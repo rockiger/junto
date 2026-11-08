@@ -139,7 +139,9 @@ function folderIdFor(destination: MoveDestination, files: IFile[]): string {
 	return existing.id;
 }
 
-async function createChildFolder(destination: MoveDestination): Promise<string> {
+async function createChildFolder(
+	destination: MoveDestination,
+): Promise<string> {
 	if (destination.type !== "create-child-folder") {
 		throw new Error("The folder for child pages could not be created.");
 	}
@@ -181,7 +183,10 @@ function removeFromTree(fileId: string | null): void {
 	if (!tree.some((file) => file.id === fileId)) {
 		return;
 	}
-	setFileTree(queryClient, tree.filter((file) => file.id !== fileId));
+	setFileTree(
+		queryClient,
+		tree.filter((file) => file.id !== fileId),
+	);
 }
 
 async function moveDriveEntry(
