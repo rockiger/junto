@@ -37,11 +37,30 @@ export function GlobalShortcuts() {
 						<td>Show help</td>
 						<td>? or Ctrl+/ / ⌘+/</td>
 					</tr>
+					<tr>
+						<td>Go to Home</td>
+						<td>g then h</td>
+					</tr>
+					<tr>
+						<td>Go to Starred</td>
+						<td>g then s</td>
+					</tr>
+					<tr>
+						<td>Go to Archive</td>
+						<td>g then a</td>
+					</tr>
+					<tr>
+						<td>Go to Shared with me</td>
+						<td>g then m</td>
+					</tr>
 				</tbody>
 			</table>
 			<p>
 				On a German keyboard Ctrl+/ is the same keys as Ctrl+Shift+7. While
 				editing, that chord inserts a numbered list. Elsewhere it opens help.
+			</p>
+			<p>
+				g then a opens the Archive page. It does not archive the current page.
 			</p>
 		</>
 	);

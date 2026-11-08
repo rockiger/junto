@@ -1,39 +1,41 @@
-import GoogleLogin from "components/googleLogin.tsx";
 import {
 	createFileRoute,
 	Outlet,
 	redirect,
 	useMatch,
 	useNavigate,
-} from "@tanstack/react-router";
-import { useGoogleAuth } from "lib/googleAuth";
-import { useCreatePageShortcut } from "lib/shortcuts/useCreatePageShortcut";
-import { useEffect } from "react";
+} from "@tanstack/react-router"
+import GoogleLogin from "components/googleLogin.tsx"
+import { useGoogleAuth } from "lib/googleAuth"
+import { useGoToShortcut } from "lib/shortcuts/goToShortcut"
+import { useCreatePageShortcut } from "lib/shortcuts/useCreatePageShortcut"
+import { useEffect } from "react"
 
 export const Route = createFileRoute("/_app")({
 	beforeLoad: ({ context }) => {
-		const { isSignedIn, isSigningIn } = context.auth;
+		const { isSignedIn, isSigningIn } = context.auth
 		if (!isSignedIn && !isSigningIn) {
-			throw redirect({ to: "/" });
+			throw redirect({ to: "/" })
 		}
 	},
 	component: AppShell,
-});
+})
 
 function AppShell() {
-	const navigate = useNavigate();
-	const { isSignedIn, isSigningIn } = useGoogleAuth();
-	useCreatePageShortcut();
+	const navigate = useNavigate()
+	const { isSignedIn, isSigningIn } = useGoogleAuth()
+	useCreatePageShortcut()
+	useGoToShortcut()
 	const isPageEditor = useMatch({
 		from: "/_app/page/$id",
 		shouldThrow: false,
-	});
+	})
 
 	useEffect(() => {
 		if (!isSignedIn && !isSigningIn) {
-			void navigate({ to: "/", replace: true });
+			void navigate({ to: "/", replace: true })
 		}
-	}, [isSignedIn, isSigningIn, navigate]);
+	}, [isSignedIn, isSigningIn, navigate])
 
 	return (
 		<>
@@ -50,5 +52,5 @@ function AppShell() {
 			) : null}
 			<Outlet />
 		</>
-	);
+	)
 }
