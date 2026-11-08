@@ -1,6 +1,7 @@
 import { EXT } from "lib/constants";
 import {
 	filterSearchResultFiles,
+	isSearchSuggestionFile,
 	isWikiPageForSearch,
 	normalizeSearchQueryParam,
 } from "./search-helper";
@@ -43,6 +44,18 @@ describe("isWikiPageForSearch", () => {
 	});
 });
 
+describe("isSearchSuggestionFile", () => {
+	test("keeps active wiki pages", () => {
+		expect(isSearchSuggestionFile(makeFile())).toBe(true);
+	});
+
+	test("drops archived pages", () => {
+		expect(
+			isSearchSuggestionFile(makeFile({ properties: { isArchived: "true" } })),
+		).toBe(false);
+	});
+});
+
 describe("filterSearchResultFiles", () => {
 	test("keeps only searchable wiki pages", () => {
 		const files = [
@@ -52,6 +65,11 @@ describe("filterSearchResultFiles", () => {
 				mimeType: "application/vnd.google-apps.folder",
 			}),
 		];
+		expect(filterSearchResultFiles(files).map((f) => f.id)).toEqual(["a"]);
+	});
+
+	test("keeps archived wiki pages", () => {
+		const files = [makeFile({ id: "a", properties: { isArchived: "true" } })];
 		expect(filterSearchResultFiles(files).map((f) => f.id)).toEqual(["a"]);
 	});
 });

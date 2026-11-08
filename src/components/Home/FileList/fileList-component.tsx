@@ -1,21 +1,22 @@
-import { createLink, useNavigate } from "@tanstack/react-router";
-import { ButtonMenu } from "components/ButtonMenu";
-import { Spacer, Spinner } from "components/gsuite-components";
-import { EXT, FOLDER_NAME, OVERVIEW_NAME } from "lib/constants";
-import { useIsDesktop } from "lib/hooks/useMediaQuery";
+import { createLink, useNavigate } from "@tanstack/react-router"
+import { ButtonMenu } from "components/ButtonMenu"
+import { Spacer, Spinner } from "components/gsuite-components"
+import { EXT, FOLDER_NAME, OVERVIEW_NAME } from "lib/constants"
 import {
 	getMetaById,
 	getTitleFromFile,
+	isArchived,
 	isWikiRootFolder,
 	sortByDate,
-} from "lib/helper";
-import type { MdiReactIconComponentType } from "mdi-react";
-import AccountMultipleOutlineIcon from "mdi-react/AccountMultipleOutlineIcon";
-import FolderGoogleDriveIcon from "mdi-react/FolderGoogleDriveIcon";
-import FileDocumentIcon from "mdi-react/FileDocumentIcon";
-import SortAlphabeticalIcon from "mdi-react/SortAlphabeticalVariantIcon";
-import StarIcon from "mdi-react/StarIcon";
-import { createElement, useMemo } from "react";
+} from "lib/helper"
+import { useIsDesktop } from "lib/hooks/useMediaQuery"
+import type { MdiReactIconComponentType } from "mdi-react"
+import AccountMultipleOutlineIcon from "mdi-react/AccountMultipleOutlineIcon"
+import FileDocumentIcon from "mdi-react/FileDocumentIcon"
+import FolderGoogleDriveIcon from "mdi-react/FolderGoogleDriveIcon"
+import SortAlphabeticalIcon from "mdi-react/SortAlphabeticalVariantIcon"
+import StarIcon from "mdi-react/StarIcon"
+import { createElement, useMemo } from "react"
 import {
 	Cell,
 	Column,
@@ -25,46 +26,48 @@ import {
 	Table,
 	TableBody,
 	TableHeader,
-} from "react-aria-components";
-import type { IFile } from "types/app-state";
-import { EmptyPlaceholder } from "./EmptyPlaceHolder";
+} from "react-aria-components"
+import type { IFile } from "types/app-state"
+import { EmptyPlaceholder } from "./EmptyPlaceHolder"
 
 /** RAC {@link GridListItem} als TanStack-Router-Link ([createLink](https://tanstack.com/router/latest/docs/guide/custom-link)). */
-const GridListItemLink = createLink(GridListItem);
+const GridListItemLink = createLink(GridListItem)
 
-export type SortBy = "modifiedByMeTime" | "sharedWithMeTime" | "viewedByMeTime";
+export type SortBy = "modifiedByMeTime" | "sharedWithMeTime" | "viewedByMeTime"
 
-export type HeadingLevel = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+export type HeadingLevel = "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
 
-export type FileListTableMiddleColumn = "reason-suggested" | "date";
+export type FileListTableMiddleColumn = "reason-suggested" | "date"
 
 export type FileListComponentProps = {
-	emptyIcon?: MdiReactIconComponentType;
-	emptyMessage?: string;
-	emptySubline?: string;
-	files: IFile[];
-	header?: HeadingLevel;
-	isLoading?: boolean;
-	isScrollable?: boolean;
-	searchTerm: string;
-	setSortBy?: (sortBy: SortBy) => void;
-	sortBy: SortBy;
-	title?: string;
+	emptyIcon?: MdiReactIconComponentType
+	emptyMessage?: string
+	emptySubline?: string
+	files: IFile[]
+	header?: HeadingLevel
+	isLoading?: boolean
+	isScrollable?: boolean
+	searchTerm: string
+	setSortBy?: (sortBy: SortBy) => void
+	sortBy: SortBy
+	title?: string
 	/** Full file tree for wiki/location labels; defaults to `files`. */
-	locationLookupFiles?: IFile[];
+	locationLookupFiles?: IFile[]
 	/** Home/Archive: reason text; Search/Starred/Shared: formatted date column. */
-	tableMiddleColumn?: FileListTableMiddleColumn;
-};
+	tableMiddleColumn?: FileListTableMiddleColumn
+	/** Suchergebnisse: archivierte Seiten mit Badge kennzeichnen. */
+	markArchived?: boolean
+}
 
 function dedupeFilesById(files: IFile[]): IFile[] {
-	const seen = new Set<string>();
+	const seen = new Set<string>()
 	return files.filter((file) => {
 		if (seen.has(file.id)) {
-			return false;
+			return false
 		}
-		seen.add(file.id);
-		return true;
-	});
+		seen.add(file.id)
+		return true
+	})
 }
 
 function sortDisplayFiles(files: IFile[], sortBy: SortBy): IFile[] {
@@ -74,18 +77,18 @@ function sortDisplayFiles(files: IFile[], sortBy: SortBy): IFile[] {
 			sortBy === "viewedByMeTime"
 				? sortByDate(file1.viewedByMeTime, file2.viewedByMeTime)
 				: sortByDate(file1.modifiedByMeTime, file2.modifiedByMeTime),
-		);
+		)
 }
 
 function buildLocationLabelByFileId(
 	displayFiles: IFile[],
 	locationLookupFiles: IFile[],
 ): Map<string, string> {
-	const labels = new Map<string, string>();
+	const labels = new Map<string, string>()
 	for (const file of displayFiles) {
-		labels.set(file.id, getLocationLabel(file, locationLookupFiles));
+		labels.set(file.id, getLocationLabel(file, locationLookupFiles))
 	}
-	return labels;
+	return labels
 }
 
 export default function FileListComponent({
@@ -100,27 +103,28 @@ export default function FileListComponent({
 	sortBy,
 	title,
 	locationLookupFiles,
+	markArchived = false,
 	tableMiddleColumn = "reason-suggested",
 }: FileListComponentProps) {
-	const headingTag = header ?? "h1";
-	const isDesktop = useIsDesktop();
+	const headingTag = header ?? "h1"
+	const isDesktop = useIsDesktop()
 
 	if (searchTerm || title) {
-		document.title = `${searchTerm ? "Search Result" : (title ?? "")} – Fulcrum.wiki`;
+		document.title = `${searchTerm ? "Search Result" : (title ?? "")} – Fulcrum.wiki`
 	}
 
-	const hasFiles = files.length > 0;
+	const hasFiles = files.length > 0
 
 	const displayFiles = useMemo(
 		() => sortDisplayFiles(files, sortBy),
 		[files, sortBy],
-	);
+	)
 
-	const lookupFiles = locationLookupFiles ?? files;
+	const lookupFiles = locationLookupFiles ?? files
 	const locationLabelByFileId = useMemo(
 		() => buildLocationLabelByFileId(files, lookupFiles),
 		[files, lookupFiles],
-	);
+	)
 
 	return (
 		<div className="filelist w-full">
@@ -130,6 +134,7 @@ export default function FileListComponent({
 					<FileListMobileView
 						displayFiles={displayFiles}
 						headingTag={headingTag}
+						markArchived={markArchived}
 						setSortBy={setSortBy}
 						sortBy={sortBy}
 						title={title}
@@ -140,6 +145,7 @@ export default function FileListComponent({
 						displayFiles={displayFiles}
 						headingTag={headingTag}
 						locationLabelByFileId={locationLabelByFileId}
+						markArchived={markArchived}
 						setSortBy={setSortBy}
 						sortBy={sortBy}
 						tableMiddleColumn={tableMiddleColumn}
@@ -178,15 +184,15 @@ export default function FileListComponent({
                     }
                 `}</style>
 		</div>
-	);
+	)
 }
 
 type FileListHeaderProps = {
-	headingTag: HeadingLevel;
-	setSortBy?: (sortBy: SortBy) => void;
-	sortBy: SortBy;
-	title?: string;
-};
+	headingTag: HeadingLevel
+	setSortBy?: (sortBy: SortBy) => void
+	sortBy: SortBy
+	title?: string
+}
 
 function FileListSortHeader({
 	headingTag,
@@ -199,7 +205,7 @@ function FileListSortHeader({
 			? "Last opened by me"
 			: sortBy === "sharedWithMeTime"
 				? "Shared with me"
-				: "Last modified by me";
+				: "Last modified by me"
 
 	return (
 		<>
@@ -236,16 +242,27 @@ function FileListSortHeader({
 				</div>
 			) : null}
 		</>
-	);
+	)
+}
+
+/** Kennzeichnet eine archivierte Seite in der Ergebnisliste. */
+function ArchivedMark() {
+	return (
+		<span className="shrink-0 rounded-full bg-grey-200 px-2 py-0.5 text-xs font-medium text-text-muted">
+			Archived
+		</span>
+	)
 }
 
 type FileListMobileViewProps = FileListHeaderProps & {
-	displayFiles: IFile[];
-};
+	displayFiles: IFile[]
+	markArchived: boolean
+}
 
 function FileListMobileView({
 	displayFiles,
 	headingTag,
+	markArchived,
 	setSortBy,
 	sortBy,
 	title,
@@ -277,8 +294,11 @@ function FileListMobileView({
 							<FileDocumentIcon className="text-icon-blue" size={30} />
 						</div>
 					</div>
-					<div className="flex flex-col justify-between">
-						<p className="text-lg">{getTitleFromFile(file)}</p>
+					<div className="flex min-w-0 flex-col justify-between">
+						<p className="flex min-w-0 items-center gap-2 text-lg">
+							<span className="truncate">{getTitleFromFile(file)}</span>
+							{markArchived && isArchived(file) ? <ArchivedMark /> : null}
+						</p>
 						<p className="flex font-medium text-sm text-text-muted">
 							{file.starred && (
 								<StarIcon className="inline h-3 mr-1 translate-y-0.75 w-3" />
@@ -289,31 +309,33 @@ function FileListMobileView({
 				</GridListItemLink>
 			))}
 		</GridList>
-	);
+	)
 }
 
 type FileListDesktopViewProps = FileListHeaderProps & {
-	displayFiles: IFile[];
-	locationLabelByFileId: Map<string, string>;
-	tableMiddleColumn: FileListTableMiddleColumn;
-};
+	displayFiles: IFile[]
+	locationLabelByFileId: Map<string, string>
+	markArchived: boolean
+	tableMiddleColumn: FileListTableMiddleColumn
+}
 
 function FileListDesktopView({
 	displayFiles,
 	headingTag,
 	locationLabelByFileId,
+	markArchived,
 	setSortBy,
 	sortBy,
 	tableMiddleColumn,
 	title,
 }: FileListDesktopViewProps) {
-	const navigate = useNavigate();
+	const navigate = useNavigate()
 	const middleColumnLabel =
 		tableMiddleColumn === "reason-suggested"
 			? "Reason suggested"
 			: sortBy === "viewedByMeTime"
 				? "Date opened"
-				: "Date modified";
+				: "Date modified"
 
 	return (
 		<div className="w-full px-2">
@@ -361,7 +383,7 @@ function FileListDesktopView({
 								navigate({
 									to: "/page/$id",
 									params: { id: file.id },
-								});
+								})
 							}}
 							textValue={getTitleFromFile(file)}
 						>
@@ -373,6 +395,9 @@ function FileListDesktopView({
 											<StarIcon className="inline h-3 w-3 shrink-0 text-text-muted" />
 										)}
 										<span className="truncate">{getTitleFromFile(file)}</span>
+										{markArchived && isArchived(file) ? (
+											<ArchivedMark />
+										) : null}
 										{file.shared && (
 											<AccountMultipleOutlineIcon
 												className="shrink-0 text-fg-muted"
@@ -403,13 +428,13 @@ function FileListDesktopView({
 				</TableBody>
 			</Table>
 		</div>
-	);
+	)
 }
 
 type FormatFileModifiedCaptionOptions = {
-	locale?: Intl.LocalesArgument;
-	now?: Date;
-};
+	locale?: Intl.LocalesArgument
+	now?: Date
+}
 
 /**
  * ISO-Zeitstempel (z. B. Google&nbsp;Drive `modifiedTime`) für die Dateiliste:
@@ -420,25 +445,25 @@ function formatFileModifiedCaption(
 	modifiedTimeIso: string | undefined,
 	options?: FormatFileModifiedCaptionOptions,
 ): string {
-	const { locale, now = new Date() } = options ?? {};
+	const { locale, now = new Date() } = options ?? {}
 
 	if (modifiedTimeIso === undefined || modifiedTimeIso === "") {
-		return "";
+		return ""
 	}
 
-	const modified = new Date(modifiedTimeIso);
+	const modified = new Date(modifiedTimeIso)
 	if (Number.isNaN(modified.getTime())) {
-		return modifiedTimeIso;
+		return modifiedTimeIso
 	}
 
-	const calendarDaysBehind = calendarDaysBehindLocal(now, modified);
+	const calendarDaysBehind = calendarDaysBehindLocal(now, modified)
 
 	if (calendarDaysBehind < 0) {
 		return new Intl.DateTimeFormat(locale, {
 			day: "numeric",
 			month: "short",
 			year: "numeric",
-		}).format(modified);
+		}).format(modified)
 	}
 
 	if (calendarDaysBehind === 0) {
@@ -446,29 +471,29 @@ function formatFileModifiedCaption(
 			hour: "2-digit",
 			minute: "2-digit",
 			hour12: false,
-		}).format(modified);
+		}).format(modified)
 	}
 
 	if (calendarDaysBehind === 1) {
 		return new Intl.RelativeTimeFormat(locale, {
 			numeric: "auto",
-		}).format(-1, "day");
+		}).format(-1, "day")
 	}
 
-	const sameCalendarYear = modified.getFullYear() === now.getFullYear();
+	const sameCalendarYear = modified.getFullYear() === now.getFullYear()
 
 	if (!sameCalendarYear) {
 		return new Intl.DateTimeFormat(locale, {
 			day: "numeric",
 			month: "short",
 			year: "numeric",
-		}).format(modified);
+		}).format(modified)
 	}
 
 	return new Intl.DateTimeFormat(locale, {
 		day: "numeric",
 		month: "short",
-	}).format(modified);
+	}).format(modified)
 }
 
 /**
@@ -480,106 +505,106 @@ function calendarDaysBehindLocal(later: Date, past: Date): number {
 		later.getFullYear(),
 		later.getMonth(),
 		later.getDate(),
-	);
+	)
 	const pastStart = Date.UTC(
 		past.getFullYear(),
 		past.getMonth(),
 		past.getDate(),
-	);
-	const msDay = 24 * 60 * 60 * 1000;
-	return Math.round((laterStart - pastStart) / msDay);
+	)
+	const msDay = 24 * 60 * 60 * 1000
+	return Math.round((laterStart - pastStart) / msDay)
 }
 
 function shouldFileDisplay(file: IFile): boolean {
-	const { name, trashed } = file;
-	return name.endsWith(EXT) && !trashed;
+	const { name, trashed } = file
+	return name.endsWith(EXT) && !trashed
 }
 
 function formatReasonSuggestedDate(iso: string | undefined): string {
 	if (!iso) {
-		return "";
+		return ""
 	}
-	const date = new Date(iso);
+	const date = new Date(iso)
 	if (Number.isNaN(date.getTime())) {
-		return "";
+		return ""
 	}
 	return new Intl.DateTimeFormat(undefined, {
 		day: "numeric",
 		month: "short",
-	}).format(date);
+	}).format(date)
 }
 
 function getDateColumnCaption(sortBy: SortBy, file: IFile): string {
 	const timeIso =
 		sortBy === "viewedByMeTime"
 			? file.viewedByMeTime
-			: (file.modifiedByMeTime ?? file.modifiedTime);
-	return formatFileModifiedCaption(timeIso);
+			: (file.modifiedByMeTime ?? file.modifiedTime)
+	return formatFileModifiedCaption(timeIso)
 }
 
 function getReasonSuggestedCaption(sortBy: SortBy, file: IFile): string {
-	let action: string;
-	let timeIso: string | undefined;
+	let action: string
+	let timeIso: string | undefined
 
 	if (sortBy === "viewedByMeTime") {
-		action = "You opened";
-		timeIso = file.viewedByMeTime;
+		action = "You opened"
+		timeIso = file.viewedByMeTime
 	} else if (sortBy === "sharedWithMeTime") {
-		action = "Shared with you";
+		action = "Shared with you"
 		timeIso =
 			typeof file.sharedWithMeTime === "string"
 				? file.sharedWithMeTime
-				: file.modifiedByMeTime;
+				: file.modifiedByMeTime
 	} else {
-		action = "You modified";
-		timeIso = file.modifiedByMeTime;
+		action = "You modified"
+		timeIso = file.modifiedByMeTime
 	}
 
-	const date = formatReasonSuggestedDate(timeIso);
-	return date ? `${action} • ${date}` : action;
+	const date = formatReasonSuggestedDate(timeIso)
+	return date ? `${action} • ${date}` : action
 }
 
 function getLocationLabel(file: IFile, files: IFile[]): string {
-	let current: IFile | undefined = file;
-	const visited = new Set<string>();
+	let current: IFile | undefined = file
+	const visited = new Set<string>()
 
 	while (current?.parents?.[0]) {
 		if (visited.has(current.id)) {
-			break;
+			break
 		}
-		visited.add(current.id);
-		const parent = getMetaById(current.parents[0], files);
+		visited.add(current.id)
+		const parent = getMetaById(current.parents[0], files)
 		if (!parent) {
-			break;
+			break
 		}
 
 		if (isWikiRootFolder(parent)) {
-			return getWikiDisplayName(parent, files);
+			return getWikiDisplayName(parent, files)
 		}
 
 		if (parent.name === FOLDER_NAME) {
 			const overview = files.find(
 				(el) => el.name === OVERVIEW_NAME && el.parents?.includes(parent.id),
-			);
-			return overview ? getTitleFromFile(overview) : "";
+			)
+			return overview ? getTitleFromFile(overview) : ""
 		}
 
-		current = parent;
+		current = parent
 	}
 
-	return "";
+	return ""
 }
 
 function getWikiDisplayName(wikiRootFolder: IFile, files: IFile[]): string {
 	const overview = files.find(
 		(el) =>
 			el.name === OVERVIEW_NAME && el.parents?.includes(wikiRootFolder.id),
-	);
+	)
 
-	const pageName = overview?.properties?.pageName;
+	const pageName = overview?.properties?.pageName
 	if (typeof pageName === "string" && pageName.length > 0) {
-		return pageName;
+		return pageName
 	}
 
-	return getTitleFromFile(wikiRootFolder) || wikiRootFolder.name;
+	return getTitleFromFile(wikiRootFolder) || wikiRootFolder.name
 }

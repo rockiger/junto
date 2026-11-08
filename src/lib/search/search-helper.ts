@@ -1,4 +1,5 @@
 import { EXT } from "lib/constants";
+import { isArchived } from "lib/helper";
 import type { IFile } from "types/app-state";
 
 const FOLDER_MIME = "application/vnd.google-apps.folder";
@@ -18,6 +19,14 @@ export function isWikiPageForSearch(file: IFile): boolean {
 		return true;
 	}
 	return false;
+}
+
+/**
+ * Wiki-Seite für die Vorschlagsliste unter dem Suchfeld.
+ * Archivierte Seiten bleiben suchbar, sollen dort aber nicht auftauchen.
+ */
+export function isSearchSuggestionFile(file: IFile): boolean {
+	return isWikiPageForSearch(file) && !isArchived(file);
 }
 
 /** Drive-backed file list filtered to searchable wiki pages (post-query). */

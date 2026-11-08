@@ -1,24 +1,24 @@
-import FileListComponent from "components/Home/FileList/fileList-component";
-import type { SortBy } from "components/Home/FileList/fileList-component";
-import { Spinner } from "components/gsuite-components";
-import { filterSearchResultFiles } from "lib/search/search-helper";
-import { useFileTree, useSearchFiles } from "lib/query/files-queries";
-import FileSearchIcon from "mdi-react/FileSearchIcon";
-import { useMemo, useState } from "react";
+import { Spinner } from "components/gsuite-components"
+import type { SortBy } from "components/Home/FileList/fileList-component"
+import FileListComponent from "components/Home/FileList/fileList-component"
+import { useFileTree, useSearchFiles } from "lib/query/files-queries"
+import { filterSearchResultFiles } from "lib/search/search-helper"
+import FileSearchIcon from "mdi-react/FileSearchIcon"
+import { useMemo, useState } from "react"
 
 export type SearchResultsPageProps = {
-	query: string;
-};
+	query: string
+}
 
 export default function SearchResultsPage({ query }: SearchResultsPageProps) {
-	const { data: initialFiles = [] } = useFileTree();
-	const { data: files = [], isFetching } = useSearchFiles(query);
-	const [sortBy, setSortBy] = useState<SortBy>("modifiedByMeTime");
+	const { data: initialFiles = [] } = useFileTree()
+	const { data: files = [], isFetching } = useSearchFiles(query)
+	const [sortBy, setSortBy] = useState<SortBy>("modifiedByMeTime")
 
-	const trimmedQuery = query.trim();
-	const displayFiles = useMemo(() => filterSearchResultFiles(files), [files]);
+	const trimmedQuery = query.trim()
+	const displayFiles = useMemo(() => filterSearchResultFiles(files), [files])
 
-	const isLoading = trimmedQuery.length > 0 && isFetching;
+	const isLoading = trimmedQuery.length > 0 && isFetching
 
 	if (!trimmedQuery) {
 		return (
@@ -36,7 +36,7 @@ export default function SearchResultsPage({ query }: SearchResultsPageProps) {
 					</p>
 				</div>
 			</div>
-		);
+		)
 	}
 
 	return (
@@ -67,9 +67,10 @@ export default function SearchResultsPage({ query }: SearchResultsPageProps) {
 					searchTerm={trimmedQuery}
 					setSortBy={setSortBy}
 					sortBy={sortBy}
+					markArchived
 					tableMiddleColumn="date"
 				/>
 			)}
 		</div>
-	);
+	)
 }
