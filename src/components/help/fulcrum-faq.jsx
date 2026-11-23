@@ -126,7 +126,7 @@ function FulcrumFaq() {
 				</Button>
 			</p>
 			<p>
-				<i>Last modified on February 19, 2021&nbsp;</i>
+				<i>Last modified on April 18, 2026&nbsp;</i>
 			</p>
 		</>
 	);

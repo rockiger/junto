@@ -38,6 +38,7 @@ import GoogleDriveLinkPlugin from "./plugins/GoogleDriveLinkPlugin";
 import ImagesPlugin from "./plugins/ImagesPlugin";
 import InternalWikiLinkPlugin from "./plugins/InternalWikiLinkPlugin";
 import LayoutPlugin from "./plugins/LayoutPlugin";
+import PasteLinkPlugin from "./plugins/PasteLinkPlugin";
 import ReadOnlyCheckListPlugin from "./plugins/ReadOnlyCheckListPlugin";
 import ToolbarPlugin from "./plugins/ToolbarPlugin";
 import WikiSlashCommandPlugin from "./plugins/WikiSlashCommandPlugin";
@@ -187,6 +188,7 @@ function WikiEditorInner({
 			<BlockExitPlugin />
 			<EditorShortcutsPlugin />
 			<ImagesPlugin />
+			<PasteLinkPlugin />
 			<LayoutPlugin />
 			<EditablePlugin readOnly={readOnly} />
 			<EditModeScrollPlugin readOnly={readOnly} />
