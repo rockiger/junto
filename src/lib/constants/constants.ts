@@ -37,3 +37,7 @@ export const DEFAULTVALUE = {};
 
 // Pages are stored as Markdown; a new page starts empty.
 export const EMPTYVALUE = "";
+
+// Public endpoint of the Fulcrum Remote MCP server shown in the "Connect AI" dialog.
+export const MCP_SERVER_URL =
+	import.meta.env.VITE_MCP_SERVER_URL || "https://mcp.fulcrum.wiki/mcp";

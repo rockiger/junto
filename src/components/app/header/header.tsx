@@ -1,3 +1,4 @@
+import { ConnectAI } from "components/connectAI";
 import GoogleLogin from "components/googleLogin.tsx";
 import { Help } from "components/help";
 import { FooterLink } from "components/staticPages/Footer";
@@ -20,6 +21,7 @@ export default function Header() {
 						Syncing...
 					</div>
 				)}
+				{isSignedIn && <ConnectAI />}
 				{isSignedIn && <Help />}
 				{!isSignedIn && (
 					<FooterLink to="/faq" title="Fulcrum FAQ">
