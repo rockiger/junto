@@ -147,7 +147,11 @@ describe("OAuth 2.1 flow & MCP endpoint authorization", () => {
 
 		const consentRes = await app.request(authUrl.toString());
 		expect(consentRes.status).toBe(200);
+		const csp = consentRes.headers.get("content-security-policy") ?? "";
+		expect(csp).toContain("default-src 'none'");
+		expect(csp).not.toContain("form-action");
 		const html = await consentRes.text();
+		expect(html).toContain('action="/oauth/authorize"');
 		expect(html).toContain("Read only");
 		expect(html).toContain("Read &amp; Write");
 

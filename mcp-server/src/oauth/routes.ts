@@ -318,13 +318,18 @@ export function createOAuthRoutes(
 		const html = renderConsentPage({
 			clientName: client.clientName,
 			txToken,
-			actionUrl: `${config.mcpPublicUrl}/oauth/authorize`,
+			// Relativer Pfad stellt sicher, dass das Formular immer gegen exakt die
+			// Origin/das Schema postet, von der/dem die Seite geladen wurde.
+			actionUrl: "/oauth/authorize",
 		});
 
 		return c.html(html, 200, {
 			"Cache-Control": "no-store",
+			// `form-action` bewusst weggelassen: Chromium prüft `form-action` auch auf
+			// 302-Redirects nach dem POST (accounts.google.com, Workspace-SSO-IdPs und
+			// Client-redirect_uri bei Cancel) und würde den Login sonst blockieren.
 			"Content-Security-Policy":
-				"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'",
+				"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
 		});
 	});
 
