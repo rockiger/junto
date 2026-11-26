@@ -183,6 +183,10 @@ describe("OAuth 2.1 flow & MCP endpoint authorization", () => {
 		);
 		expect(googleLocation.origin).toBe("https://accounts.google.com");
 		expect(googleLocation.searchParams.get("access_type")).toBe("offline");
+		expect(googleLocation.searchParams.get("scope")).toBe(
+			"https://www.googleapis.com/auth/drive.file",
+		);
+		expect(googleLocation.searchParams.get("include_granted_scopes")).toBeNull();
 		const googleState = googleLocation.searchParams.get("state")!;
 
 		// 4. GET /oauth/callback -> Redirect zurück an Claude mit MCP-Code

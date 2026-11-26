@@ -390,7 +390,9 @@ export function createOAuthRoutes(
 		googleUrl.searchParams.set("scope", config.googleDriveScope);
 		googleUrl.searchParams.set("access_type", "offline");
 		googleUrl.searchParams.set("prompt", "consent");
-		googleUrl.searchParams.set("include_granted_scopes", "true");
+		// Bewusst KEIN `include_granted_scopes=true`: sonst zieht Google früher
+		// erteilte Projekt-Scopes (z. B. Vollzugriff `drive` aus Fulcrum Pro)
+		// ungewollt ins MCP-Token und löst die "Unverified app"-Warnung aus.
 		googleUrl.searchParams.set("state", googleState);
 
 		return c.redirect(googleUrl.toString());
