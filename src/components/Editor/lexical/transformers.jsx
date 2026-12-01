@@ -28,25 +28,45 @@ import { $createParagraphNode, $isParagraphNode, $isTextNode } from "lexical";
 import { isPageWidth } from "../../../lib/pageWidth";
 import { getLayoutColumnCount, LAYOUT_COLUMN_SEPARATOR } from "./layoutPresets";
 import {
+	isSafeCssColor,
+	mergeInlineTextStyle,
+	parseInlineTextStyle,
+} from "./lib/textColors";
+import {
 	$createBlockWidthNode,
 	$isBlockWidthNode,
 	BlockWidthNode,
 } from "./nodes/BlockWidthNode";
-import {
-	$createExcalidrawNode,
-	$isExcalidrawNode,
-	ExcalidrawNode,
-} from "./nodes/ExcalidrawNode";
 import {
 	$createChildrenDisplayNode,
 	$isChildrenDisplayNode,
 	ChildrenDisplayNode,
 } from "./nodes/ChildrenDisplayNode";
 import {
-	$createMermaidNode,
-	$isMermaidNode,
-	MermaidNode,
-} from "./nodes/MermaidNode";
+	$createCollapsibleContainerNode,
+	$isCollapsibleContainerNode,
+	CollapsibleContainerNode,
+} from "./nodes/CollapsibleContainerNode";
+import {
+	$createCollapsibleContentNode,
+	$isCollapsibleContentNode,
+	CollapsibleContentNode,
+} from "./nodes/CollapsibleContentNode";
+import {
+	$createCollapsibleTitleNode,
+	$isCollapsibleTitleNode,
+	CollapsibleTitleNode,
+} from "./nodes/CollapsibleTitleNode";
+import {
+	$createEmbedNode,
+	$isEmbedNode,
+	EmbedNode,
+} from "./nodes/EmbedNode";
+import {
+	$createExcalidrawNode,
+	$isExcalidrawNode,
+	ExcalidrawNode,
+} from "./nodes/ExcalidrawNode";
 import { $createImageNode, $isImageNode, ImageNode } from "./nodes/ImageNode";
 import {
 	$createLayoutContainerNode,
@@ -58,6 +78,11 @@ import {
 	$isLayoutItemNode,
 	LayoutItemNode,
 } from "./nodes/LayoutItemNode";
+import {
+	$createMermaidNode,
+	$isMermaidNode,
+	MermaidNode,
+} from "./nodes/MermaidNode";
 
 // markdown-it-imsize: ![alt](url =100x200)
 const IMAGE_IMSIZE_SUFFIX_REG_EXP = /\s+=(\d*)x(\d*)$/;
@@ -100,12 +125,69 @@ export const IMAGE = {
 	type: "text-match",
 };
 
+/**
+ * Gemeinsamer Markdown-Export für Inline-HTML-Formatierungen (`<u>`, Textfarbe, Textmarker).
+ *
+ * Was: Umschließt einen formatierten `TextNode` deterministisch von innen nach außen mit
+ * `<u>`, `<span style="color: ...">` und `<mark style="background-color: ...">`.
+ * Warum: `@lexical/markdown` bricht nach dem ersten erfolgreichen `TextMatchTransformer`-Export
+ * pro Knoten ab. Würden `UNDERLINE`, `TEXT_COLOR` und `TEXT_HIGHLIGHT` getrennt exportieren,
+ * gingen kombinierte Formatierungen auf demselben Text verloren.
+ */
+function exportStyledText(node, _exportChildren, exportFormat) {
+	if (!$isTextNode(node)) return null;
+	const hasUnderline = node.hasFormat("underline");
+	const { color, backgroundColor } = parseInlineTextStyle(node.getStyle());
+	if (!hasUnderline && !color && !backgroundColor) return null;
+
+	let result = exportFormat(node, node.getTextContent());
+	if (hasUnderline) {
+		result = `<u>${result}</u>`;
+	}
+	if (color) {
+		result = `<span style="color: ${color}">${result}</span>`;
+	}
+	if (backgroundColor) {
+		result = `<mark style="background-color: ${backgroundColor}">${result}</mark>`;
+	}
+	return result;
+}
+
+export const TEXT_HIGHLIGHT = {
+	dependencies: [],
+	export: exportStyledText,
+	importRegExp: /<mark style="background-color:\s*([^";<>]+)">(.*?)<\/mark>/,
+	regExp: /<mark style="background-color:\s*([^";<>]+)">(.*?)<\/mark>$/,
+	replace: (textNode, match) => {
+		const color = match[1].trim();
+		if (!isSafeCssColor(color)) return;
+		textNode.setTextContent(match[2]);
+		textNode.setStyle(
+			mergeInlineTextStyle(textNode.getStyle(), { backgroundColor: color }),
+		);
+		return textNode;
+	},
+	type: "text-match",
+};
+
+export const TEXT_COLOR = {
+	dependencies: [],
+	export: () => null,
+	importRegExp: /<span style="color:\s*([^";<>]+)">(.*?)<\/span>/,
+	regExp: /<span style="color:\s*([^";<>]+)">(.*?)<\/span>$/,
+	replace: (textNode, match) => {
+		const color = match[1].trim();
+		if (!isSafeCssColor(color)) return;
+		textNode.setTextContent(match[2]);
+		textNode.setStyle(mergeInlineTextStyle(textNode.getStyle(), { color }));
+		return textNode;
+	},
+	type: "text-match",
+};
+
 export const UNDERLINE = {
 	dependencies: [],
-	export: (node, exportChildren, exportFormat) => {
-		if (!$isTextNode(node) || !node.hasFormat("underline")) return null;
-		return "<u>" + exportFormat(node, node.getTextContent()) + "</u>";
-	},
+	export: () => null,
 	importRegExp: /<u>(.*?)<\/u>/,
 	regExp: /<u>(.*?)<\/u>$/,
 	replace: (textNode, match) => {
@@ -473,14 +555,193 @@ export const BLOCK_WIDTH = {
 	type: "multiline-element",
 };
 
+/* -------- Collapsible (<details> / <details open> … </details>) -------- */
+
+const COLLAPSIBLE_START_REG_EXP =
+	/^<details(\s+open(?:\s*=\s*(?:""|''|"open"|'open'|"true"|'true'))?)?\s*>\s*$/i;
+const COLLAPSIBLE_END_REG_EXP = /^<\/details>\s*$/i;
+const COLLAPSIBLE_SUMMARY_REG_EXP = /^<summary>(.*)<\/summary>\s*$/i;
+const CODE_FENCE_REG_EXP = /^(`{3,}|~{3,})/;
+
+/**
+ * Importiert eine einzelne Markdown-Zeile als Inline-Kinder in einen `CollapsibleTitleNode`.
+ *
+ * Was: Parst Inline-Formatierungen (Fett, Kursiv, Farben, Links) innerhalb von `<summary>`.
+ * Warum: `$convertFromMarkdownString` erzeugt auf Block-Ebene einen Absatz; durch Umhängen
+ * seiner Kinder bleiben alle Inline-Formate im `<summary>` erhalten.
+ */
+function populateCollapsibleTitleFromMarkdown(titleNode, markdown) {
+	const trimmed = markdown.trim();
+	if (!trimmed) return;
+	const staging = $createCollapsibleContentNode();
+	$convertFromMarkdownString(trimmed, WIKI_TRANSFORMERS, staging);
+	const firstBlock = staging.getFirstChild();
+	if (firstBlock && "getChildren" in firstBlock) {
+		for (const child of firstBlock.getChildren()) {
+			titleNode.append(child);
+		}
+	}
+}
+
+export const COLLAPSIBLE = {
+	dependencies: [
+		CollapsibleContainerNode,
+		CollapsibleTitleNode,
+		CollapsibleContentNode,
+	],
+	export: (node, exportChildren) => {
+		if (!$isCollapsibleContainerNode(node)) return null;
+		const children = node.getChildren();
+		const titleNode = children.find($isCollapsibleTitleNode);
+		const contentNode = children.find($isCollapsibleContentNode);
+
+		const openTag = node.getOpen() ? "<details open>" : "<details>";
+		// `exportChildren` serialisiert Inline-Kinder des <summary> (inkl. Fett, Farbe, Links).
+		const title = titleNode ? exportChildren(titleNode).trim() : "";
+		const body = contentNode
+			? $convertToMarkdownString(WIKI_TRANSFORMERS, contentNode).replace(
+					/\s+$/,
+					"",
+				)
+			: "";
+
+		if (body.length > 0) {
+			return `${openTag}\n<summary>${title}</summary>\n\n${body}\n\n</details>`;
+		}
+		return `${openTag}\n<summary>${title}</summary>\n\n</details>`;
+	},
+	handleImportAfterStartMatch: ({
+		lines,
+		rootNode,
+		startLineIndex,
+		startMatch,
+	}) => {
+		// Verschachtelte `<details>`-Blöcke und Code-Fences beim Suchen des schließenden
+		// `</details>` korrekt mitzählen, damit innere Blöcke den äußeren nicht vorzeitig beenden.
+		let depth = 1;
+		let activeFenceChar = null;
+		let activeFenceLen = 0;
+		let endLineIndex = -1;
+
+		for (let i = startLineIndex + 1; i < lines.length; i++) {
+			const line = lines[i];
+			const fenceMatch = CODE_FENCE_REG_EXP.exec(line);
+			if (fenceMatch) {
+				const marker = fenceMatch[1];
+				if (activeFenceChar === null) {
+					activeFenceChar = marker[0];
+					activeFenceLen = marker.length;
+				} else if (
+					marker[0] === activeFenceChar &&
+					marker.length >= activeFenceLen &&
+					line.trim() === marker
+				) {
+					activeFenceChar = null;
+					activeFenceLen = 0;
+				}
+				continue;
+			}
+			if (activeFenceChar !== null) continue;
+
+			if (COLLAPSIBLE_START_REG_EXP.test(line)) {
+				depth += 1;
+			} else if (COLLAPSIBLE_END_REG_EXP.test(line)) {
+				depth -= 1;
+				if (depth === 0) {
+					endLineIndex = i;
+					break;
+				}
+			}
+		}
+
+		const closed = endLineIndex !== -1;
+		const innerLines = lines.slice(
+			startLineIndex + 1,
+			closed ? endLineIndex : lines.length,
+		);
+
+		let titleMarkdown = "";
+		let bodyStart = 0;
+		while (bodyStart < innerLines.length && innerLines[bodyStart].trim() === "") {
+			bodyStart += 1;
+		}
+		if (bodyStart < innerLines.length) {
+			const summaryMatch = COLLAPSIBLE_SUMMARY_REG_EXP.exec(
+				innerLines[bodyStart],
+			);
+			if (summaryMatch) {
+				titleMarkdown = summaryMatch[1];
+				bodyStart += 1;
+			}
+		}
+
+		// Eine einzelne Trenn-Leerzeile nach `<summary>` bzw. vor `</details>` abstreifen.
+		let bodyEnd = innerLines.length;
+		if (bodyStart < bodyEnd && innerLines[bodyStart].trim() === "") {
+			bodyStart += 1;
+		}
+		if (bodyEnd > bodyStart && innerLines[bodyEnd - 1].trim() === "") {
+			bodyEnd -= 1;
+		}
+
+		const bodyMarkdown = innerLines.slice(bodyStart, bodyEnd).join("\n");
+		const isOpen = Boolean(startMatch[1]);
+
+		const titleNode = $createCollapsibleTitleNode();
+		populateCollapsibleTitleFromMarkdown(titleNode, titleMarkdown);
+
+		const contentNode = $createCollapsibleContentNode();
+		if (bodyMarkdown.trim().length > 0) {
+			$convertFromMarkdownString(bodyMarkdown, WIKI_TRANSFORMERS, contentNode);
+		}
+		if (contentNode.getChildrenSize() === 0) {
+			contentNode.append($createParagraphNode());
+		}
+
+		const container = $createCollapsibleContainerNode(isOpen);
+		container.append(titleNode, contentNode);
+		rootNode.append(container);
+
+		return [true, closed ? endLineIndex : lines.length - 1];
+	},
+	regExpEnd: COLLAPSIBLE_END_REG_EXP,
+	regExpStart: COLLAPSIBLE_START_REG_EXP,
+	replace: () => false,
+	type: "multiline-element",
+};
+
+/* -------- Web Embed (::: embed <url> :::) -------- */
+
+const EMBED_START_REG_EXP = /^::: embed (.+?)\s*$/;
+const EMBED_END_REG_EXP = /^:::\s*$/;
+
+export const EMBED = {
+	dependencies: [EmbedNode],
+	export: (node) => {
+		if (!$isEmbedNode(node)) return null;
+		return `::: embed ${node.getUrl()}\n:::`;
+	},
+	regExpEnd: EMBED_END_REG_EXP,
+	regExpStart: EMBED_START_REG_EXP,
+	replace: (rootNode, _children, startMatch) => {
+		const url = startMatch[1].trim();
+		rootNode.append($createEmbedNode({ url }));
+	},
+	type: "multiline-element",
+};
+
 export const WIKI_TRANSFORMERS = [
 	TABLE,
 	BLOCK_WIDTH,
+	COLLAPSIBLE,
 	LAYOUT,
 	EXCALIDRAW,
 	CHILDREN,
+	EMBED,
 	MERMAID,
 	IMAGE,
+	TEXT_HIGHLIGHT,
+	TEXT_COLOR,
 	UNDERLINE,
 	CHECK_LIST,
 	...ELEMENT_TRANSFORMERS,

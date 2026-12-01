@@ -9,6 +9,8 @@ import clsx from "clsx";
 import type { TextNode } from "lexical";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import type { EmbedUrlModalHandle } from "../embed-url-modal";
+import { EmbedUrlModal } from "../embed-url-modal";
 import type { ImageUrlModalHandle } from "../image-url-modal";
 import { ImageUrlModal } from "../image-url-modal";
 import "./DraggableBlockPlugin.css";
@@ -35,6 +37,7 @@ class WikiSlashMenuOption extends MenuOption {
 export default function WikiSlashCommandPlugin() {
 	const [editor] = useLexicalComposerContext();
 	const imageUrlModalRef = useRef<ImageUrlModalHandle>(null);
+	const embedUrlModalRef = useRef<EmbedUrlModalHandle>(null);
 	const [queryString, setQueryString] = useState<string | null>(null);
 
 	const checkForSlashMatch = useBasicTypeaheadTriggerMatch("/", {
@@ -50,10 +53,20 @@ export default function WikiSlashCommandPlugin() {
 		}
 	}, []);
 
+	const onInsertEmbed = useCallback(async () => {
+		try {
+			return await embedUrlModalRef.current?.show();
+		} catch {
+			return undefined;
+		}
+	}, []);
+
 	const options = useMemo(() => {
-		const baseOptions = getWikiBaseOptions(editor, onInsertImage).map(
-			(option) => new WikiSlashMenuOption(option),
-		);
+		const baseOptions = getWikiBaseOptions(
+			editor,
+			onInsertImage,
+			onInsertEmbed,
+		).map((option) => new WikiSlashMenuOption(option));
 
 		if (!queryString) return baseOptions;
 
@@ -62,11 +75,11 @@ export default function WikiSlashCommandPlugin() {
 				(option) => new WikiSlashMenuOption(option),
 			),
 			...filterWikiComponentPickerOptions(
-				getWikiBaseOptions(editor, onInsertImage),
+				getWikiBaseOptions(editor, onInsertImage, onInsertEmbed),
 				queryString,
 			).map((option) => new WikiSlashMenuOption(option)),
 		];
-	}, [editor, onInsertImage, queryString]);
+	}, [editor, onInsertEmbed, onInsertImage, queryString]);
 
 	const onSelectOption = useCallback(
 		(
@@ -125,6 +138,7 @@ export default function WikiSlashCommandPlugin() {
 	return (
 		<>
 			<ImageUrlModal ref={imageUrlModalRef} />
+			<EmbedUrlModal ref={embedUrlModalRef} />
 			<LexicalTypeaheadMenuPlugin
 				menuRenderFn={menuRenderFn}
 				options={options}

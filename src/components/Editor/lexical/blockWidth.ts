@@ -23,6 +23,7 @@ const FULL_BY_DEFAULT = new Set([
 	"image",
 	"layout-container",
 	"excalidraw",
+	"collapsible-container",
 ]);
 
 function $contentNodes(node: LexicalNode): LexicalNode[] {

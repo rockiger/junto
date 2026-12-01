@@ -30,8 +30,10 @@ import {
 } from "./markdown";
 import BlockExitPlugin from "./plugins/BlockExitPlugin";
 import CodeHighlightPlugin from "./plugins/CodeHighlightPlugin";
+import CollapsiblePlugin from "./plugins/CollapsiblePlugin";
 import DraggableBlockPlugin from "./plugins/DraggableBlockPlugin";
 import EditorShortcutsPlugin from "./plugins/EditorShortcutsPlugin";
+import EmbedPlugin from "./plugins/EmbedPlugin";
 import ExcalidrawPlugin from "./plugins/ExcalidrawPlugin";
 import FloatingLinkEditorPlugin from "./plugins/FloatingLinkEditorPlugin";
 import GoogleDriveLinkPlugin from "./plugins/GoogleDriveLinkPlugin";
@@ -188,6 +190,12 @@ function WikiEditorInner({
 			<BlockExitPlugin />
 			<EditorShortcutsPlugin />
 			<ImagesPlugin />
+			<EmbedPlugin />
+			<CollapsiblePlugin
+				canEdit={canEdit}
+				fileId={fileId}
+				readOnly={readOnly}
+			/>
 			<PasteLinkPlugin />
 			<LayoutPlugin />
 			<EditablePlugin readOnly={readOnly} />

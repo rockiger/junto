@@ -9,6 +9,7 @@ import {
 	$getNearestNodeFromDOMNode,
 	$getNodeByKey,
 	$getSelection,
+	$isParagraphNode,
 	$onUpdate,
 	BLUR_COMMAND,
 	COMMAND_PRIORITY_HIGH,
@@ -16,6 +17,7 @@ import {
 	DRAGOVER_COMMAND,
 	DROP_COMMAND,
 	IS_FIREFOX,
+	type LexicalNode,
 } from "lexical";
 import {
 	type DragEvent as ReactDragEvent,
@@ -26,10 +28,13 @@ import {
 	useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { $isBlockWidthNode } from "../../nodes/BlockWidthNode";
+import { $isCollapsibleContentNode } from "../../nodes/CollapsibleContentNode";
 import {
 	$getWikiBlockElement,
 	$insertDraggedCheckListNode,
 	$isCheckListItem,
+	$isSameOrAncestor,
 	DRAG_DATA_FORMAT,
 	getCollapsedMarginsForElement,
 	getWikiBlockElement,
@@ -92,10 +97,17 @@ function setTargetLine(
 	mouseY: number,
 	anchorElem: HTMLElement,
 ) {
-	const { top: targetBlockElemTop, height: targetBlockElemHeight } =
-		targetBlockElem.getBoundingClientRect();
-	const { top: anchorTop, width: anchorWidth } =
-		anchorElem.getBoundingClientRect();
+	const {
+		left: targetBlockElemLeft,
+		top: targetBlockElemTop,
+		width: targetBlockElemWidth,
+		height: targetBlockElemHeight,
+	} = targetBlockElem.getBoundingClientRect();
+	const {
+		left: anchorLeft,
+		top: anchorTop,
+		width: anchorWidth,
+	} = anchorElem.getBoundingClientRect();
 	const { marginTop, marginBottom } =
 		getCollapsedMarginsForElement(targetBlockElem);
 
@@ -108,12 +120,17 @@ function setTargetLine(
 
 	const top =
 		lineTop - anchorTop - TARGET_LINE_HALF_HEIGHT + anchorElem.scrollTop;
-	const left = TEXT_BOX_HORIZONTAL_PADDING - SPACE;
+	const isInsideCollapsible =
+		targetBlockElem.closest(".lexical-collapsible-content") !== null;
+	const left = isInsideCollapsible
+		? targetBlockElemLeft - anchorLeft
+		: TEXT_BOX_HORIZONTAL_PADDING - SPACE;
+	const width = isInsideCollapsible
+		? targetBlockElemWidth
+		: anchorWidth - (TEXT_BOX_HORIZONTAL_PADDING - SPACE) * 2;
 
 	targetLineElem.style.transform = `translate(${left}px, ${top}px)`;
-	targetLineElem.style.width = `${
-		anchorWidth - (TEXT_BOX_HORIZONTAL_PADDING - SPACE) * 2
-	}px`;
+	targetLineElem.style.width = `${width}px`;
 	targetLineElem.style.opacity = "0.4";
 }
 
@@ -254,7 +271,10 @@ export function WikiDraggableBlockPlugin({
 
 			const targetNode = $getNearestNodeFromDOMNode(targetBlockElem);
 			if (!targetNode) return false;
-			if (targetNode === draggedNode) {
+			if (
+				targetNode === draggedNode ||
+				$isSameOrAncestor(draggedNode, targetNode)
+			) {
 				if (IS_FIREFOX) editor.focus();
 				return true;
 			}
@@ -263,21 +283,52 @@ export function WikiDraggableBlockPlugin({
 			const isInsertAfter =
 				pageY / calculateZoomLevel(target) >= targetBlockElemTop;
 
-			if ($isCheckListItem(draggedNode)) {
-				$insertDraggedCheckListNode(draggedNode, targetNode, isInsertAfter);
+			const targetParent = targetNode.getParent();
+			const droppingIntoCollapsible = $isCollapsibleContentNode(targetParent);
+			const isLoneEmptyCollapsiblePlaceholder =
+				droppingIntoCollapsible &&
+				$isParagraphNode(targetNode) &&
+				targetNode.isEmpty() &&
+				targetParent.getChildrenSize() === 1;
+
+			// BlockWidthNode-Hüllen beim Ablegen in ein <details> auspacken, weil
+			// Blockbreiten nur für direkte Root-Blöcke gedacht sind.
+			let nodeToInsert: LexicalNode = draggedNode;
+			if (droppingIntoCollapsible && $isBlockWidthNode(draggedNode)) {
+				const inner = draggedNode.getFirstChild();
+				if (inner) {
+					nodeToInsert = inner;
+				}
+			}
+
+			if ($isCheckListItem(nodeToInsert)) {
+				$insertDraggedCheckListNode(nodeToInsert, targetNode, isInsertAfter);
+				if (isLoneEmptyCollapsiblePlaceholder) {
+					targetNode.remove();
+				}
 			} else if ($isCheckListItem(targetNode)) {
 				const listParent = targetNode.getParentOrThrow();
 				if (isInsertAfter) {
-					listParent.insertAfter(draggedNode);
+					listParent.insertAfter(nodeToInsert);
 				} else {
-					listParent.insertBefore(draggedNode);
+					listParent.insertBefore(nodeToInsert);
 				}
+			} else if (isLoneEmptyCollapsiblePlaceholder) {
+				targetNode.replace(nodeToInsert);
 			} else {
 				if (isInsertAfter) {
-					targetNode.insertAfter(draggedNode);
+					targetNode.insertAfter(nodeToInsert);
 				} else {
-					targetNode.insertBefore(draggedNode);
+					targetNode.insertBefore(nodeToInsert);
 				}
+			}
+
+			if (
+				nodeToInsert !== draggedNode &&
+				$isBlockWidthNode(draggedNode) &&
+				draggedNode.isEmpty()
+			) {
+				draggedNode.remove();
 			}
 
 			setDraggableBlockElem(null);

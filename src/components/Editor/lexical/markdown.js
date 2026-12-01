@@ -9,11 +9,15 @@ import { HeadingNode, QuoteNode } from "@lexical/rich-text";
 import { TableCellNode, TableNode, TableRowNode } from "@lexical/table";
 import { BlockWidthNode } from "./nodes/BlockWidthNode";
 import { ChildrenDisplayNode } from "./nodes/ChildrenDisplayNode";
+import { CollapsibleContainerNode } from "./nodes/CollapsibleContainerNode";
+import { CollapsibleContentNode } from "./nodes/CollapsibleContentNode";
+import { CollapsibleTitleNode } from "./nodes/CollapsibleTitleNode";
+import { EmbedNode } from "./nodes/EmbedNode";
 import { ExcalidrawNode } from "./nodes/ExcalidrawNode";
 import { ImageNode } from "./nodes/ImageNode";
-import { MermaidNode } from "./nodes/MermaidNode";
 import { LayoutContainerNode } from "./nodes/LayoutContainerNode";
 import { LayoutItemNode } from "./nodes/LayoutItemNode";
+import { MermaidNode } from "./nodes/MermaidNode";
 import { $createWikiLinkNode, WikiLinkNode } from "./nodes/WikiLinkNode";
 import { WIKI_TRANSFORMERS } from "./transformers";
 
@@ -44,6 +48,10 @@ export const WIKI_NODES = [
 	ExcalidrawNode,
 	MermaidNode,
 	ChildrenDisplayNode,
+	CollapsibleContainerNode,
+	CollapsibleTitleNode,
+	CollapsibleContentNode,
+	EmbedNode,
 	BlockWidthNode,
 	LayoutContainerNode,
 	LayoutItemNode,

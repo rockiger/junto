@@ -1,6 +1,12 @@
 import { $isLinkNode } from "@lexical/link";
-import { $createTextNode, $getNodeByKey, type NodeKey } from "lexical";
+import {
+	$createParagraphNode,
+	$createTextNode,
+	$getNodeByKey,
+	type NodeKey,
+} from "lexical";
 import { parseWikiPageId } from "../lib/classifyLinkUrl";
+import { $createEmbedNode } from "../nodes/EmbedNode";
 
 /**
  * Href für die Öffnen-Aktion im Link-Popup. Wiki-URLs werden auf
@@ -51,5 +57,44 @@ export function $removeLinkNode(nodeKey: NodeKey): boolean {
 		node.insertBefore(child);
 	}
 	node.remove();
+	return true;
+}
+
+/**
+ * Wandelt einen bestehenden Link-Knoten in einen `EmbedNode`-Block um.
+ *
+ * Was: Ersetzt den umschließenden Block direkt durch das Embed, wenn der Link der
+ * einzige Inhalt der Zeile ist; andernfalls entfernt es den Inline-Link und fügt
+ * das Embed direkt nach dem aktuellen Block ein.
+ * Warum: Beim Einfügen einer YouTube-/X-/Instagram-URL erzeugt `PasteLinkPlugin`
+ * bewusst zunächst einen Link; per Klick im Link-Popover kann der Nutzer ihn
+ * ohne Umweg in ein Embed verwandeln.
+ */
+export function $convertLinkNodeToEmbed(
+	nodeKey: NodeKey,
+	embedUrl: string,
+): boolean {
+	const linkNode = $getNodeByKey(nodeKey);
+	if (!$isLinkNode(linkNode)) return false;
+
+	const parentBlock = linkNode.getTopLevelElement();
+	if (!parentBlock) return false;
+
+	const embedNode = $createEmbedNode({ url: embedUrl });
+	const isOnlyContent =
+		parentBlock.getTextContent().trim() === linkNode.getTextContent().trim();
+
+	if (isOnlyContent) {
+		parentBlock.replace(embedNode);
+	} else {
+		linkNode.remove();
+		parentBlock.insertAfter(embedNode);
+	}
+
+	if (embedNode.getNextSibling() === null) {
+		const trailing = $createParagraphNode();
+		embedNode.insertAfter(trailing);
+		trailing.selectStart();
+	}
 	return true;
 }

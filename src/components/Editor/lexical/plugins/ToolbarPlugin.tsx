@@ -15,7 +15,11 @@ import {
 	$isHeadingNode,
 	$isQuoteNode,
 } from "@lexical/rich-text";
-import { $setBlocksType } from "@lexical/selection";
+import {
+	$getSelectionStyleValueForProperty,
+	$patchStyleText,
+	$setBlocksType,
+} from "@lexical/selection";
 import {
 	$deleteTableColumnAtSelection,
 	$deleteTableRowAtSelection,
@@ -34,6 +38,7 @@ import {
 	mergeRegister,
 } from "@lexical/utils";
 import clsx from "clsx";
+import { Hint } from "components/gsuite-components/hint";
 import { Tooltip } from "components/gsuite-components/tooltip";
 import { getParentFolderId } from "components/Sidebar/Sidebar-helper";
 import {
@@ -54,9 +59,12 @@ import { driveImageSrc, uploadBinaryFile } from "lib/gdrive";
 import { appendToTree } from "lib/query/files-cache";
 import { useFileTree } from "lib/query/files-queries";
 import { queryClient } from "lib/query/query-client";
+import ChevronRightBoxOutlineIcon from "mdi-react/ChevronRightBoxOutlineIcon";
 import CodeTagsIcon from "mdi-react/CodeTagsIcon";
 import DrawIcon from "mdi-react/DrawIcon";
 import FormatBoldIcon from "mdi-react/FormatBoldIcon";
+import FormatColorHighlightIcon from "mdi-react/FormatColorHighlightIcon";
+import FormatColorTextIcon from "mdi-react/FormatColorTextIcon";
 import FormatHeader2Icon from "mdi-react/FormatHeader2Icon";
 import FormatHeader3Icon from "mdi-react/FormatHeader3Icon";
 import FormatItalicIcon from "mdi-react/FormatItalicIcon";
@@ -71,6 +79,7 @@ import ImageIcon from "mdi-react/ImageIcon";
 import LinkIcon from "mdi-react/LinkIcon";
 import LinkVariantIcon from "mdi-react/LinkVariantIcon";
 import PageLayoutHeaderIcon from "mdi-react/PageLayoutHeaderIcon";
+import PlayBoxOutlineIcon from "mdi-react/PlayBoxOutlineIcon";
 import TableColumnPlusAfterIcon from "mdi-react/TableColumnPlusAfterIcon";
 import TableColumnRemoveIcon from "mdi-react/TableColumnRemoveIcon";
 import TableLargeIcon from "mdi-react/TableLargeIcon";
@@ -99,13 +108,19 @@ import {
 import type { IFile } from "types/app-state";
 import type { DriveImagePickerModalHandle } from "../drive-image-picker-modal";
 import { DriveImagePickerModal } from "../drive-image-picker-modal";
+import type { EmbedUrlModalHandle } from "../embed-url-modal";
+import { EmbedUrlModal } from "../embed-url-modal";
 import { getDocument } from "../gpicker";
 import type { ImageUrlModalHandle } from "../image-url-modal";
 import { ImageUrlModal } from "../image-url-modal";
 import { LAYOUT_PRESETS } from "../layoutPresets";
+import { HIGHLIGHT_COLORS, TEXT_COLORS } from "../lib/textColors";
 import type { LinkItem, LinkModalHandle } from "../link-modal";
 import { LinkModal } from "../link-modal";
 import { $createWikiLinkNode } from "../nodes/WikiLinkNode";
+import { ColorPickerButton } from "../ui/ColorPickerButton";
+import { INSERT_COLLAPSIBLE_COMMAND } from "./CollapsiblePlugin";
+import { INSERT_EMBED_COMMAND } from "./EmbedPlugin";
 import { INSERT_EXCALIDRAW_COMMAND } from "./ExcalidrawPlugin";
 import { INSERT_IMAGE_COMMAND } from "./ImagesPlugin";
 import { INSERT_LAYOUT_COMMAND } from "./LayoutPlugin";
@@ -221,10 +236,13 @@ export default function ToolbarPlugin({
 	const { data: initialFiles = [] } = useFileTree();
 	const modalRef = useRef<LinkModalHandle>(null);
 	const imageUrlModalRef = useRef<ImageUrlModalHandle>(null);
+	const embedUrlModalRef = useRef<EmbedUrlModalHandle>(null);
 	const driveImagePickerRef = useRef<DriveImagePickerModalHandle>(null);
 	const imageInputRef = useRef<HTMLInputElement>(null);
 	const [blockType, setBlockType] = useState("paragraph");
 	const [formats, setFormats] = useState<Record<string, boolean>>({});
+	const [textColor, setTextColor] = useState("");
+	const [highlightColor, setHighlightColor] = useState("");
 	const [isLink, setIsLink] = useState(false);
 	const [isInTable, setIsInTable] = useState(false);
 
@@ -239,6 +257,10 @@ export default function ToolbarPlugin({
 			strikethrough: selection.hasFormat("strikethrough"),
 			underline: selection.hasFormat("underline"),
 		});
+		setTextColor($getSelectionStyleValueForProperty(selection, "color", ""));
+		setHighlightColor(
+			$getSelectionStyleValueForProperty(selection, "background-color", ""),
+		);
 
 		const anchorNode = selection.anchor.getNode();
 		const element =
@@ -521,6 +543,34 @@ export default function ToolbarPlugin({
 		editor.focus();
 	};
 
+	const onInsertCollapsible = (event: MouseEvent) => {
+		event.preventDefault();
+		editor.dispatchCommand(INSERT_COLLAPSIBLE_COMMAND, undefined);
+		editor.focus();
+	};
+
+	const onClickEmbed = async (event: MouseEvent) => {
+		event.preventDefault();
+		try {
+			const url = await embedUrlModalRef.current?.show();
+			if (url) editor.dispatchCommand(INSERT_EMBED_COMMAND, url);
+		} catch {
+			// dialog cancelled
+		}
+		editor.focus();
+	};
+
+	const applyTextStyle =
+		(property: "color" | "background-color") => (value: string | null) => {
+			editor.update(() => {
+				const selection = $getSelection();
+				if ($isRangeSelection(selection)) {
+					$patchStyleText(selection, { [property]: value || null });
+				}
+			});
+			editor.focus();
+		};
+
 	return (
 		<>
 			<input
@@ -591,6 +641,32 @@ export default function ToolbarPlugin({
 					>
 						<CodeTagsIcon className={ICON_CLASS} />
 					</ToolbarButton>
+					<Hint id="text_colors" scope="editor">
+						<div className="flex items-center gap-0.5">
+							<ColorPickerButton
+								activeColor={textColor}
+								colors={TEXT_COLORS}
+								icon={<FormatColorTextIcon className="size-4" />}
+								indicatorFallback="#3c4043"
+								label="Text color"
+								mode="text"
+								onSelectColor={applyTextStyle("color")}
+								resetLabel="Default color"
+								triggerClassName={toolbarToggleClass}
+							/>
+							<ColorPickerButton
+								activeColor={highlightColor}
+								colors={HIGHLIGHT_COLORS}
+								icon={<FormatColorHighlightIcon className="size-4" />}
+								indicatorFallback="transparent"
+								label="Highlight color"
+								mode="highlight"
+								onSelectColor={applyTextStyle("background-color")}
+								resetLabel="No highlight"
+								triggerClassName={toolbarToggleClass}
+							/>
+						</div>
+					</Hint>
 				</ToolbarGroup>
 
 				<ToolbarGroup>
@@ -649,6 +725,14 @@ export default function ToolbarPlugin({
 					>
 						<DrawIcon className={ICON_CLASS} />
 					</ToolbarButton>
+					<Hint id="web_embeds" scope="editor">
+						<ToolbarButton
+							onMouseDown={onClickEmbed}
+							title="Embed web content"
+						>
+							<PlayBoxOutlineIcon className={ICON_CLASS} />
+						</ToolbarButton>
+					</Hint>
 					<ToolbarButton onMouseDown={onClickDrive} title="Google Drive file">
 						<GoogleDriveIcon className={ICON_CLASS} />
 					</ToolbarButton>
@@ -683,6 +767,14 @@ export default function ToolbarPlugin({
 					>
 						<CodeTagsIcon className={ICON_CLASS} />
 					</ToolbarButton>
+					<Hint id="collapsible_section" scope="editor">
+						<ToolbarButton
+							onMouseDown={onInsertCollapsible}
+							title="Collapsible section"
+						>
+							<ChevronRightBoxOutlineIcon className={ICON_CLASS} />
+						</ToolbarButton>
+					</Hint>
 				</ToolbarGroup>
 
 				<ToolbarGroup>
@@ -777,6 +869,7 @@ export default function ToolbarPlugin({
 			</EditorToolbar>
 			<LinkModal ref={modalRef} items={items} />
 			<ImageUrlModal ref={imageUrlModalRef} />
+			<EmbedUrlModal ref={embedUrlModalRef} />
 			<DriveImagePickerModal ref={driveImagePickerRef} />
 		</>
 	);

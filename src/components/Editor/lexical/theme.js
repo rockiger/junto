@@ -70,7 +70,11 @@ export const wikiTheme = {
 	tableRow: "lexical-table-row",
 	layoutContainer: "lexical-layout-container",
 	layoutItem: "lexical-layout-item",
+	collapsibleContainer: "lexical-collapsible-container",
+	collapsibleTitle: "lexical-collapsible-title",
+	collapsibleContent: "lexical-collapsible-content",
 	excalidraw: "lexical-excalidraw",
 	mermaid: "lexical-mermaid",
 	childrenDisplay: "lexical-children-display",
+	embed: "lexical-embed",
 };

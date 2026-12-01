@@ -46,4 +46,27 @@ export const hints: HintMap = {
 			title: "Page menu",
 		},
 	},
+	editor: {
+		text_colors: {
+			unread: true,
+			message:
+				"Use text colors and the highlighter marker to emphasize important words and passages.",
+			rank: 10,
+			title: "Text color & highlight",
+		},
+		collapsible_section: {
+			unread: true,
+			message:
+				"Insert expandable sections (or type /toggle). They start closed by default — readers can also toggle and save their open state in read-only mode.",
+			rank: 20,
+			title: "Collapsible sections",
+		},
+		web_embeds: {
+			unread: true,
+			message:
+				"Embed YouTube, X, Instagram, Figma, Loom, Vimeo, or CodePen via this button, /embed, or by clicking a pasted link and converting it.",
+			rank: 30,
+			title: "Embed web content",
+		},
+	},
 };

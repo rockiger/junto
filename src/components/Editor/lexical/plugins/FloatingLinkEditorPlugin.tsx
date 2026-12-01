@@ -9,8 +9,10 @@ import {
 	type LexicalEditor,
 	type NodeKey,
 } from "lexical";
+import { Tooltip } from "components/gsuite-components/tooltip";
 import LinkVariantOffIcon from "mdi-react/LinkVariantOffIcon";
 import PencilIcon from "mdi-react/PencilIcon";
+import PlayBoxOutlineIcon from "mdi-react/PlayBoxOutlineIcon";
 import {
 	type MouseEvent as ReactMouseEvent,
 	useEffect,
@@ -19,9 +21,15 @@ import {
 } from "react";
 import { Button, Dialog, Popover } from "react-aria-components";
 import { parseWikiPageId } from "../lib/classifyLinkUrl";
+import { parseEmbedUrl } from "../lib/embedProviders";
 import type { LinkItem, LinkModalHandle } from "../link-modal";
 import { LinkModal } from "../link-modal";
-import { $editLinkNode, $removeLinkNode, linkPopupHref } from "./linkNodeEdit";
+import {
+	$convertLinkNodeToEmbed,
+	$editLinkNode,
+	$removeLinkNode,
+	linkPopupHref,
+} from "./linkNodeEdit";
 
 const ICON_BUTTON_CLASS =
 	"flex size-8 shrink-0 items-center justify-center rounded-md text-fg-muted outline-none hover:bg-surface-hover hover:text-fg-default data-focus-visible:shadow-focus";
@@ -167,6 +175,18 @@ export default function FloatingLinkEditorPlugin({
 
 	const wikiPageId = link ? parseWikiPageId(link.href) : null;
 	const openHref = link ? linkPopupHref(link.href) : null;
+	const embedMatch = link ? parseEmbedUrl(link.href) : null;
+
+	const onConvertToEmbed = () => {
+		if (!link || !embedMatch) return;
+		const nodeKey = link.key;
+		const targetUrl = embedMatch.originalUrl;
+		close();
+		editor.update(() => {
+			$convertLinkNodeToEmbed(nodeKey, targetUrl);
+		});
+		editor.focus();
+	};
 
 	return (
 		<>
@@ -202,6 +222,17 @@ export default function FloatingLinkEditorPlugin({
 						>
 							{link?.href}
 						</span>
+					)}
+					{embedMatch && (
+						<Tooltip content={`Convert to ${embedMatch.providerLabel} embed`}>
+							<Button
+								aria-label={`Convert to ${embedMatch.providerLabel} embed`}
+								className={ICON_BUTTON_CLASS}
+								onPress={onConvertToEmbed}
+							>
+								<PlayBoxOutlineIcon className="size-[18px]" />
+							</Button>
+						</Tooltip>
 					)}
 					<Button
 						aria-label="Edit link"

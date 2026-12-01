@@ -6,8 +6,10 @@ import {
 	$createTextNode,
 	$getNearestNodeFromDOMNode,
 	$getNodeByKey,
+	$getRoot,
 	$isParagraphNode,
 	$isTextNode,
+	type LexicalNode,
 	type NodeKey,
 } from "lexical";
 import DragVerticalIcon from "mdi-react/DragVerticalIcon";
@@ -22,6 +24,8 @@ import {
 	useState,
 } from "react";
 import { createPortal } from "react-dom";
+import type { EmbedUrlModalHandle } from "../embed-url-modal";
+import { EmbedUrlModal } from "../embed-url-modal";
 import type { ImageUrlModalHandle } from "../image-url-modal";
 import { ImageUrlModal } from "../image-url-modal";
 import { $isCheckListItem } from "./draggableBlock/checkListDragUtils";
@@ -70,6 +74,7 @@ export default function DraggableBlockPlugin({
 	const pickerRef = useRef<HTMLDivElement>(null);
 	const searchInputRef = useRef<HTMLInputElement>(null);
 	const imageUrlModalRef = useRef<ImageUrlModalHandle>(null);
+	const embedUrlModalRef = useRef<EmbedUrlModalHandle>(null);
 	const [draggableElement, setDraggableElement] = useState<HTMLElement | null>(
 		null,
 	);
@@ -98,15 +103,27 @@ export default function DraggableBlockPlugin({
 		}
 	}, []);
 
+	const onInsertEmbed = useCallback(async () => {
+		try {
+			return await embedUrlModalRef.current?.show();
+		} catch {
+			return undefined;
+		}
+	}, []);
+
 	const options = useMemo(() => {
-		const baseOptions = getWikiBaseOptions(editor, onInsertImage);
+		const baseOptions = getWikiBaseOptions(
+			editor,
+			onInsertImage,
+			onInsertEmbed,
+		);
 		if (!queryString) return baseOptions;
 
 		return [
 			...getWikiDynamicOptions(editor, queryString),
 			...filterWikiComponentPickerOptions(baseOptions, queryString),
 		];
-	}, [editor, onInsertImage, queryString]);
+	}, [editor, onInsertEmbed, onInsertImage, queryString]);
 
 	useEffect(() => {
 		if (isPickerOpen) {
@@ -148,7 +165,8 @@ export default function DraggableBlockPlugin({
 			}
 
 			setIsPickerOpen(false);
-			const isImageOption = option.key === "image";
+			const isAsyncModalOption =
+				option.key === "image" || option.key === "embed";
 
 			editor.update(() => {
 				const node = $getNodeByKey(pickerState.targetNodeKey);
@@ -184,7 +202,7 @@ export default function DraggableBlockPlugin({
 				textNode.select();
 				option.onSelect(queryString);
 
-				if (!isImageOption) {
+				if (!isAsyncModalOption) {
 					const latestPlaceholder = placeholder.getLatest();
 					if ($isParagraphNode(latestPlaceholder)) {
 						const onlyChild = latestPlaceholder.getFirstChild();
@@ -237,8 +255,12 @@ export default function DraggableBlockPlugin({
 			return;
 		}
 		editor.read(() => {
-			const node = $getNearestNodeFromDOMNode(draggableElement);
-			const top = node?.getTopLevelElement();
+			const root = $getRoot();
+			let top: LexicalNode | null =
+				$getNearestNodeFromDOMNode(draggableElement);
+			while (top !== null && top.getParent() !== root) {
+				top = top.getParent();
+			}
 			if (!top) {
 				setBlockWidthTarget(null);
 				return;
@@ -368,6 +390,7 @@ export default function DraggableBlockPlugin({
 	return (
 		<>
 			<ImageUrlModal ref={imageUrlModalRef} />
+			<EmbedUrlModal ref={embedUrlModalRef} />
 			{widthHost
 				? createPortal(
 						<div

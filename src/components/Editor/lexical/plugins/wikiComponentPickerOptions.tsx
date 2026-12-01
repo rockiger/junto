@@ -16,7 +16,9 @@ import {
 	type LexicalEditor,
 } from "lexical";
 import type { ReactNode } from "react";
+import ChevronRightBoxOutlineIcon from "mdi-react/ChevronRightBoxOutlineIcon";
 import CodeBracesIcon from "mdi-react/CodeBracesIcon";
+import DrawIcon from "mdi-react/DrawIcon";
 import FileTreeIcon from "mdi-react/FileTreeIcon";
 import FormatHeader2Icon from "mdi-react/FormatHeader2Icon";
 import FormatHeader3Icon from "mdi-react/FormatHeader3Icon";
@@ -26,12 +28,14 @@ import FormatListNumberedIcon from "mdi-react/FormatListNumberedIcon";
 import FormatQuoteCloseIcon from "mdi-react/FormatQuoteCloseIcon";
 import FormatTextIcon from "mdi-react/FormatTextIcon";
 import ImageIcon from "mdi-react/ImageIcon";
+import PlayBoxOutlineIcon from "mdi-react/PlayBoxOutlineIcon";
 import TableLargeIcon from "mdi-react/TableLargeIcon";
 import ViewColumnIcon from "mdi-react/ViewColumnIcon";
 import { LAYOUT_PRESETS } from "../layoutPresets";
-import DrawIcon from "mdi-react/DrawIcon";
-import { INSERT_EXCALIDRAW_COMMAND } from "./ExcalidrawPlugin";
 import { $createChildrenDisplayNode } from "../nodes/ChildrenDisplayNode";
+import { INSERT_COLLAPSIBLE_COMMAND } from "./CollapsiblePlugin";
+import { INSERT_EMBED_COMMAND } from "./EmbedPlugin";
+import { INSERT_EXCALIDRAW_COMMAND } from "./ExcalidrawPlugin";
 import { INSERT_IMAGE_COMMAND } from "./ImagesPlugin";
 import { INSERT_LAYOUT_COMMAND } from "./LayoutPlugin";
 
@@ -81,6 +85,7 @@ export function getWikiDynamicOptions(
 export function getWikiBaseOptions(
 	editor: LexicalEditor,
 	onInsertImage: () => Promise<string | undefined>,
+	onInsertEmbed?: () => Promise<string | undefined>,
 ): WikiComponentPickerOption[] {
 	const setBlockType = (createNode: () => ElementNode) => {
 		editor.update(() => {
@@ -176,6 +181,47 @@ export function getWikiBaseOptions(
 						const codeNode = $createCodeNode();
 						selection.insertNodes([codeNode]);
 						selection.insertRawText(textContent);
+					}
+				});
+			},
+		},
+		{
+			key: "collapsible",
+			title: "Collapsible section",
+			keywords: [
+				"collapsible",
+				"details",
+				"toggle",
+				"accordion",
+				"spoiler",
+				"aufklappbar",
+			],
+			icon: <ChevronRightBoxOutlineIcon className={ICON_CLASS} />,
+			onSelect: () => {
+				editor.dispatchCommand(INSERT_COLLAPSIBLE_COMMAND, undefined);
+			},
+		},
+		{
+			key: "embed",
+			title: "Embed",
+			keywords: [
+				"embed",
+				"youtube",
+				"video",
+				"twitter",
+				"x",
+				"instagram",
+				"vimeo",
+				"figma",
+				"loom",
+				"codepen",
+			],
+			icon: <PlayBoxOutlineIcon className={ICON_CLASS} />,
+			onSelect: () => {
+				if (!onInsertEmbed) return;
+				void onInsertEmbed().then((url) => {
+					if (url) {
+						editor.dispatchCommand(INSERT_EMBED_COMMAND, url);
 					}
 				});
 			},

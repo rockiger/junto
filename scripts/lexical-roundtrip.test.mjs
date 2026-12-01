@@ -227,6 +227,76 @@ describe("Markdown -> Lexical -> Markdown round trip", () => {
 		expect(roundTrip(md)).toBe(md);
 	});
 
+	it("text color and highlight markers are byte-idempotent", () => {
+		const md = [
+			'Plain <span style="color: #dc2626">red text</span> and <mark style="background-color: #fef08a">highlighted</mark>.',
+			"",
+			'Combined <mark style="background-color: #bbf7d0"><span style="color: #1a73e8"><u>**important**</u></span></mark> note.',
+			"",
+		].join("\n");
+		expect(roundTrip(md)).toBe(md);
+	});
+
+	it("collapsible details blocks are byte-idempotent", () => {
+		const md = [
+			"Before",
+			"",
+			"<details>",
+			"<summary>Closed by default</summary>",
+			"",
+			"Hidden body with **bold** text.",
+			"",
+			"- item 1",
+			"- item 2",
+			"",
+			"</details>",
+			"",
+			"<details open>",
+			"<summary>Open with **formatted** title</summary>",
+			"",
+			"Visible content.",
+			"",
+			"</details>",
+			"",
+			"<details>",
+			"<summary>Empty section</summary>",
+			"",
+			"</details>",
+			"",
+			":::width readable",
+			"<details>",
+			"<summary>Readable width collapsible</summary>",
+			"",
+			"Scoped width.",
+			"",
+			"</details>",
+			":::endwidth",
+			"",
+			"After",
+			"",
+		].join("\n");
+		expect(roundTrip(md)).toBe(md);
+	});
+
+	it("web embed blocks are byte-idempotent", () => {
+		const md = [
+			"Watch this:",
+			"",
+			"::: embed https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+			":::",
+			"",
+			"::: embed https://x.com/jack/status/20",
+			":::",
+			"",
+			"::: embed https://www.instagram.com/p/Cu12345abc/",
+			":::",
+			"",
+			"Done.",
+			"",
+		].join("\n");
+		expect(roundTrip(md)).toBe(md);
+	});
+
 	it("inserted excalidraw node serializes to markdown block", async () => {
 		const { $createExcalidrawNode } = await import(
 			"../src/components/Editor/lexical/nodes/ExcalidrawNode.tsx"

@@ -618,3 +618,164 @@ code::before {
 	height: 100%;
 	justify-content: center;
 }
+
+/* Textmarker-Hervorhebung (inline background-color auf TextNodes) */
+.lexical-content span[style*="background-color"] {
+	border-radius: 3px;
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+	padding: 0.05em 0.18em;
+}
+
+/* Aufklappbare Felder (<details> / <summary>) */
+.lexical-collapsible-container {
+	background: var(--color-surface-paper, #fff);
+	border: 1px solid var(--color-edge, rgba(0, 0, 0, 0.12));
+	border-radius: 8px;
+	margin: 0.75rem 0;
+	overflow: hidden;
+	transition: border-color 150ms ease;
+}
+
+.lexical-collapsible-container[open] {
+	border-color: var(--color-edge-strong, #d5d5d5);
+}
+
+.lexical-collapsible-title {
+	cursor: pointer;
+	font-weight: 600;
+	line-height: 1.5;
+	list-style: none;
+	min-height: 2.5rem;
+	outline: none;
+	padding: 0.55rem 0.9rem 0.55rem 2.15rem;
+	position: relative;
+	transition: background-color 150ms ease;
+}
+
+.lexical-collapsible-title::-webkit-details-marker {
+	display: none;
+}
+
+.lexical-collapsible-title:hover {
+	background: var(--color-surface-alt, #f1f3f4);
+}
+
+.lexical-collapsible-title::before {
+	border-bottom: 5px solid transparent;
+	border-left: 6px solid var(--color-fg-muted, rgba(0, 0, 0, 0.54));
+	border-top: 5px solid transparent;
+	content: "";
+	height: 0;
+	left: 0.85rem;
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+	transition: transform 150ms ease;
+	width: 0;
+}
+
+.lexical-collapsible-container[open] > .lexical-collapsible-title::before {
+	transform: translateY(-50%) rotate(90deg);
+}
+
+.lexical-collapsible-container[open] > .lexical-collapsible-title {
+	background: var(--color-grey-50, #fafafa);
+	border-bottom: 1px solid var(--color-edge, rgba(0, 0, 0, 0.12));
+}
+
+/* Im Edit-Modus Text-Cursor auf dem Titel zeigen und einzeiligen Platzhalter einblenden */
+.lexical-content[contenteditable="true"] .lexical-collapsible-title {
+	cursor: text;
+}
+
+.lexical-content[contenteditable="true"] .lexical-collapsible-title::before {
+	cursor: pointer;
+}
+
+.lexical-content[contenteditable="true"]
+	.lexical-collapsible-title:has(> br:only-child)::after,
+.lexical-content[contenteditable="true"]
+	.lexical-collapsible-title:empty::after {
+	color: var(--color-fg-hint, rgba(0, 0, 0, 0.38));
+	content: "Collapsible title...";
+	font-weight: 400;
+	left: 2.15rem;
+	pointer-events: none;
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+}
+
+.lexical-collapsible-content {
+	padding: 0.65rem 0.9rem 0.75rem 2.15rem;
+}
+
+.lexical-collapsible-content > p:first-child {
+	margin-top: 0;
+}
+
+.lexical-collapsible-content > p:last-child {
+	margin-bottom: 0;
+}
+
+/* Eingebettete Web-Inhalte (YouTube, X.com, Instagram, Vimeo, Figma, Loom, CodePen) */
+.lexical-embed {
+	margin: 0.9rem 0;
+}
+
+.lexical-embed-card {
+	background: var(--color-surface-paper, #fff);
+	border: 1px solid var(--color-edge, rgba(0, 0, 0, 0.12));
+	border-radius: 10px;
+	margin: 0 auto;
+	overflow: hidden;
+	width: 100%;
+}
+
+.lexical-embed-card--selected {
+	outline: 2px solid rgb(60, 132, 244);
+	outline-offset: 2px;
+}
+
+.lexical-embed-header {
+	align-items: center;
+	background: var(--color-grey-50, #fafafa);
+	border-bottom: 1px solid var(--color-edge, rgba(0, 0, 0, 0.12));
+	display: flex;
+	justify-content: space-between;
+	padding: 0.35rem 0.65rem;
+}
+
+.lexical-embed-body {
+	background: var(--color-surface-paper, #fff);
+}
+
+.lexical-embed-frame-wrap {
+	position: relative;
+	width: 100%;
+}
+
+.lexical-embed-iframe {
+	border: 0;
+	display: block;
+	height: 100%;
+	inset: 0;
+	position: absolute;
+	width: 100%;
+}
+
+.lexical-embed-x {
+	padding: 0.75rem;
+}
+
+.lexical-embed-placeholder {
+	color: var(--color-fg-muted, rgba(0, 0, 0, 0.54));
+	font-size: 0.875rem;
+	padding: 1.5rem 1rem;
+	text-align: center;
+}
+
+.lexical-embed-fallback {
+	padding: 1rem 1.15rem;
+}
