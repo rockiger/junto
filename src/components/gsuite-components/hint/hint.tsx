@@ -1,276 +1,138 @@
-import _ from "lib/helper/globals";
-import type React from "react";
-import s from "./hint.module.scss";
-
-export interface HintData {
-	unread: boolean;
-	message: string;
-	rank: number;
-	title: string;
-}
-
 /**
- * An "2-dimensional" hash map of hinst. Where the first dimension represents the scope, e.g. a page/route where you want to show the hints, and the second dimension represents the actial hint to display.
- * E.g., here the wiki_page is the scope and the edit_page is the ID of
- * a hint:
- * wiki_page: {
- *        edit_page: {
- *            unread: true,
- *            message: 'Click on the pencil button',
- *            rank: 10,
- *            title: 'Edit page',
- *        },
- *        star_page: {
- *            unread: true,
- *            message: 'Click on the star button',
- *            rank: 20,
- *            title: 'Star page',
- *        },
- *      }
+ * Feature-discovery hint UI component for Fulcrum.
+ *
+ * Renders an unobtrusive pulsing indicator on UI elements for unread hints,
+ * displays a React Aria Popover explaining the feature when clicked, and
+ * persists dismissed hints in Zustand (localStorage) and Google Drive's
+ * hidden `appDataFolder/hints.json`.
  */
-export interface HintMap {
-	[key: string]: { [key: string]: HintData };
-}
 
-export interface HintMapAppConfig {
-	[key: string]: { [key: string]: { unread: boolean } };
-}
+import { updateAppDataFile } from "lib/gdrive";
+import CloseIcon from "mdi-react/CloseIcon";
+import { type ReactNode, useState } from "react";
+import {
+	Button,
+	Dialog,
+	DialogTrigger,
+	OverlayArrow,
+	Popover,
+} from "react-aria-components";
+import logo from "static/logo_48.svg";
+import { setAppState, useAppStore } from "store/app-store";
+import s from "./hint.module.scss";
+import {
+	emptyHint,
+	hintMap2HintMapAppConfig,
+	makeHintRead,
+	showHint,
+} from "./hint-helpers";
+
+export * from "./hint-helpers";
 
 interface Props {
-	children: React.ReactNode;
-	/**
-	 * The identifier of the hint.
-	 */
+	children: ReactNode;
+	/** Identifier of the hint within its scope (e.g. `"edit_page"`). */
 	id: string;
-	/**
-	 * The area of the app where the hint should be shown.
-	 * ex. page
-	 */
+	/** Area of the app where the hint belongs (e.g. `"dashboard"`, `"wiki_page"`). */
 	scope: string;
 }
 
-export const Hint = ({ children }: Props) => {
+/**
+ * Wraps a target UI element and displays a pulsing hint indicator when this hint
+ * is the highest-priority unread hint in its scope.
+ *
+ * Uses a pointer-events-transparent overlay so the wrapped control stays clickable,
+ * while clicking the pulsing dot opens a React Aria Popover with a dismiss button
+ * that marks the hint read locally and in Google Drive `appDataFolder`.
+ */
+export const Hint = ({ children, id, scope }: Props) => {
+	const hints = useAppStore((state) => state.hints);
+	const hintCounter = useAppStore((state) => state.hintCounter);
+	const hintsFileId = useAppStore((state) => state.hintsFileId);
+	const [isOpen, setIsOpen] = useState(false);
+
+	const scopedHints = hints[scope];
+	const show = showHint(id, scopedHints, hintCounter);
+	const hint = scopedHints?.[id] ?? emptyHint();
+	const { message, title } = hint;
+
+	/**
+	 * Marks the current hint as read in Zustand and persists the compact read-state
+	 * map to Google Drive `appDataFolder/hints.json` without blocking the UI.
+	 */
+	const onDismissHint = () => {
+		setIsOpen(false);
+		const newHints = makeHintRead(hints, id, scope);
+		setAppState({
+			hints: newHints,
+			hintCounter: hintCounter + 1,
+		});
+		if (hintsFileId) {
+			void updateAppDataFile(
+				hintsFileId,
+				hintMap2HintMapAppConfig(newHints),
+			).catch((error) => {
+				console.error("Failed to persist hint state to Google Drive", error);
+			});
+		}
+	};
+
 	return (
 		<div className={s.hint__wrapper_outer}>
 			{children}
-			{/* {show && (
-                <div className={s.hint__wrapper_in{show && (
-                <div className={s.hint__wrapper_inner}>
-                    <TooltipBase
-                        arrow={false}
-                        content={
-                            <div>
-                                <IconButton
-                                    className={
-                                        s.hint__Tooltip__iconbar__IconButton
-                                    }
-                                    onClick={onClickIconButton}
-                                >
-                                    <CloseIcon size="1rem" />
-                                </IconButton>
-                                <div className={s.hint__Tooltip__main}>
-                                    <HStack>
-                                        <img
-                                            className={s.hint__Tooltip__logo}
-                                            src={logo}
-                                            alt="App logo"
-                                        />
-
-                                        <div
-                                            className={s.hint__Tooltip__content}
-                                        >
-                                            <div
-                                                className={
-                                                    s.hint__Tooltip__content__headline
-                                                }
-                                            >
-                                                {title}
-                                            </div>
-                                            {message}
-                                        </div>
-                                    </HStack>
-                                </div>
-                            </div>
-                        }
-                        direction="down"
-                        eventToggle="onClick"
-                        isOpen={isOpen}
-                        onToggle={ev => setIsOpen(ev)}
-                        tipContentClassName={s.hint__Tooltip}
-                    >
-                        <div className={s.hint} />
-                    </TooltipBase>ner}>
-                    <TooltipBase
-                        arrow={false}
-                        content={
-                            <div>
-                                <IconButton
-                                    className={
-                                        s.hint__Tooltip__iconbar__IconButton
-                                    }
-                                    onClick={onClickIconButton}
-                                >
-                                    <CloseIcon size="1rem" />
-                                </IconButton>
-                                <div className={s.hint__Tooltip__main}>
-                                    <HStack>
-                                        <img
-                                            className={s.hint__Tooltip__logo}
-                                            src={logo}
-                                            alt="App logo"
-                                        />
-
-                                        <div
-                                            className={s.hint__Tooltip__content}
-                                        >
-                                            <div
-                                                className={
-                                                    s.hint__Tooltip__content__headline
-                                                }
-                                            >
-                                                {title}
-                                            </div>
-                                            {message}
-                                        </div>
-                                    </HStack>
-                                </div>
-                            </div>
-                        }
-                        direction="down"
-                        eventToggle="onClick"
-                        isOpen={isOpen}
-                        onToggle={ev => setIsOpen(ev)}
-                        tipContentClassName={s.hint__Tooltip}
-                    >
-                        <div className={s.hint} />
-                    </TooltipBase> 
-        </div>
-    )
-}
-                    */}
+			{show && (
+				<div className={s.hint__wrapper_inner}>
+					<DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
+						<Button
+							aria-label={`Show hint: ${title}`}
+							className={s.hint}
+							type="button"
+						/>
+						<Popover
+							className="group z-1000 max-w-sm min-w-56 rounded-lg bg-grey-700/95 text-white shadow-lg outline-none"
+							offset={8}
+							placement="bottom"
+						>
+							<OverlayArrow>
+								<svg
+									aria-hidden="true"
+									className="block fill-grey-700/95 group-data-[placement=bottom]:rotate-180 group-data-[placement=left]:-rotate-90 group-data-[placement=right]:rotate-90"
+									height={12}
+									viewBox="0 0 12 12"
+									width={12}
+								>
+									<path d="M0 0 L6 6 L12 0" />
+								</svg>
+							</OverlayArrow>
+							<Dialog
+								aria-label={title || "Hint"}
+								className="relative p-3.5 outline-none"
+							>
+								<Button
+									aria-label="Dismiss hint"
+									className="absolute top-2 right-2 inline-flex size-6 cursor-pointer items-center justify-center rounded-full text-white/80 outline-none transition-colors hover:bg-white/15 hover:text-white focus-visible:ring-2 focus-visible:ring-white/70"
+									onPress={onDismissHint}
+									type="button"
+								>
+									<CloseIcon size={16} />
+								</Button>
+								<div className="flex items-start gap-3 pr-6">
+									<img
+										alt=""
+										aria-hidden="true"
+										className="mt-0.5 size-8 shrink-0"
+										src={logo}
+									/>
+									<div className="min-w-0 text-sm">
+										<div className="mb-1 font-semibold">{title}</div>
+										<p className="m-0 leading-snug text-white/90">{message}</p>
+									</div>
+								</div>
+							</Dialog>
+						</Popover>
+					</DialogTrigger>
+				</div>
+			)}
 		</div>
-	);
-};
-
-export const emptyHint = (): HintData => ({
-	message: "",
-	rank: -1,
-	title: "",
-	unread: false,
-});
-
-/**
- * Consume an hints object and an id to decide if the current
- * hint should be shown.
- * @param currentId
- * @param scopedHints the hints of the current scope
- * @returns boolean
- */
-export const showHint = (
-	currentId: string,
-	scopedHints: { [key: string]: HintData },
-	showedHints: number,
-) => {
-	if (showedHints >= 3) {
-		return false;
-	}
-	return _.thread(
-		scopedHints,
-		_.keys,
-		[_.map, (el: string) => ({ ...scopedHints[el], id: el })],
-		[_.filter, ["unread", true]],
-		[_.sortBy, ["rank", "title", "message"]],
-		[_.findIndex, ["id", currentId]],
-		[(pos: number) => pos === 0],
-	);
-};
-
-/**
- * Consume a HintMap and a HintMapAppConfig and updates the HintMap
- * based on the given HintMapAppConfig.
- * @param hints
- * @param hintsAppData
- * @returns the newly created HintMap
- */
-export const mergeHintData = (
-	hints: HintMap,
-	hintsAppData: HintMapAppConfig,
-) => {
-	if (_.isEmpty(hints) || _.isEmpty(hintsAppData)) {
-		return hints;
-	}
-	return _.merge(hints, hintsAppData);
-};
-
-/**
- * Consumes a HintMap the scope and the id. If the right path is found,
- * it produces a new HintMap with a new read item otherwise the given
- * HintMap is returned.
- * @param hints
- * @param id
- * @param scope
- * @returns
- */
-export const makeHintRead = (
-	hints: HintMap,
-	id: string,
-	scope: string,
-): HintMap => {
-	if (_.has(hints, `${scope}.${id}.unread`)) {
-		return _.set(hints, `${scope}.${id}.unread`, false);
-	}
-	return hints;
-};
-
-/**
- * Consumes a HintMapAppConfig, a HintMap, the scope and the id. If the
- * right path is found, it produces a new HintMapAppConfig with a new
- *  read item otherwise the given HintMapAppConfig is returned.
- * @param hintAppConfig
- * @param hints
- * @param id
- * @param scope
- * @returns
- */
-export const makeHintConfigRead = (
-	hintAppConfig: HintMapAppConfig,
-	hints: HintMap,
-	id: string,
-	scope: string,
-): HintMapAppConfig => {
-	if (_.has(hints, `${scope}.${id}.unread`)) {
-		return _.set(hintAppConfig, `${scope}.${id}.unread`, false);
-	}
-	return hintAppConfig;
-};
-
-export const hintMap2HintMapAppConfig = (hints: HintMap): HintMapAppConfig => {
-	const hintMap2HintMapAppConfigHelper = (scopeHints: {
-		[key: string]: HintData;
-	}) =>
-		_.reduce(
-			scopeHints,
-			(acc, val, key) => {
-				const isRead = !val.unread;
-				if (isRead) {
-					return { ...acc, [key]: { unread: false } };
-				} else {
-					return acc;
-				}
-			},
-			{},
-		);
-
-	return _.reduce(
-		hints,
-		(acc, val, key) => {
-			const scopeConfig = hintMap2HintMapAppConfigHelper(val);
-			if (_.isEmpty(scopeConfig)) {
-				return acc;
-			} else {
-				return { ...acc, [key]: scopeConfig };
-			}
-		},
-		{},
 	);
 };

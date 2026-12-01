@@ -127,9 +127,14 @@ export default function DashboardLayout() {
 				) : (
 					<h1 className="dashboard-headline font-medium text-2xl text-text-muted">
 						<span className="dashboard-headline__center">
-							{DASHBOARD_HEADLINE}
+							<Hint id="dashboard" scope="dashboard">
+								<span>{DASHBOARD_HEADLINE}</span>
+							</Hint>
 						</span>
-						<span className="dashboard-headline__left" aria-hidden="true">
+						<span
+							className="dashboard-headline__left pointer-events-none"
+							aria-hidden="true"
+						>
 							{DASHBOARD_HEADLINE}
 						</span>
 					</h1>

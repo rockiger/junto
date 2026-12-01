@@ -1,12 +1,16 @@
-import { mergeHintData } from "components/gsuite-components/hint";
+import {
+	cloneHintMap,
+	mergeHintData,
+	parseHintAppConfig,
+} from "components/gsuite-components/hint";
 import { createFile, createNewWiki } from "db";
 import { OVERVIEW_NAME, OVERVIEW_VALUE } from "lib/constants";
 import {
+	createAppDataFile,
 	downloadFile,
 	getFolderId,
 	listAppDataFiles,
 	listFilesChunked as listFiles,
-	updateFile,
 } from "lib/gdrive";
 import {
 	findGwikiFiles,
@@ -78,29 +82,41 @@ async function migrateLegacyGwikiFiles(
 	}
 }
 
+/**
+ * Initializes the user's onboarding hints from Google Drive `appDataFolder/hints.json`.
+ *
+ * Creates an empty JSON config file for new users via `createAppDataFile` (so it never
+ * enters the user's wiki tree), or downloads and merges existing read-states for returning
+ * users. Catches errors internally so a hint storage issue never blocks sign-in.
+ */
 async function initHints() {
-	const appDataFolderList = await listAppDataFiles();
-	const hintsProps = appDataFolderList.find(
-		(file: { name?: string; id: string }) => file.name === "hints.json",
-	);
-	const hintsModule = await import("lib/constants/hints");
-	const { hints } = hintsModule;
+	try {
+		const appDataFolderList = await listAppDataFiles();
+		const hintsProps = appDataFolderList.find(
+			(file: { name?: string; id: string }) => file.name === "hints.json",
+		);
+		const { hints } = await import("lib/constants/hints");
 
-	if (isUndefined(hintsProps)) {
-		const hintsFileId = await createFile("hints.json", "appDataFolder", false);
-		if (!hintsFileId) {
-			throw new Error("Failed to create hints file");
+		if (isUndefined(hintsProps)) {
+			const hintsFileId = await createAppDataFile("hints.json", {});
+			setAppState({
+				hints: cloneHintMap(hints),
+				hintsFileId,
+				hintCounter: 0,
+			});
+			return;
 		}
-		await updateFile(hintsFileId, {}, false);
-		setAppState({ hints, hintsFileId });
-		return;
-	}
 
-	const hintsAppData = JSON.parse(await downloadFile(hintsProps.id));
-	setAppState({
-		hints: mergeHintData(hints, hintsAppData),
-		hintsFileId: hintsProps.id,
-	});
+		const rawHintsAppData = await downloadFile(hintsProps.id);
+		const hintsAppData = parseHintAppConfig(rawHintsAppData);
+		setAppState({
+			hints: mergeHintData(hints, hintsAppData),
+			hintsFileId: hintsProps.id,
+			hintCounter: 0,
+		});
+	} catch (error) {
+		console.error("Failed to initialize hints", error);
+	}
 }
 
 export async function runPostSignInInit() {

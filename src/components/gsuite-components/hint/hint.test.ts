@@ -1,12 +1,15 @@
+import { describe, expect, test } from "bun:test";
+import { isLocalhostHostname } from "lib/hints/resetHints";
 import {
-	showHint,
-	mergeHintData,
-	makeHintRead,
-	makeHintConfigRead,
 	hintMap2HintMapAppConfig,
-} from "./hint";
+	makeHintConfigRead,
+	makeHintRead,
+	mergeHintData,
+	parseHintAppConfig,
+	showHint,
+} from "./hint-helpers";
 
-const hintData = {
+const createHintData = () => ({
 	wiki_page: {
 		edit_page: {
 			unread: true,
@@ -23,13 +26,12 @@ const hintData = {
 		},
 		page_menu: {
 			unread: true,
-			message:
-				"Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum ",
+			message: "Open the page menu for archive, history, sharing, and width.",
 			rank: 30,
 			title: "Page Menu",
 		},
 	},
-};
+});
 
 const hintAppConfig = {
 	wiki_page: {
@@ -59,8 +61,7 @@ const mergedHintData = {
 		},
 		page_menu: {
 			unread: true,
-			message:
-				"Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum ",
+			message: "Open the page menu for archive, history, sharing, and width.",
 			rank: 30,
 			title: "Page Menu",
 		},
@@ -98,8 +99,7 @@ const updatedHintData = {
 		},
 		page_menu: {
 			unread: false,
-			message:
-				"Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum ",
+			message: "Open the page menu for archive, history, sharing, and width.",
 			rank: 30,
 			title: "Page Menu",
 		},
@@ -110,58 +110,96 @@ describe("mergeHintData", () => {
 	test("{} {} => {}", () => {
 		expect(mergeHintData({}, {})).toEqual({});
 	});
-	test("hintData {} => hintData", () => {
-		expect(mergeHintData(hintData, {})).toEqual(hintData);
+
+	test("hintData {} => cloned hintData", () => {
+		const hintData = createHintData();
+		const merged = mergeHintData(hintData, {});
+		expect(merged).toEqual(hintData);
+		expect(merged).not.toBe(hintData);
 	});
-	test("hintData hintAppConfig => mergedHintData", () => {
-		expect(mergeHintData(hintData, hintAppConfig)).toEqual(mergedHintData);
+
+	test("merges persisted read states without mutating default hintData", () => {
+		const hintData = createHintData();
+		const merged = mergeHintData(hintData, hintAppConfig);
+		expect(merged).toEqual(mergedHintData);
+		expect(hintData.wiki_page.edit_page.unread).toBe(true);
+		expect(hintData.wiki_page.star_page.unread).toBe(true);
 	});
 });
 
 describe("showHint", () => {
-	test('"" hintData => false', () => {
-		expect(showHint("", hintData["wiki_page"])).toBeFalsy();
+	test("returns false for unknown ID or missing scope", () => {
+		expect(showHint("", mergedHintData.wiki_page, 0)).toBe(false);
+		expect(showHint("edit_page", undefined, 0)).toBe(false);
 	});
-	test('"edit_page" hint_data => false', () => {
-		expect(showHint("edit_page", hintData["wiki_page"])).toBeFalsy();
+
+	test("shows only the lowest-rank unread hint in scope", () => {
+		const freshHints = createHintData();
+		expect(showHint("edit_page", freshHints.wiki_page, 0)).toBe(true);
+		expect(showHint("star_page", freshHints.wiki_page, 0)).toBe(false);
+
+		expect(showHint("edit_page", mergedHintData.wiki_page, 0)).toBe(false);
+		expect(showHint("page_menu", mergedHintData.wiki_page, 0)).toBe(true);
 	});
-	test('"page_menu" hint_data => true', () => {
-		expect(showHint("page_menu", hintData["wiki_page"])).toBeTruthy();
+
+	test("stops showing hints once the per-session limit of 3 is reached", () => {
+		expect(showHint("page_menu", mergedHintData.wiki_page, 2)).toBe(true);
+		expect(showHint("page_menu", mergedHintData.wiki_page, 3)).toBe(false);
 	});
 });
 
 describe("makeHintRead", () => {
-	test('mergedHintData "wiki_page" "page_menu" => updatedHintDate', () => {
-		expect(makeHintRead(mergedHintData, "page_menu", "wiki_page")).toEqual(
-			updatedHintData,
-		);
+	test("marks hint as read immutably", () => {
+		const result = makeHintRead(mergedHintData, "page_menu", "wiki_page");
+		expect(result).toEqual(updatedHintData);
+		expect(result).not.toBe(mergedHintData);
+		expect(mergedHintData.wiki_page.page_menu.unread).toBe(true);
 	});
-	test('mergedHintData "xyz" "page_menu" => updatedHintDate', () => {
-		expect(makeHintRead(mergedHintData, "xyz", "wiki_page")).toEqual(
+
+	test("returns original hints unchanged when id does not exist", () => {
+		expect(makeHintRead(mergedHintData, "xyz", "wiki_page")).toBe(
 			mergedHintData,
 		);
 	});
 });
 
-describe("makeHintRead", () => {
-	test('hintAppConfig mergedHintData "wiki_page" "page_menu" => updatedAppConfig', () => {
-		expect(
-			makeHintConfigRead(
-				hintAppConfig,
-				mergedHintData,
-				"page_menu",
-				"wiki_page",
-			),
-		).toEqual(updatedAppConfig);
+describe("makeHintConfigRead", () => {
+	test("marks hint as read in app config immutably", () => {
+		const result = makeHintConfigRead(
+			hintAppConfig,
+			mergedHintData,
+			"page_menu",
+			"wiki_page",
+		);
+		expect(result).toEqual(updatedAppConfig);
+		expect(result).not.toBe(hintAppConfig);
+		expect(hintAppConfig.wiki_page).not.toHaveProperty("page_menu");
 	});
-	test('hintAppConfig mergedHintData "wiki_page" "page_menu" => updatedAppConfig', () => {
+
+	test("returns original config unchanged when id does not exist", () => {
 		expect(
 			makeHintConfigRead(hintAppConfig, mergedHintData, "xyz", "wiki_page"),
-		).toEqual(hintAppConfig);
+		).toBe(hintAppConfig);
 	});
 });
 
-describe("hintMap2HintMapAppConifg", () => {
+describe("parseHintAppConfig", () => {
+	test("parses valid hint config JSON", () => {
+		expect(parseHintAppConfig(JSON.stringify(hintAppConfig))).toEqual(
+			hintAppConfig,
+		);
+	});
+
+	test("falls back to empty object for empty, malformed, or non-object JSON", () => {
+		expect(parseHintAppConfig("")).toEqual({});
+		expect(parseHintAppConfig("false")).toEqual({});
+		expect(parseHintAppConfig("null")).toEqual({});
+		expect(parseHintAppConfig("[]")).toEqual({});
+		expect(parseHintAppConfig("{broken")).toEqual({});
+	});
+});
+
+describe("hintMap2HintMapAppConfig", () => {
 	const hintMap = {
 		dashboard: {
 			dashboard: {
@@ -196,7 +234,7 @@ describe("hintMap2HintMapAppConifg", () => {
 		},
 	};
 
-	const hintAppConfig = {
+	const expectedConfig = {
 		dashboard: {
 			dashboard: {
 				unread: false,
@@ -211,7 +249,22 @@ describe("hintMap2HintMapAppConifg", () => {
 			},
 		},
 	};
-	test("hintMap => hintAppConfig", () => {
-		expect(hintMap2HintMapAppConfig(hintMap)).toEqual(hintAppConfig);
+
+	test("extracts only read hints into compact app config", () => {
+		expect(hintMap2HintMapAppConfig(hintMap)).toEqual(expectedConfig);
+	});
+});
+
+describe("isLocalhostHostname", () => {
+	test("accepts localhost addresses and rejects production domains", () => {
+		expect(isLocalhostHostname("localhost")).toBe(true);
+		expect(isLocalhostHostname("LOCALHOST")).toBe(true);
+		expect(isLocalhostHostname("127.0.0.1")).toBe(true);
+		expect(isLocalhostHostname("[::1]")).toBe(true);
+		expect(isLocalhostHostname("::1")).toBe(true);
+
+		expect(isLocalhostHostname("fulcrum.wiki")).toBe(false);
+		expect(isLocalhostHostname("pro.fulcrum.wiki")).toBe(false);
+		expect(isLocalhostHostname("localhost.evil.com")).toBe(false);
 	});
 });

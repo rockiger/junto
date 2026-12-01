@@ -1,3 +1,10 @@
+/**
+ * Default onboarding hint definitions shown to new Fulcrum users.
+ *
+ * Grouped by UI scope (`dashboard`, `wiki_page`) and ordered by `rank` so only
+ * the highest-priority unread hint per scope is highlighted at any time.
+ */
+
 import type { HintMap } from "components/gsuite-components/hint";
 
 export const hints: HintMap = {
@@ -12,9 +19,9 @@ export const hints: HintMap = {
 		new_page: {
 			unread: true,
 			message:
-				'Click on the "New Page" button or press (c) to create a new sub page of the current page.',
+				'Click on the "New" button or press (c) to create a new wiki or page.',
 			rank: 20,
-			title: "Create new page",
+			title: "Create new wiki or page",
 		},
 	},
 	wiki_page: {
@@ -27,9 +34,16 @@ export const hints: HintMap = {
 		star_page: {
 			unread: true,
 			message:
-				'Click on the star button or press (f) to star a page. You will find all starred pages in your sidebar under "Starred"',
+				'Click on the star button or press (f) to star a page. You will find all starred pages in your sidebar under "Starred".',
 			rank: 20,
 			title: "Star page",
+		},
+		page_menu: {
+			unread: true,
+			message:
+				"Open the page menu to adjust page width, move or archive the page, view version history, or share it.",
+			rank: 30,
+			title: "Page menu",
 		},
 	},
 };

@@ -3,78 +3,37 @@
 $hint-color: $logo-green;
 
 .hint__wrapper_outer {
+	display: inline-flex;
 	position: relative;
 }
 
 .hint__wrapper_inner {
-	display: flex;
-	height: 100%;
-	left: 0;
+	inset: 0;
+	pointer-events: none;
 	position: absolute;
-	top: 0;
-	width: 100%;
-}
-
-.hint__Tooltip {
-	& > span:first-child {
-		background-color: $tooltip-background;
-		border: 0;
-		border-radius: 2px;
-		color: white;
-		font-size: 1rem;
-		margin-left: 0;
-		max-width: 400px !important;
-		min-width: 200px;
-		opacity: 0.9;
-		padding: 0.25rem 0.5rem !important;
-		width: auto !important;
-	}
-
-	&__content {
-		padding: 0.5rem;
-		padding-left: 1rem;
-
-		&__headline {
-			font-weight: bold;
-			padding-bottom: 0.5rem;
-		}
-	}
-
-	&__logo {
-		padding-left: 0.75rem;
-		padding-right: 0.5rem;
-	}
-}
-
-.hint__Tooltip__iconbar {
-	display: flex;
-	justify-content: flex-end;
-	padding-right: 0;
-
-	&__IconButton {
-		color: white;
-		float: right;
-		height: 1.25rem;
-		width: 1.25rem;
-	}
-	&__CloseIcon {
-		height: 1rem;
-		width: 1rem;
-	}
 }
 
 .hint {
 	animation: pulse 2s infinite;
 	background: $hint-color;
-	border-radius: 100px;
+	border: 2px solid #fff;
+	border-radius: 9999px;
 	box-shadow: 0 0 0 0 rgba($hint-color, 1);
 	cursor: pointer;
-	height: 15px;
+	height: 14px;
+	outline: none;
+	padding: 0;
+	pointer-events: auto;
 	position: absolute;
-	left: 15px;
+	right: -4px;
+	top: -4px;
 	transform: scale(1);
-	top: 15px;
-	width: 15px;
+	width: 14px;
+	z-index: 10;
+
+	&:focus-visible {
+		box-shadow: 0 0 0 3px rgba($primary-main, 0.45);
+	}
 }
 
 @keyframes pulse {

@@ -71,23 +71,92 @@ export function init() {
 }
 
 /**
- * Get all stories available on the Google Drive. Never rejects
+ * Lists files stored in the user's hidden Google Drive `appDataFolder`.
+ *
+ * Uses `withAuthRetry` so an expired access token is refreshed automatically,
+ * and falls back to an empty array if Google Drive omits the `files` field.
  *
  * @method listAppDataFiles
- * @return {Promise|Array} A promise of the result that
- * returns an array of file descriptions:
- * [{driveId, driveVersion, name, ifid}]
+ * @return {Promise<Array<{ id: string, name?: string }>>} Matching appData file entries.
  */
 export function listAppDataFiles() {
-	return new Promise((resolve, _reject) => {
-		getGapi()
-			.client.drive.files.list({
-				spaces: "appDataFolder",
-				fields: "nextPageToken, files(id, name)",
-				pageSize: 100,
-			})
-			.execute((response) => resolve(formatResult(response)));
+	return withAuthRetry(async () => {
+		const response = await getGapi().client.drive.files.list({
+			spaces: "appDataFolder",
+			fields: "nextPageToken, files(id, name)",
+			pageSize: 100,
+		});
+		return response?.result?.files ?? [];
 	});
+}
+
+/**
+ * Creates a JSON file in Google Drive's hidden `appDataFolder` and writes its initial payload.
+ *
+ * Separate from `createFile` because `appDataFolder` files must not use `supportsAllDrives`,
+ * must use `application/json`, and must never be added to the user's wiki file tree.
+ *
+ * @method createAppDataFile
+ * @param {string} name File name inside `appDataFolder` (e.g. `"hints.json"`).
+ * @param {unknown} [initialData={}] JSON-serializable initial content written after creation.
+ * @return {Promise<string>} The Google Drive file ID of the created appData file.
+ */
+export async function createAppDataFile(name, initialData = {}) {
+	const fileId = await withAuthRetry(async () => {
+		const response = await getGapi().client.drive.files.create({
+			fields: "id, name",
+			resource: {
+				name,
+				mimeType: "application/json",
+				parents: ["appDataFolder"],
+			},
+		});
+		return response.result.id;
+	});
+
+	if (!fileId) {
+		throw new Error(`Failed to create appData file "${name}"`);
+	}
+
+	await updateAppDataFile(fileId, initialData);
+	return fileId;
+}
+
+/**
+ * Replaces the JSON content of a file stored in Google Drive's `appDataFolder`.
+ *
+ * Serializes `data` explicitly as JSON with `Content-Type: application/json` so
+ * `gapi.client.request` always uploads valid JSON instead of stringifying objects
+ * ambiguously or enabling wiki full-text indexing.
+ *
+ * @method updateAppDataFile
+ * @param {string} driveId Google Drive file identifier inside `appDataFolder`.
+ * @param {unknown} data JSON-serializable payload to persist.
+ * @return {Promise<object>} Updated Drive file metadata (`id`, `name`).
+ */
+export function updateAppDataFile(driveId, data) {
+	return withAuthRetry(
+		() =>
+			new Promise((resolve, reject) => {
+				getGapi()
+					.client.request({
+						path: `${driveUploadPath}/${driveId}`,
+						method: "PATCH",
+						params: {
+							uploadType: "media",
+							fields: "id, name",
+						},
+						headers: {
+							"Content-Type": "application/json",
+						},
+						body: JSON.stringify(data),
+					})
+					.then(
+						(response) => resolve(formatFileDescription(response.result)),
+						reject,
+					);
+			}),
+	);
 }
 
 /**
