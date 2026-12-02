@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
 	RouterProvider,
 	createMemoryHistory,
@@ -29,6 +30,19 @@ export function createTestRouter(initialPath: string) {
 }
 
 export function TestRouter({ initialPath = "/" }: { initialPath?: string }) {
+	const queryClient = useMemo(
+		() =>
+			new QueryClient({
+				defaultOptions: {
+					queries: { retry: false },
+				},
+			}),
+		[],
+	);
 	const router = useMemo(() => createTestRouter(initialPath), [initialPath]);
-	return <RouterProvider router={router} context={{ auth: testAuthContext }} />;
+	return (
+		<QueryClientProvider client={queryClient}>
+			<RouterProvider router={router} context={{ auth: testAuthContext }} />
+		</QueryClientProvider>
+	);
 }

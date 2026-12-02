@@ -1,16 +1,12 @@
 import React from "react";
-import ReactDOM from "react-dom";
-import { render, queryByAttribute } from "@testing-library/react";
-// NOTE: React Testing Library works with React Hooks _and_ classes just as well
-// and your tests will be the same however you write your components.
-import "@testing-library/jest-dom/extend-expect";
+import { afterEach, expect, it } from "bun:test";
+import { cleanup, fireEvent, render } from "@testing-library/react";
 
 import MenuIcon from "mdi-react/MenuIcon";
 
 import { ButtonMenu } from "./ButtonMenu";
 
-const getById = queryByAttribute.bind(null, "id");
-const getByAriaHidden = queryByAttribute.bind(null, "aria-hidden");
+afterEach(cleanup);
 
 it("Menu opens and closes", () => {
 	const dom = render(
@@ -19,37 +15,37 @@ it("Menu opens and closes", () => {
 				{
 					key: 1,
 					name: "Menu Item 1",
-					handler: () => console.log("Menu Item 1"),
+					handler: () => {},
 				},
 				{
 					key: 2,
 					name: "Menu Item 2",
-					handler: () => console.log("Menu Item 2"),
+					handler: () => {},
 				},
 				{
 					key: 3,
 					name: "Menu Item 3",
-					handler: () => console.log("Menu Item 3"),
+					handler: () => {},
 				},
 			]}
 		>
 			<MenuIcon />
 		</ButtonMenu>,
 	);
-	const { container, getByText, debug } = dom;
+	const { container, getByText, queryByText } = dom;
 	const menuButton = container.querySelector("button");
+
+	expect(queryByText(/Menu Item 1/i)).toBeNull();
+
+	fireEvent.click(menuButton);
 	const menuItem = getByText(/Menu Item 1/i);
-
-	expect(menuItem).not.toBeVisible();
-
-	menuButton.click();
 	expect(menuItem).toBeVisible();
 
-	menuItem.click();
-	expect(menuItem).not.toBeVisible();
+	fireEvent.click(menuItem);
+	expect(queryByText(/Menu Item 1/i)).toBeNull();
 
-	menuButton.click();
-	expect(menuItem).toBeVisible();
+	fireEvent.click(menuButton);
+	expect(getByText(/Menu Item 1/i)).toBeVisible();
 });
 
 it("Menu has checkmark", () => {
@@ -59,18 +55,18 @@ it("Menu has checkmark", () => {
 				{
 					key: 1,
 					name: "Menu Item 1",
-					handler: () => console.log("Menu Item 1"),
+					handler: () => {},
 				},
 				{
 					key: 2,
 					name: "Menu Item 2",
-					handler: () => console.log("Menu Item 2"),
+					handler: () => {},
 					active: true,
 				},
 				{
 					key: 3,
 					name: "Menu Item 3",
-					handler: () => console.log("Menu Item 3"),
+					handler: () => {},
 				},
 			]}
 			selectable={true}
@@ -78,10 +74,10 @@ it("Menu has checkmark", () => {
 			<MenuIcon />
 		</ButtonMenu>,
 	);
-	const { container, getByRole, debug } = dom;
+	const { container, getByRole } = dom;
 	const menuButton = container.querySelector("button");
-	menuButton.click();
-	const menu = getByRole("menu"); //getById(container, 'ButtenMenu-Checkmark')
+	fireEvent.click(menuButton);
+	const menu = getByRole("menu");
 
 	const checkmark = menu.querySelector("svg");
 	expect(checkmark).toBeVisible();

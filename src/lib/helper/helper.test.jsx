@@ -38,7 +38,14 @@ describe("globalStateHelper", () => {
 		const change1 = { name: "Marco" };
 		const id1 = 1;
 		const files1 = [{ id: 1, name: "Marko" }];
-		const expected1 = [{ id: 1, name: "Marco" }];
+		const expected1 = [
+			{
+				id: 1,
+				name: "Marco",
+				modifiedByMeTime: expect.any(String),
+				modifiedTime: expect.any(String),
+			},
+		];
 		const id2 = 10;
 		const files2 = [
 			{ id: 1, name: "Marco" },
@@ -56,6 +63,8 @@ describe("globalStateHelper", () => {
 				name: "Marco",
 				viewedByMe: true,
 				viewedByMeTime: now3,
+				modifiedByMeTime: expect.any(String),
+				modifiedTime: expect.any(String),
 			},
 			{ id: 2, name: "Caro" },
 		];
@@ -70,8 +79,22 @@ describe("globalStateHelper", () => {
 		const files1 = [{ id: 1, name: "Marko" }];
 		const global1 = { files: files1, initialFiles: files1 };
 		const expected1 = {
-			files: [{ id: 1, name: "Marco" }],
-			initialFiles: [{ id: 1, name: "Marco" }],
+			files: [
+				{
+					id: 1,
+					name: "Marco",
+					modifiedByMeTime: expect.any(String),
+					modifiedTime: expect.any(String),
+				},
+			],
+			initialFiles: [
+				{
+					id: 1,
+					name: "Marco",
+					modifiedByMeTime: expect.any(String),
+					modifiedTime: expect.any(String),
+				},
+			],
 		};
 		expect(filesUpdater(change1, global1, id1)).toEqual(expected1);
 	});
@@ -83,7 +106,14 @@ describe("globalStateHelper", () => {
 		const global1 = { files: searchResults, initialFiles };
 		const expected1 = {
 			files: searchResults,
-			initialFiles: [{ id: 1, name: "Marco" }],
+			initialFiles: [
+				{
+					id: 1,
+					name: "Marco",
+					modifiedByMeTime: expect.any(String),
+					modifiedTime: expect.any(String),
+				},
+			],
 		};
 		expect(filesUpdater(change1, global1, id1)).toEqual(expected1);
 	});

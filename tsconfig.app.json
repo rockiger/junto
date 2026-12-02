@@ -36,6 +36,7 @@
 		"**/*.spec.ts",
 		"**/*.spec.tsx",
 		"src/stories/**",
-		"src/**/*.bak/**"
+		"src/**/*.bak/**",
+		"src/test-utils/bunTestSetup.ts"
 	]
 }

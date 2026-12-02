@@ -1,14 +1,14 @@
+import { describe, expect, it, mock } from "bun:test";
 import { render } from "@testing-library/react";
-import { vi } from "vitest";
 
 import GoogleLogin from "./googleLogin";
 
 let mockIsSignedIn = false;
 
-vi.mock("lib/googleAuth", () => ({
+mock.module("lib/googleAuth", () => ({
 	useGoogleAuth: () => ({
-		signIn: vi.fn(),
-		signOut: vi.fn(),
+		signIn: mock(() => {}),
+		signOut: mock(() => {}),
 		isReady: true,
 		isSignedIn: mockIsSignedIn,
 		isSigningIn: false,

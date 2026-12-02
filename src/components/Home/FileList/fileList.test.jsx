@@ -1,7 +1,13 @@
 import React from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRouter,
+	RouterProvider,
+} from "@tanstack/react-router";
 import { resetAppStore } from "../../../store/app-store";
-import ReactDOM from "react-dom";
-import { render, fireEvent, cleanup } from "@testing-library/react";
+import { render, cleanup } from "@testing-library/react";
 
 import FileList from "./fileList-container";
 
@@ -41,10 +47,24 @@ resetAppStore({
 	backgroundUpdate: false,
 });
 
-it("Text in in headline", () => {
-	const { getByText, debug } = render(
-		<FileList files={files} title={"Your Work"} />,
+it("Text in in headline", async () => {
+	const queryClient = new QueryClient({
+		defaultOptions: { queries: { retry: false } },
+	});
+	const rootRoute = createRootRoute({
+		component: () => <FileList files={files} title={"Your Work"} />,
+	});
+	const router = createRouter({
+		routeTree: rootRoute,
+		history: createMemoryHistory({ initialEntries: ["/"] }),
+	});
+	await router.load();
+
+	const { findByText } = render(
+		<QueryClientProvider client={queryClient}>
+			<RouterProvider router={router} />
+		</QueryClientProvider>,
 	);
 
-	expect(getByText(/Your Work/i).textContent).toBe("Your Work");
+	expect((await findByText(/Your Work/i)).textContent).toBe("Your Work");
 });

@@ -1,0 +1,3 @@
+[test]
+preload = ["./src/test-utils/bunTestSetup.ts"]
+pathIgnorePatterns = ["cypress/**", "**/*.bak/**"]

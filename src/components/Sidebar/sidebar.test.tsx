@@ -1,4 +1,4 @@
-import { resetAppStore } from "../../../store/app-store";
+import { resetAppStore } from "../../store/app-store";
 
 import { TestRouter } from "../../test-router";
 import { renderToDiv } from "../../test-utils/renderToDiv";
