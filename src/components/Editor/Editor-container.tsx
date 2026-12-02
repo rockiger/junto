@@ -1,11 +1,14 @@
 // @ts-nocheck
 
 import { useLocation } from "@tanstack/react-router"
+import { MobileCreateFab } from "components/app/mobile-create-fab"
 import Alert from "components/gsuite-components/alert/alert"
 import { Hint } from "components/gsuite-components/hint"
 import { PageButtons, ToggleReadOnlyButton } from "components/pageButtons"
 import { PageMenu } from "components/pageButtons/PageMenu"
 import { ToggleStarredButton } from "components/pageButtons/ToggleStarredButton"
+import { getParentFolderIdOfNewFile } from "components/Sidebar/Sidebar-helper"
+import { useWikiTreeAddChild } from "components/Sidebar/SidebarTree/useWikiTreeAddChild"
 import { Event } from "components/Tracking"
 import { isHotkey } from "is-hotkey"
 import { API_KEY, OVERVIEW_NAME } from "lib/constants"
@@ -36,6 +39,7 @@ import React, {
 	useState,
 } from "react"
 import { Beforeunload } from "react-beforeunload"
+import { useAppStore } from "store/app-store"
 import {
 	convertFilesToAutocompletItems,
 	initStorage,
@@ -64,6 +68,8 @@ const EditorLogic = React.forwardRef(
 		editorRef,
 	) => {
 		const { data: initialFiles = [] } = useFileTree()
+		const addChild = useWikiTreeAddChild()
+		const isCreatingNewFile = useAppStore((state) => state.isCreatingNewFile)
 		const { enqueueSnackbar } = useSnackbar()
 		const { searchStr } = useLocation()
 		const hasEdit =
@@ -380,6 +386,26 @@ const EditorLogic = React.forwardRef(
 			toggleStar,
 		}
 
+		const canCreateSubpage =
+			canEdit && readOnly && initialFiles.some((file) => file.id === fileId)
+
+		/**
+		 * Creates a subpage under the currently opened wiki page.
+		 *
+		 * Why: Mirrors the desktop sidebar `+` button and `c` shortcut on mobile
+		 * viewports where the sidebar hover action is not available.
+		 *
+		 * How: Resolves the target Drive child folder via
+		 * `getParentFolderIdOfNewFile` and delegates creation + navigation to
+		 * `useWikiTreeAddChild`.
+		 */
+		const handleAddSubpage = useCallback(() => {
+			if (isCreatingNewFile) return
+			if (!initialFiles.some((file) => file.id === fileId)) return
+			const folderId = getParentFolderIdOfNewFile(fileId, initialFiles)
+			void addChild(fileId, folderId || null)
+		}, [addChild, fileId, initialFiles, isCreatingNewFile])
+
 		// TODO: Move to editor-component
 		return (
 			<div onKeyDown={onKeyDown}>
@@ -453,6 +479,14 @@ const EditorLogic = React.forwardRef(
 					This page was updated elsewhere. Reload the latest version? Unsaved
 					changes will be lost.
 				</Alert>
+				{canCreateSubpage && (
+					<MobileCreateFab
+						ariaLabel="New subpage (c)"
+						title="New subpage (c)"
+						onClick={handleAddSubpage}
+						disabled={isCreatingNewFile}
+					/>
+				)}
 			</div>
 		)
 	},
