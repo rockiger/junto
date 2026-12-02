@@ -47,25 +47,39 @@ export const hints: HintMap = {
 		},
 	},
 	editor: {
+		toolbar: {
+			unread: true,
+			message:
+				"Use the toolbar to format text, add headings, lists, links, images, tables, or column layouts. Hover any button to see its keyboard shortcut.",
+			rank: 10,
+			title: "Editor toolbar",
+		},
+		slash_command: {
+			unread: true,
+			message:
+				'Click the "+" button next to any block or type "/" anywhere in the editor to quickly insert headings, lists, tables, drawings, toggles, and embeds. Hold Ctrl/Alt while clicking "+" to insert above.',
+			rank: 20,
+			title: "Insert blocks with + or /",
+		},
 		text_colors: {
 			unread: true,
 			message:
 				"Use text colors and the highlighter marker to emphasize important words and passages.",
-			rank: 10,
+			rank: 30,
 			title: "Text color & highlight",
 		},
 		collapsible_section: {
 			unread: true,
 			message:
 				"Insert expandable sections (or type /toggle). They start closed by default — readers can also toggle and save their open state in read-only mode.",
-			rank: 20,
+			rank: 40,
 			title: "Collapsible sections",
 		},
 		web_embeds: {
 			unread: true,
 			message:
 				"Embed YouTube, X, Instagram, Figma, Loom, Vimeo, or CodePen via this button, /embed, or by clicking a pasted link and converting it.",
-			rank: 30,
+			rank: 50,
 			title: "Embed web content",
 		},
 	},

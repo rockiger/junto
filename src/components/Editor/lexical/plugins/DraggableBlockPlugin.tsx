@@ -1,6 +1,7 @@
 import { $createListItemNode } from "@lexical/list";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import clsx from "clsx";
+import { Hint, showHint } from "components/gsuite-components/hint";
 import {
 	$createParagraphNode,
 	$createTextNode,
@@ -24,6 +25,7 @@ import {
 	useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { useAppStore } from "store/app-store";
 import type { EmbedUrlModalHandle } from "../embed-url-modal";
 import { EmbedUrlModal } from "../embed-url-modal";
 import type { ImageUrlModalHandle } from "../image-url-modal";
@@ -77,6 +79,16 @@ export default function DraggableBlockPlugin({
 	const embedUrlModalRef = useRef<EmbedUrlModalHandle>(null);
 	const [draggableElement, setDraggableElement] = useState<HTMLElement | null>(
 		null,
+	);
+	const [fallbackBlockElem, setFallbackBlockElem] =
+		useState<HTMLElement | null>(null);
+	const [isSlashHintOpen, setIsSlashHintOpen] = useState(false);
+	const hints = useAppStore((state) => state.hints);
+	const hintCounter = useAppStore((state) => state.hintCounter);
+	const isSlashHintActive = showHint(
+		"slash_command",
+		hints.editor,
+		hintCounter,
 	);
 	const [pickerState, setPickerState] = useState<PickerState | null>(null);
 	const [isPickerOpen, setIsPickerOpen] = useState(false);
@@ -317,14 +329,40 @@ export default function DraggableBlockPlugin({
 		);
 	};
 
+	/**
+	 * Reveals the block "+" menu next to the first editor block while the
+	 * `slash_command` onboarding hint is active so new users discover the
+	 * hover-only gutter control without needing to hover first.
+	 */
+	useEffect(() => {
+		if (!isSlashHintActive) {
+			setFallbackBlockElem(null);
+			setIsSlashHintOpen(false);
+			return;
+		}
+
+		const resolveFirstBlock = () => {
+			const firstChild = editor.getRootElement()?.firstElementChild;
+			setFallbackBlockElem(
+				firstChild instanceof HTMLElement ? firstChild : null,
+			);
+		};
+
+		resolveFirstBlock();
+		return editor.registerUpdateListener(() => {
+			resolveFirstBlock();
+		});
+	}, [editor, isSlashHintActive]);
+
 	const openComponentPicker = (event: ReactMouseEvent<HTMLButtonElement>) => {
 		event.preventDefault();
 		event.stopPropagation();
-		if (!draggableElement) return;
+		const targetBlockElem = draggableElement ?? fallbackBlockElem;
+		if (!targetBlockElem) return;
 
 		let targetNodeKey: NodeKey | null = null;
 		editor.read(() => {
-			const resolvedNode = $getNearestNodeFromDOMNode(draggableElement);
+			const resolvedNode = $getNearestNodeFromDOMNode(targetBlockElem);
 			if (resolvedNode) {
 				targetNodeKey = resolvedNode.getKey();
 			}
@@ -469,20 +507,28 @@ export default function DraggableBlockPlugin({
 				: null}
 			<WikiDraggableBlockPlugin
 				anchorElem={anchorElem}
+				fallbackBlockElem={isSlashHintActive ? fallbackBlockElem : null}
 				isOnMenu={isOnMenu}
+				lockMenu={isSlashHintOpen || isPickerOpen}
 				menuComponent={
 					<div ref={menuRef} className={DRAGGABLE_BLOCK_MENU_CLASSNAME}>
-						<button
-							type="button"
-							className="draggable-block-add"
-							title="Click to add below (Ctrl+click to add above)"
-							onClick={openComponentPicker}
+						<Hint
+							id="slash_command"
+							onOpenChange={setIsSlashHintOpen}
+							scope="editor"
 						>
-							<PlusIcon
-								aria-hidden
-								className="size-4 text-fg-muted opacity-60"
-							/>
-						</button>
+							<button
+								type="button"
+								className="draggable-block-add"
+								title="Click to add below (Ctrl+click to add above)"
+								onClick={openComponentPicker}
+							>
+								<PlusIcon
+									aria-hidden
+									className="size-4 text-fg-muted opacity-60"
+								/>
+							</button>
+						</Hint>
 						<DragVerticalIcon
 							aria-hidden
 							className="size-4 text-fg-muted opacity-60"

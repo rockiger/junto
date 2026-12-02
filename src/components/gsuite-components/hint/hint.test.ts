@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { hints as defaultHints } from "lib/constants/hints";
 import { isLocalhostHostname } from "lib/hints/resetHints";
+import { mergePersistedHints } from "store/app-store";
 import {
 	hintMap2HintMapAppConfig,
 	makeHintConfigRead,
@@ -252,6 +254,49 @@ describe("hintMap2HintMapAppConfig", () => {
 
 	test("extracts only read hints into compact app config", () => {
 		expect(hintMap2HintMapAppConfig(hintMap)).toEqual(expectedConfig);
+	});
+});
+
+describe("default editor hints order", () => {
+	test("shows toolbar first, then slash_command, before specialized editor hints", () => {
+		let state = mergeHintData(defaultHints, {});
+		expect(showHint("toolbar", state.editor, 0)).toBe(true);
+		expect(showHint("slash_command", state.editor, 0)).toBe(false);
+		expect(showHint("text_colors", state.editor, 0)).toBe(false);
+
+		state = makeHintRead(state, "toolbar", "editor");
+		expect(showHint("toolbar", state.editor, 1)).toBe(false);
+		expect(showHint("slash_command", state.editor, 1)).toBe(true);
+		expect(showHint("text_colors", state.editor, 1)).toBe(false);
+
+		state = makeHintRead(state, "slash_command", "editor");
+		expect(showHint("slash_command", state.editor, 2)).toBe(false);
+		expect(showHint("text_colors", state.editor, 2)).toBe(true);
+	});
+
+	test("rehydrating stale persisted hints restores latest ranks while keeping read states", () => {
+		const stalePersistedHints = {
+			editor: {
+				text_colors: {
+					unread: true,
+					message: "Old text",
+					rank: 10,
+					title: "Text color & highlight",
+				},
+				collapsible_section: {
+					unread: false,
+					message: "Old text",
+					rank: 20,
+					title: "Collapsible sections",
+				},
+			},
+		};
+
+		const rehydrated = mergePersistedHints(stalePersistedHints, {});
+		expect(showHint("toolbar", rehydrated.editor, 0)).toBe(true);
+		expect(showHint("text_colors", rehydrated.editor, 0)).toBe(false);
+		expect(rehydrated.editor.collapsible_section.unread).toBe(false);
+		expect(rehydrated.editor.text_colors.rank).toBe(30);
 	});
 });
 

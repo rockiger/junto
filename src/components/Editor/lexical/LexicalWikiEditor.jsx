@@ -32,6 +32,7 @@ import BlockExitPlugin from "./plugins/BlockExitPlugin";
 import CodeHighlightPlugin from "./plugins/CodeHighlightPlugin";
 import CollapsiblePlugin from "./plugins/CollapsiblePlugin";
 import DraggableBlockPlugin from "./plugins/DraggableBlockPlugin";
+import EditModeScrollPlugin from "./plugins/EditModeScrollPlugin";
 import EditorShortcutsPlugin from "./plugins/EditorShortcutsPlugin";
 import EmbedPlugin from "./plugins/EmbedPlugin";
 import ExcalidrawPlugin from "./plugins/ExcalidrawPlugin";
@@ -83,20 +84,6 @@ function DocumentStartPlugin({ fileId }) {
 	return null;
 }
 
-function EditModeScrollPlugin({ readOnly }) {
-	const [editor] = useLexicalComposerContext();
-	const prevReadOnlyRef = useRef(readOnly);
-
-	useEffect(() => {
-		if (prevReadOnlyRef.current && !readOnly) {
-			scrollToDocumentStart(editor);
-		}
-		prevReadOnlyRef.current = readOnly;
-	}, [editor, readOnly]);
-
-	return null;
-}
-
 function WikiEditorInner({
 	apiKey,
 	canEdit,
@@ -120,6 +107,8 @@ function WikiEditorInner({
 		});
 	}, [editor, onChangeMarkdown]);
 
+	const pageWidthAttr = pageWidth === PAGE_WIDTH_FULL ? undefined : pageWidth;
+
 	return (
 		<ExcalidrawPlugin
 			fileId={fileId}
@@ -134,34 +123,33 @@ function WikiEditorInner({
 			/>
 			<div className="lexical-editor-scroller">
 				<div className="lexical-editor-anchor lg:pl-2" ref={onAnchorRef}>
-					<RichTextPlugin
-						contentEditable={
-							<ContentEditable
-								aria-placeholder={PLACEHOLDER_TEXT}
-								className="lexical-content"
-								data-page-width={
-									pageWidth === PAGE_WIDTH_FULL ? undefined : pageWidth
-								}
-								placeholder={
-									<div
-										style={{
-											color: "#999",
-											left: 0,
-											padding: style?.padding,
-											pointerEvents: "none",
-											position: "absolute",
-											top: 0,
-											userSelect: "none",
-										}}
-									>
-										{PLACEHOLDER_TEXT}
-									</div>
-								}
-								style={style}
-							/>
-						}
-						ErrorBoundary={LexicalErrorBoundary}
-					/>
+					{/* Eigener relative-Container innerhalb des Anchor-Paddings (lg:pl-2),
+					    damit .lexical-placeholder dieselbe Referenzbox wie .lexical-content hat. */}
+					<div className="relative">
+						<RichTextPlugin
+							contentEditable={
+								<ContentEditable
+									aria-placeholder={PLACEHOLDER_TEXT}
+									className="lexical-content"
+									data-page-width={pageWidthAttr}
+									placeholder={
+										<div
+											className="lexical-placeholder"
+											data-page-width={pageWidthAttr}
+											style={{
+												fontSize: style?.fontSize,
+												padding: style?.padding,
+											}}
+										>
+											<p className="lexical-paragraph">{PLACEHOLDER_TEXT}</p>
+										</div>
+									}
+									style={style}
+								/>
+							}
+							ErrorBoundary={LexicalErrorBoundary}
+						/>
+					</div>
 				</div>
 			</div>
 			{!readOnly && floatingAnchorElem && (

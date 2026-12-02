@@ -33,6 +33,8 @@ interface Props {
 	children: ReactNode;
 	/** Identifier of the hint within its scope (e.g. `"edit_page"`). */
 	id: string;
+	/** Optional callback fired whenever the hint popover opens or closes. */
+	onOpenChange?: (isOpen: boolean) => void;
 	/** Area of the app where the hint belongs (e.g. `"dashboard"`, `"wiki_page"`). */
 	scope: string;
 }
@@ -45,7 +47,7 @@ interface Props {
  * while clicking the pulsing dot opens a React Aria Popover with a dismiss button
  * that marks the hint read locally and in Google Drive `appDataFolder`.
  */
-export const Hint = ({ children, id, scope }: Props) => {
+export const Hint = ({ children, id, onOpenChange, scope }: Props) => {
 	const hints = useAppStore((state) => state.hints);
 	const hintCounter = useAppStore((state) => state.hintCounter);
 	const hintsFileId = useAppStore((state) => state.hintsFileId);
@@ -57,11 +59,20 @@ export const Hint = ({ children, id, scope }: Props) => {
 	const { message, title } = hint;
 
 	/**
+	 * Updates local popover open state and notifies optional listeners (e.g. floating
+	 * hover menus that must stay pinned while the popover is open).
+	 */
+	const handleOpenChange = (open: boolean) => {
+		setIsOpen(open);
+		onOpenChange?.(open);
+	};
+
+	/**
 	 * Marks the current hint as read in Zustand and persists the compact read-state
 	 * map to Google Drive `appDataFolder/hints.json` without blocking the UI.
 	 */
 	const onDismissHint = () => {
-		setIsOpen(false);
+		handleOpenChange(false);
 		const newHints = makeHintRead(hints, id, scope);
 		setAppState({
 			hints: newHints,
@@ -82,7 +93,7 @@ export const Hint = ({ children, id, scope }: Props) => {
 			{children}
 			{show && (
 				<div className={s.hint__wrapper_inner}>
-					<DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
+					<DialogTrigger isOpen={isOpen} onOpenChange={handleOpenChange}>
 						<Button
 							aria-label={`Show hint: ${title}`}
 							className={s.hint}

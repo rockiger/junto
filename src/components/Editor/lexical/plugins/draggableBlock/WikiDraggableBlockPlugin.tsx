@@ -50,11 +50,13 @@ function setMenuPosition(
 	anchorElem: HTMLElement,
 	zoomLevel: number,
 ) {
-	if (!targetElem) {
+	if (!targetElem || !targetElem.isConnected) {
 		floatingElem.style.display = "none";
 		return;
 	}
 
+	// Reveal before measuring height so first-render centering uses the real menu height.
+	floatingElem.style.display = "flex";
 	const targetRect = targetElem.getBoundingClientRect();
 	const targetStyle = window.getComputedStyle(targetElem);
 	const floatingElemRect = floatingElem.getBoundingClientRect();
@@ -74,7 +76,6 @@ function setMenuPosition(
 			anchorElem.scrollTop) /
 		zoomLevel;
 
-	floatingElem.style.display = "flex";
 	floatingElem.style.opacity = "1";
 	floatingElem.style.transform = `translate(${SPACE}px, ${top}px)`;
 }
@@ -142,7 +143,11 @@ function hideTargetLine(targetLineElem: HTMLElement | null) {
 
 export interface WikiDraggableBlockPluginProps {
 	anchorElem: HTMLElement;
+	/** Optional block element to anchor the menu to when no block is hovered (e.g. onboarding hint). */
+	fallbackBlockElem?: HTMLElement | null;
 	isOnMenu: (element: HTMLElement) => boolean;
+	/** Prevents mousemove/mouseleave from moving or hiding the menu while an overlay is open. */
+	lockMenu?: boolean;
 	menuComponent: ReactNode;
 	menuRef: React.RefObject<HTMLElement | null>;
 	onElementChanged?: (element: HTMLElement | null) => void;
@@ -152,7 +157,9 @@ export interface WikiDraggableBlockPluginProps {
 
 export function WikiDraggableBlockPlugin({
 	anchorElem,
+	fallbackBlockElem = null,
 	isOnMenu,
+	lockMenu = false,
 	menuComponent,
 	menuRef,
 	onElementChanged,
@@ -163,8 +170,16 @@ export function WikiDraggableBlockPlugin({
 	const scrollerElem = anchorElem.parentElement;
 	const isDraggingBlockRef = useRef(false);
 	const draggedNodeKeyRef = useRef<string | null>(null);
+	const [isEditable, setIsEditable] = useState(() => editor.isEditable());
 	const [draggableBlockElem, setDraggableBlockElemState] =
 		useState<HTMLElement | null>(null);
+
+	useEffect(() => {
+		setIsEditable(editor.isEditable());
+		return editor.registerEditableListener((editable) => {
+			setIsEditable(editable);
+		});
+	}, [editor]);
 
 	const setDraggableBlockElem = useCallback(
 		(elem: HTMLElement | null) => {
@@ -176,6 +191,7 @@ export function WikiDraggableBlockPlugin({
 
 	useEffect(() => {
 		function onMouseMove(event: MouseEvent) {
+			if (lockMenu) return;
 			const target = event.target;
 			if (!isHTMLElement(target)) {
 				setDraggableBlockElem(null);
@@ -189,6 +205,7 @@ export function WikiDraggableBlockPlugin({
 		}
 
 		function onMouseLeave() {
+			if (lockMenu) return;
 			setDraggableBlockElem(null);
 		}
 
@@ -203,20 +220,24 @@ export function WikiDraggableBlockPlugin({
 				scrollerElem.removeEventListener("mouseleave", onMouseLeave);
 			}
 		};
-	}, [scrollerElem, anchorElem, editor, isOnMenu, setDraggableBlockElem]);
+	}, [scrollerElem, anchorElem, editor, isOnMenu, lockMenu, setDraggableBlockElem]);
 
 	useEffect(() => {
+		if (!isEditable) return;
 		const rootElement = editor.getRootElement();
 		const zoomLevel = calculateZoomLevel(rootElement, true);
+		const menuTargetElem = draggableBlockElem ?? fallbackBlockElem;
 		if (menuRef.current) {
-			setMenuPosition(
-				draggableBlockElem,
-				menuRef.current,
-				anchorElem,
-				zoomLevel,
-			);
+			setMenuPosition(menuTargetElem, menuRef.current, anchorElem, zoomLevel);
 		}
-	}, [anchorElem, draggableBlockElem, editor, menuRef]);
+	}, [
+		anchorElem,
+		draggableBlockElem,
+		editor,
+		fallbackBlockElem,
+		isEditable,
+		menuRef,
+	]);
 
 	useEffect(() => {
 		function onDragover(event: DragEvent): boolean {
@@ -451,7 +472,7 @@ export function WikiDraggableBlockPlugin({
 	return createPortal(
 		<>
 			<div draggable onDragStart={onDragStart} onDragEnd={onDragEnd}>
-				{editor._editable ? menuComponent : null}
+				{isEditable ? menuComponent : null}
 			</div>
 			{targetLineComponent}
 		</>,

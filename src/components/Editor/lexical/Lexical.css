@@ -1,7 +1,26 @@
-.lexical-content {
-	outline: none;
+.lexical-content,
+.lexical-placeholder {
 	--page-readable-max-width: 640px;
 	--page-wide-max-width: 960px;
+}
+
+.lexical-content {
+	outline: none;
+}
+
+/*
+ * Platzhalter-Overlay deckungsgleich zur Content-Box von .lexical-content,
+ * damit die erste Zeile des Platzhalters exakt dort liegt, wo ein leerer
+ * erster Absatz (.lexical-paragraph) startet (inkl. Prose-Abständen und Seitenbreite).
+ */
+.lexical-placeholder {
+	color: #999;
+	left: 0;
+	pointer-events: none;
+	position: absolute;
+	right: 0;
+	top: 0;
+	user-select: none;
 }
 
 /*
@@ -11,15 +30,18 @@
  * über data-block-width; die Seitenspalte greift dann nicht mehr.
  * Pixelwerte: PAGE_READING_MAX_WIDTH_PX und PAGE_WIDE_MAX_WIDTH_PX.
  */
-.lexical-content[data-page-width="readable"] {
+:is(.lexical-content, .lexical-placeholder)[data-page-width="readable"] {
 	--page-text-max-width: var(--page-readable-max-width);
 }
 
-.lexical-content[data-page-width="wide"] {
+:is(.lexical-content, .lexical-placeholder)[data-page-width="wide"] {
 	--page-text-max-width: var(--page-wide-max-width);
 }
 
-.lexical-content:is([data-page-width="readable"], [data-page-width="wide"])
+:is(.lexical-content, .lexical-placeholder):is(
+		[data-page-width="readable"],
+		[data-page-width="wide"]
+	)
 	> :is(
 		.lexical-paragraph,
 		.lexical-h1,

@@ -153,7 +153,10 @@ function EditorToolbar({
 	readOnly: boolean;
 }) {
 	return (
-		<div className="sticky top-0 z-10 border-b border-edge-strong bg-surface-container lg:top-14 lg:bg-white">
+		<div
+			data-editor-toolbar=""
+			className="sticky top-0 z-10 border-b border-edge-strong bg-surface-container lg:top-14 lg:bg-white"
+		>
 			{!readOnly && (
 				<div
 					className={clsx(
@@ -582,27 +585,31 @@ export default function ToolbarPlugin({
 			/>
 			<EditorToolbar readOnly={readOnly}>
 				<ToolbarGroup>
-					<ToolbarButton
-						active={blockType === "h2"}
-						onMouseDown={toggleBlock("h2", () => $createHeadingNode("h2"))}
-						title="Heading 2 (Ctrl+Alt+2)"
-					>
-						<FormatHeader2Icon className={ICON_CLASS} />
-					</ToolbarButton>
-					<ToolbarButton
-						active={blockType === "h3"}
-						onMouseDown={toggleBlock("h3", () => $createHeadingNode("h3"))}
-						title="Heading 3 (Ctrl+Alt+3)"
-					>
-						<FormatHeader3Icon className={ICON_CLASS} />
-					</ToolbarButton>
-					<ToolbarButton
-						active={blockType === "quote"}
-						onMouseDown={toggleBlock("quote", $createQuoteNode)}
-						title="Quote (Ctrl+Shift+9)"
-					>
-						<FormatQuoteCloseIcon className={ICON_CLASS} />
-					</ToolbarButton>
+					<Hint id="toolbar" scope="editor">
+						<div className="flex items-center gap-0.5">
+							<ToolbarButton
+								active={blockType === "h2"}
+								onMouseDown={toggleBlock("h2", () => $createHeadingNode("h2"))}
+								title="Heading 2 (Ctrl+Alt+2)"
+							>
+								<FormatHeader2Icon className={ICON_CLASS} />
+							</ToolbarButton>
+							<ToolbarButton
+								active={blockType === "h3"}
+								onMouseDown={toggleBlock("h3", () => $createHeadingNode("h3"))}
+								title="Heading 3 (Ctrl+Alt+3)"
+							>
+								<FormatHeader3Icon className={ICON_CLASS} />
+							</ToolbarButton>
+							<ToolbarButton
+								active={blockType === "quote"}
+								onMouseDown={toggleBlock("quote", $createQuoteNode)}
+								title="Quote (Ctrl+Shift+9)"
+							>
+								<FormatQuoteCloseIcon className={ICON_CLASS} />
+							</ToolbarButton>
+						</div>
+					</Hint>
 				</ToolbarGroup>
 
 				<ToolbarGroup>

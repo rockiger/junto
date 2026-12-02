@@ -115,7 +115,6 @@ const EditorLogic = React.forwardRef(
 					ev.stopPropagation()
 					ev.preventDefault()
 					setReadOnly(false)
-					editorRef.current.focus()
 					Event("Editor", "Activate Editor", "Keyboard Shortcut")
 				} else if (isSaveHotkey(ev) && shortcut.readOnly === false) {
 					ev.stopPropagation()
@@ -155,9 +154,6 @@ const EditorLogic = React.forwardRef(
 				setHeight(`calc(100dvh - 65px - 40px`)
 			} else {
 				setHeight(`calc(100dvh - 65px - 40px - 43px)`)
-				setTimeout(() => {
-					if (editorRef.current) editorRef.current.focus()
-				}, 100)
 			}
 
 			return function cleanup() {
@@ -193,7 +189,6 @@ const EditorLogic = React.forwardRef(
 			ev.stopPropagation()
 			if (readOnly === true) {
 				setReadOnly(false)
-				setTimeout(() => editorRef.current.focus(), 100)
 				Event("Editor", "Activate Editor", "Button")
 			} else if (readOnly === false) {
 				setReadOnly(true)
