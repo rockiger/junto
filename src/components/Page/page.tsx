@@ -68,7 +68,7 @@ export default function Page({
 
 	const knownRemoteModifiedTimeRef = useRef("");
 
-	const editorRef = useRef<{ focus?: () => void } | null>(null);
+	const editorRef = useRef<{ focus?: () => boolean } | null>(null);
 	const inputRef = useRef<HTMLInputElement | null>(null);
 	const prevParamsIdRef = useRef<string | null>(null);
 
@@ -311,9 +311,25 @@ export default function Page({
 		setPageHead(ev.target.value);
 	};
 
+	/**
+	 * Handles keyboard navigation out of the page title input (`input#editorInput`).
+	 *
+	 * What: Moves focus to the start of the editor on plain `ArrowDown` (when in
+	 * edit mode) and `Tab`, and stops key events from bubbling to page shortcuts.
+	 * Why: Provides direct keyboard flow from the page title into the editor body
+	 * without interfering with modified selection chords or read-only mode.
+	 * How: Calls `editorRef.current?.focus?.()` and only prevents default on
+	 * `ArrowDown` when the editor actually accepted focus.
+	 */
 	const onKeyDownInput = (ev: KeyboardEvent<HTMLInputElement>) => {
 		switch (ev.key) {
 			case `ArrowDown`:
+				if (ev.shiftKey || ev.altKey || ev.ctrlKey || ev.metaKey) break;
+				if (editorRef.current?.focus?.()) {
+					ev.preventDefault();
+				}
+				break;
+
 			case `Tab`:
 				ev.preventDefault();
 				editorRef.current?.focus?.();

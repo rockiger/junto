@@ -6,6 +6,8 @@ import { queryKeys } from "./query-keys";
 type FileChange = {
 	id?: string;
 	mimeType?: IFile["mimeType"];
+	modifiedByMeTime?: string;
+	modifiedTime?: string;
 	name?: string;
 	ownedByMe?: boolean;
 	parents?: Array<string>;
@@ -15,21 +17,44 @@ type FileChange = {
 	viewedByMeTime?: string;
 };
 
+/**
+ * Checks whether a cache patch only records a page view.
+ *
+ * What: Returns true when `change` contains only `viewedByMe` / `viewedByMeTime`.
+ * Why: Opening a page should not overwrite its `modifiedTime` in the file cache,
+ * otherwise "Last edited" would always show the current timestamp on view.
+ * How: Inspects the keys of `change` against the view-only field set.
+ */
+function isViewOnlyChange(change: FileChange): boolean {
+	const keys = Object.keys(change);
+	return (
+		keys.length > 0 &&
+		keys.every((key) => key === "viewedByMe" || key === "viewedByMeTime")
+	);
+}
+
 function patchFileInList(
 	change: FileChange,
 	files: IFile[],
 	id: string,
 ): IFile[] {
+	const viewOnly = isViewOnlyChange(change);
 	return files.map((item) => {
 		if (item.id !== id) {
 			return item;
+		}
+		if (viewOnly) {
+			return {
+				...item,
+				...change,
+			};
 		}
 		const now = new Date().toISOString();
 		return {
 			...item,
 			...change,
-			modifiedByMeTime: now,
-			modifiedTime: now,
+			modifiedByMeTime: change.modifiedByMeTime ?? now,
+			modifiedTime: change.modifiedTime ?? now,
 		};
 	});
 }

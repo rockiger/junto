@@ -6,6 +6,7 @@ import Alert from "components/gsuite-components/alert/alert"
 import { Hint } from "components/gsuite-components/hint"
 import { PageButtons, ToggleReadOnlyButton } from "components/pageButtons"
 import { PageMenu } from "components/pageButtons/PageMenu"
+import { countWords } from "components/pageButtons/page-stats-helper"
 import { ToggleStarredButton } from "components/pageButtons/ToggleStarredButton"
 import { getParentFolderIdOfNewFile } from "components/Sidebar/Sidebar-helper"
 import { useWikiTreeAddChild } from "components/Sidebar/SidebarTree/useWikiTreeAddChild"
@@ -88,7 +89,29 @@ const EditorLogic = React.forwardRef(
 		const lastRemoteCheckRef = useRef(0)
 		const readOnlyRef = useRef(readOnly)
 		const pageShortcutRef = useRef(null)
-		//const editorRef = useRef(null)
+		const localEditorRef = useRef(null)
+
+		/**
+		 * Attaches the Lexical imperative handle to both the local ref and the
+		 * forwarded parent ref.
+		 *
+		 * What: Keeps a local reference for reading document text while preserving
+		 * parent focus control from `Page`.
+		 * Why: `PageMenu` needs live word counts without changing `Page`'s ref API.
+		 * How: Stores the instance in `localEditorRef` and forwards it to either a
+		 * callback ref or a mutable ref object.
+		 */
+		const setMergedEditorRef = useCallback(
+			(instance) => {
+				localEditorRef.current = instance
+				if (typeof editorRef === "function") {
+					editorRef(instance)
+				} else if (editorRef) {
+					editorRef.current = instance
+				}
+			},
+			[editorRef],
+		)
 
 		useEffect(() => {
 			readOnlyRef.current = readOnly
@@ -187,7 +210,11 @@ const EditorLogic = React.forwardRef(
 				if (knownRemoteModifiedTimeRef) {
 					knownRemoteModifiedTimeRef.current = modifiedTime
 				}
-				patchFileCaches(queryClient, {}, fileId)
+				patchFileCaches(
+					queryClient,
+					{ modifiedByMeTime: modifiedTime, modifiedTime },
+					fileId,
+				)
 			}
 		}
 		async function onClickToggleButton(ev) {
@@ -406,6 +433,42 @@ const EditorLogic = React.forwardRef(
 			void addChild(fileId, folderId || null)
 		}, [addChild, fileId, initialFiles, isCreatingNewFile])
 
+		/**
+		 * Focuses the page title input (`input#editorInput`) and places the caret
+		 * at the end of its current value.
+		 *
+		 * Why: Triggered when pressing `ArrowUp` on the first line of the Lexical
+		 * editor so the user can immediately continue editing the page title.
+		 *
+		 * How: Reads `inputRef.current`, calls `focus()`, and moves the selection
+		 * range to `value.length`. Returns `false` if no editable title input is
+		 * mounted (e.g. overview page or read-only permissions).
+		 */
+		const focusTitleInput = useCallback(() => {
+			const input = inputRef?.current
+			if (!input) return false
+			input.focus()
+			const end = input.value.length
+			input.setSelectionRange(end, end)
+			return true
+		}, [inputRef])
+
+		/**
+		 * Computes the current word count of the page body on demand.
+		 *
+		 * What: Reads plain text from Lexical and counts whitespace-delimited words.
+		 * Why: Called only when opening `PageMenu` so typing incurs zero overhead.
+		 * How: Prefers `localEditorRef.current.getTextContent()` and falls back to
+		 * `editorBody` if the editor handle is unavailable.
+		 */
+		const getWordCount = useCallback(() => {
+			const text = localEditorRef.current?.getTextContent?.()
+			if (typeof text === "string") {
+				return countWords(text)
+			}
+			return countWords(editorBody)
+		}, [editorBody])
+
 		// TODO: Move to editor-component
 		return (
 			<div onKeyDown={onKeyDown}>
@@ -434,6 +497,7 @@ const EditorLogic = React.forwardRef(
 						<PageMenu
 							canEdit={canEdit}
 							fileId={fileId}
+							getWordCount={getWordCount}
 							onPageWidthChange={handlePageWidthSelect}
 							pageWidth={pageWidth}
 						/>
@@ -447,9 +511,10 @@ const EditorLogic = React.forwardRef(
 					initialValue={editorBody}
 					items={convertFilesToAutocompletItems(initialFiles)}
 					onChangeMarkdown={handleMarkdownChange}
+					onFocusTitle={focusTitleInput}
 					pageFileName={fileName}
 					pageWidth={pageWidth}
-					ref={editorRef}
+					ref={setMergedEditorRef}
 					readOnly={readOnly}
 					style={{
 						fontSize: "1rem",

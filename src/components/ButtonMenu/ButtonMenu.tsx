@@ -29,8 +29,10 @@ export interface ButtonMenuItem {
 export interface ButtonMenuProps {
 	buttonType?: ButtonMenuButtonType;
 	children: ReactNode;
+	footer?: ReactNode;
 	header?: ReactNode;
 	items: ButtonMenuItem[];
+	onOpenChange?: (isOpen: boolean) => void;
 	position?: ButtonMenuPosition;
 	selectable?: boolean;
 	tooltip?: string;
@@ -51,13 +53,20 @@ const menuItemClass =
 export function ButtonMenu({
 	buttonType = "IconButton",
 	children,
+	footer,
 	header,
 	items,
+	onOpenChange,
 	position = "center",
 	selectable = false,
 	tooltip,
 }: ButtonMenuProps) {
 	const [isOpen, setIsOpen] = useState(false);
+
+	const handleOpenChange = (open: boolean) => {
+		setIsOpen(open);
+		onOpenChange?.(open);
+	};
 
 	const trigger =
 		buttonType === "LinkButton" ? (
@@ -75,7 +84,7 @@ export function ButtonMenu({
 		);
 
 	return (
-		<MenuTrigger onOpenChange={setIsOpen}>
+		<MenuTrigger onOpenChange={handleOpenChange}>
 			{tooltip ? (
 				<TooltipTrigger closeDelay={200} delay={500}>
 					{trigger}
@@ -91,7 +100,7 @@ export function ButtonMenu({
 				trigger
 			)}
 			<Popover
-				className="z-1000 min-w-[150px] rounded-md border border-edge bg-surface-paper shadow-lg outline-none"
+				className="z-1000 min-w-[150px] overflow-hidden rounded-md border border-edge bg-surface-paper shadow-lg outline-none"
 				offset={0}
 				placement={placementByPosition[position]}
 			>
@@ -126,6 +135,17 @@ export function ButtonMenu({
 							</MenuItem>
 						))}
 					</Menu>
+				)}
+				{footer != null && (
+					<div
+						className={
+							header != null || items.length > 0
+								? "border-t border-edge"
+								: undefined
+						}
+					>
+						{footer}
+					</div>
 				)}
 			</Popover>
 		</MenuTrigger>

@@ -15,7 +15,7 @@ const driveUploadPath = "https://www.googleapis.com/upload/drive/v3/files";
 // 'appProperties' keep the custom `ifid` field
 
 const fileFields =
-	"capabilities,description,iconLink,id,name,mimeType,modifiedByMeTime,modifiedTime,shared,ownedByMe,parents,properties,trashed,viewedByMeTime,starred";
+	"capabilities,createdTime,description,iconLink,id,name,mimeType,modifiedByMeTime,modifiedTime,shared,ownedByMe,parents,properties,trashed,viewedByMeTime,starred";
 /* const fileFields = '*' */
 
 function formatFileDescription(response) {

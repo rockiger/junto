@@ -43,6 +43,7 @@ import InternalWikiLinkPlugin from "./plugins/InternalWikiLinkPlugin";
 import LayoutPlugin from "./plugins/LayoutPlugin";
 import PasteLinkPlugin from "./plugins/PasteLinkPlugin";
 import ReadOnlyCheckListPlugin from "./plugins/ReadOnlyCheckListPlugin";
+import TitleNavigationPlugin from "./plugins/TitleNavigationPlugin";
 import ToolbarPlugin from "./plugins/ToolbarPlugin";
 import WikiSlashCommandPlugin from "./plugins/WikiSlashCommandPlugin";
 import { wikiTheme } from "./theme";
@@ -91,6 +92,7 @@ function WikiEditorInner({
 	floatingAnchorElem,
 	onAnchorRef,
 	onChangeMarkdown,
+	onFocusTitle,
 	pageFileName,
 	pageWidth,
 	readOnly,
@@ -176,6 +178,7 @@ function WikiEditorInner({
 			<MarkdownShortcutPlugin transformers={WIKI_TRANSFORMERS} />
 			<CodeHighlightPlugin />
 			<BlockExitPlugin />
+			<TitleNavigationPlugin onFocusTitle={onFocusTitle} />
 			<EditorShortcutsPlugin />
 			<ImagesPlugin />
 			<EmbedPlugin />
@@ -215,6 +218,7 @@ const LexicalWikiEditor = forwardRef(
 			initialValue,
 			items,
 			onChangeMarkdown,
+			onFocusTitle,
 			pageFileName,
 			pageWidth,
 			readOnly,
@@ -232,8 +236,39 @@ const LexicalWikiEditor = forwardRef(
 		}, []);
 
 		useImperativeHandle(ref, () => ({
+			/**
+			 * Focuses the editor at the start of the first line when in edit mode.
+			 *
+			 * Why: Jumping down from `input#editorInput` should land at the start of
+			 * the document body and leave read-only mode untouched.
+			 *
+			 * How: Guards on `editor.isEditable()`, selects root start via a discrete
+			 * update, then focuses Lexical so DOM selection reconciles immediately.
+			 */
 			focus: () => {
-				if (editorRef.current) editorRef.current.focus();
+				const editor = editorRef.current;
+				if (!editor || !editor.isEditable()) return false;
+				editor.update(
+					() => {
+						$getRoot().selectStart();
+					},
+					{ discrete: true },
+				);
+				editor.focus(undefined, { defaultSelection: "rootStart" });
+				return true;
+			},
+			/**
+			 * Reads the plain text content of the current Lexical document.
+			 *
+			 * What: Returns `$getRoot().getTextContent()` without Markdown syntax.
+			 * Why: Enables accurate live word counting in the page menu footer
+			 * without re-rendering on every keystroke.
+			 * How: Executes a synchronous read against the current editor state.
+			 */
+			getTextContent: () => {
+				const editor = editorRef.current;
+				if (!editor) return "";
+				return editor.getEditorState().read(() => $getRoot().getTextContent());
 			},
 		}));
 
@@ -262,6 +297,7 @@ const LexicalWikiEditor = forwardRef(
 					items={items}
 					onAnchorRef={onAnchorRef}
 					onChangeMarkdown={onChangeMarkdown}
+					onFocusTitle={onFocusTitle}
 					pageFileName={pageFileName}
 					pageWidth={pageWidth}
 					readOnly={readOnly}

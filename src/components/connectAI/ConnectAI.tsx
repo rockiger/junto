@@ -24,6 +24,7 @@ export function ConnectAI() {
 				id="ConnectAIButton"
 				onClick={() => setIsOpen(true)}
 				tooltip="Connect AI"
+				className="hidden md:inline-flex"
 			>
 				<RobotOutlineIcon />
 			</IconButton>

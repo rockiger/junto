@@ -15,6 +15,7 @@ export interface AppState {
 
 export interface IFile {
 	capabilities: { [key: string]: boolean };
+	createdTime?: string;
 	description?: string;
 	id: string;
 	name: string;

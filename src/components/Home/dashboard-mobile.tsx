@@ -114,7 +114,7 @@ export function DashboardMobileDock() {
 
 			<nav
 				aria-label="Main"
-				className="fixed inset-x-0 bottom-0 z-10 flex justify-around border-divider bg-surface-container pt-2 lg:hidden"
+				className="fixed inset-x-0 bottom-0 z-10 flex justify-around border-divider bg-surface-container lg:hidden"
 			>
 				{NAV.map(({ to, label, Icon, IconSelected, exact }) => {
 					const active = linkActive(to, exact)
