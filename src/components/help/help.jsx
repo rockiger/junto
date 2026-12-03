@@ -1,4 +1,5 @@
-import { IconButton, Modal, Spinner } from "components/gsuite-components";
+import { IconButton, Spinner } from "components/gsuite-components";
+import { DialogModal } from "components/gsuite-components/modal/dialog-modal";
 import {
 	hasOpenOverlay,
 	isEditableTarget,
@@ -37,6 +38,7 @@ export default function Help(_props) {
 		<>
 			<IconButton
 				id="HelpButton"
+				ariaLabel="Show Help"
 				onClick={toggle}
 				selected={isOpen}
 				tooltip="Show Help (?)"
@@ -44,23 +46,26 @@ export default function Help(_props) {
 				<HelpIcon />
 			</IconButton>
 			{isOpen && (
-				<Modal
-					onClose={() => setIsOpen(false)}
+				<DialogModal
 					isOpen={isOpen}
-					fullHeight
-					maxWidth="lg"
+					onOpenChange={(open) => {
+						if (!open) setIsOpen(false);
+					}}
+					maxWidth="4xl"
+					scrollableContent={false}
+					className="h-[min(92dvh,48rem)]"
 					title="Help"
 				>
 					<Suspense
 						fallback={
-							<div>
+							<div className="flex flex-1 items-center justify-center">
 								<Spinner />
 							</div>
 						}
 					>
-						<HelpDialog isOpen={isOpen} setIsOpen={setIsOpen} />
+						<HelpDialog />
 					</Suspense>
-				</Modal>
+				</DialogModal>
 			)}
 		</>
 	);

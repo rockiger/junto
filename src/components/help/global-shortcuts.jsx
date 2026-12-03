@@ -2,7 +2,8 @@ export function GlobalShortcuts() {
 	return (
 		<>
 			<h1>Global Shortcuts</h1>
-			<table>
+			<div className="overflow-x-auto">
+				<table>
 				<thead>
 					<tr>
 						<th>Feature</th>
@@ -55,6 +56,7 @@ export function GlobalShortcuts() {
 					</tr>
 				</tbody>
 			</table>
+			</div>
 			<p>
 				On a German keyboard Ctrl+/ is the same keys as Ctrl+Shift+7. While
 				editing, that chord inserts a numbered list. Elsewhere it opens help.

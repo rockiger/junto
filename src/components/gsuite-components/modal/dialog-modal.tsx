@@ -33,6 +33,7 @@ export interface DialogModalProps {
 	maxWidth?: DialogModalMaxWidth;
 	className?: string;
 	contentClassName?: string;
+	scrollableContent?: boolean;
 	isDismissable?: ModalOverlayProps["isDismissable"];
 }
 
@@ -45,6 +46,7 @@ export function DialogModal({
 	maxWidth = "2xl",
 	className,
 	contentClassName,
+	scrollableContent = true,
 	isDismissable = true,
 }: DialogModalProps) {
 	const handleOpenChange = (open: boolean) => {
@@ -57,18 +59,18 @@ export function DialogModal({
 			isOpen={isOpen}
 			onOpenChange={handleOpenChange}
 			isDismissable={isDismissable}
-			className="fixed inset-0 z-1000 flex items-center justify-center bg-black/50 p-4"
+			className="fixed inset-0 z-1000 flex items-center justify-center bg-black/50 p-2 sm:p-4"
 		>
 			<Modal
 				className={`w-full ${maxWidthClassName[maxWidth]} rounded-lg bg-surface-container shadow-lg outline-none ${className ?? ""}`}
 			>
-				<Dialog className="flex max-h-[min(90dvh,48rem)] flex-col outline-none">
+				<Dialog className="flex h-full max-h-[min(92dvh,48rem)] flex-col outline-none">
 					{({ close }) => (
 						<>
-							<div className="flex shrink-0 items-center justify-between px-6 pt-6 pb-4">
+							<div className="flex shrink-0 items-center justify-between px-4 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-4">
 								<Heading
 									slot="title"
-									className="text-xl font-medium text-heading"
+									className="text-lg font-medium text-heading sm:text-xl"
 								>
 									{title}
 								</Heading>
@@ -76,13 +78,17 @@ export function DialogModal({
 									slot="close"
 									onPress={close}
 									aria-label="Close"
-									className="rounded-full p-2 outline-none transition-[color,background] duration-200 hover:bg-surface-hover data-focus-visible:shadow-focus"
+									className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full outline-none transition-[color,background] duration-200 hover:bg-surface-hover data-focus-visible:shadow-focus"
 								>
 									<CloseIcon className="h-5 w-5" />
 								</Button>
 							</div>
 							<div
-								className={`min-h-0 flex-1 overflow-y-auto px-6 pb-6 ${contentClassName ?? ""}`}
+								className={`min-h-0 flex-1 px-4 pb-4 sm:px-6 sm:pb-6 ${
+									scrollableContent
+										? "overflow-y-auto"
+										: "flex flex-col overflow-hidden"
+								} ${contentClassName ?? ""}`}
 							>
 								{typeof children === "function"
 									? children({ close })

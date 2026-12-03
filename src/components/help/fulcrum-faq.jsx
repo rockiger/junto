@@ -32,7 +32,7 @@ function FulcrumFaq() {
 				To remove them from your Google Drive you need to find the folder with
 				the same name as your page ID in your Google Drive. You find the page ID
 				at the end of the page URL, e.g.{" "}
-				<i>https://www.fulcrum.wiki/page/[page-ID]</i>.
+				<i className="break-all">https://www.fulcrum.wiki/page/[page-ID]</i>.
 			</p>
 			<h2>How can I move wikis in Google Drive?</h2>
 			<p>
@@ -51,7 +51,8 @@ function FulcrumFaq() {
 			<p>
 				To find that folder you need to search for a folder with the same name
 				as the page ID of your target page. You find the page ID at the end of
-				the page URL, e.g. <i>https://www.fulcrum.wiki/page/[page-ID]</i>.
+				the page URL, e.g.{" "}
+				<i className="break-all">https://www.fulcrum.wiki/page/[page-ID]</i>.
 			</p>
 			<p>
 				We are working on this feature right, that you don't have to engage in

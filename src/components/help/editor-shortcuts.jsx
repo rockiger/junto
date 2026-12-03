@@ -4,7 +4,8 @@ function EditorShortcuts() {
 	return (
 		<>
 			<h1>Editor features and shortcuts</h1>
-			<table>
+			<div className="overflow-x-auto">
+				<table>
 				<thead>
 					<tr>
 						<th>Feature</th>
@@ -126,6 +127,7 @@ function EditorShortcuts() {
 					</tr>
 				</tbody>
 			</table>
+			</div>
 		</>
 	);
 }
