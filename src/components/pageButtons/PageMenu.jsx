@@ -88,9 +88,9 @@ export function PageMenu({
 				onOpenChange={handleOpenChange}
 			>
 				<DotsVerticalIcon />
-				{ArchiveAlert && <ArchiveAlert />}
-				{HistoryModal && <HistoryModal />}
 			</ButtonMenu>
+			{ArchiveAlert && <ArchiveAlert />}
+			{HistoryModal && <HistoryModal />}
 			{canEdit && movePage.dialog}
 		</>
 	);
