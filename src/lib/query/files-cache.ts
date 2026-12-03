@@ -13,23 +13,28 @@ type FileChange = {
 	parents?: Array<string>;
 	properties?: { [key: string]: unknown };
 	shared?: boolean;
+	starred?: boolean;
 	viewedByMe?: boolean;
 	viewedByMeTime?: string;
 };
 
 /**
- * Checks whether a cache patch only records a page view.
+ * Checks whether a cache patch should preserve existing modification timestamps.
  *
- * What: Returns true when `change` contains only `viewedByMe` / `viewedByMeTime`.
- * Why: Opening a page should not overwrite its `modifiedTime` in the file cache,
- * otherwise "Last edited" would always show the current timestamp on view.
- * How: Inspects the keys of `change` against the view-only field set.
+ * What: Returns true when `change` only updates `viewedByMe`, `viewedByMeTime`, or `starred`.
+ * Why: Viewing or starring a page should not overwrite `modifiedTime` / `modifiedByMeTime`
+ * in the file cache, otherwise "Last edited" timestamps and "Last modified by me" sorting
+ * would jump unexpectedly.
+ * How: Checks every key in `change` against the non-modifying metadata field set.
  */
-function isViewOnlyChange(change: FileChange): boolean {
+function shouldPreserveModifiedTime(change: FileChange): boolean {
 	const keys = Object.keys(change);
 	return (
 		keys.length > 0 &&
-		keys.every((key) => key === "viewedByMe" || key === "viewedByMeTime")
+		keys.every(
+			(key) =>
+				key === "viewedByMe" || key === "viewedByMeTime" || key === "starred",
+		)
 	);
 }
 
@@ -38,12 +43,12 @@ function patchFileInList(
 	files: IFile[],
 	id: string,
 ): IFile[] {
-	const viewOnly = isViewOnlyChange(change);
+	const preserveModifiedTime = shouldPreserveModifiedTime(change);
 	return files.map((item) => {
 		if (item.id !== id) {
 			return item;
 		}
-		if (viewOnly) {
+		if (preserveModifiedTime) {
 			return {
 				...item,
 				...change,

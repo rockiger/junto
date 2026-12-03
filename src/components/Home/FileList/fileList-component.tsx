@@ -1,6 +1,7 @@
-import { createLink, useNavigate } from "@tanstack/react-router"
+import { Link, useNavigate } from "@tanstack/react-router"
 import { ButtonMenu } from "components/ButtonMenu"
 import { Spacer, Spinner } from "components/gsuite-components"
+import { IconButton } from "components/gsuite-components/icon-button"
 import { EXT, FOLDER_NAME, OVERVIEW_NAME } from "lib/constants"
 import {
 	getMetaById,
@@ -12,10 +13,15 @@ import {
 import { useIsDesktop } from "lib/hooks/useMediaQuery"
 import type { MdiReactIconComponentType } from "mdi-react"
 import AccountMultipleOutlineIcon from "mdi-react/AccountMultipleOutlineIcon"
+import AccountPlusOutlineIcon from "mdi-react/AccountPlusOutlineIcon"
+import ArchiveArrowDownOutlineIcon from "mdi-react/ArchiveArrowDownOutlineIcon"
+import ArchiveArrowUpIcon from "mdi-react/ArchiveArrowUpIcon"
+import DotsVerticalIcon from "mdi-react/DotsVerticalIcon"
 import FileDocumentIcon from "mdi-react/FileDocumentIcon"
 import FolderGoogleDriveIcon from "mdi-react/FolderGoogleDriveIcon"
 import SortAlphabeticalIcon from "mdi-react/SortAlphabeticalVariantIcon"
 import StarIcon from "mdi-react/StarIcon"
+import StarOutlineIcon from "mdi-react/StarOutlineIcon"
 import { createElement, useMemo } from "react"
 import {
 	Cell,
@@ -29,9 +35,7 @@ import {
 } from "react-aria-components"
 import type { IFile } from "types/app-state"
 import { EmptyPlaceholder } from "./EmptyPlaceHolder"
-
-/** RAC {@link GridListItem} als TanStack-Router-Link ([createLink](https://tanstack.com/router/latest/docs/guide/custom-link)). */
-const GridListItemLink = createLink(GridListItem)
+import { type FileListActions, useFileListActions } from "./useFileListActions"
 
 export type SortBy = "modifiedByMeTime" | "sharedWithMeTime" | "viewedByMeTime"
 
@@ -108,6 +112,7 @@ export default function FileListComponent({
 }: FileListComponentProps) {
 	const headingTag = header ?? "h1"
 	const isDesktop = useIsDesktop()
+	const actions = useFileListActions()
 
 	if (searchTerm || title) {
 		document.title = `${searchTerm ? "Search Result" : (title ?? "")} – Fulcrum.wiki`
@@ -132,6 +137,7 @@ export default function FileListComponent({
 				{isLoading && <Spinner />}
 				{!isLoading && hasFiles && !isDesktop && (
 					<FileListMobileView
+						actions={actions}
 						displayFiles={displayFiles}
 						headingTag={headingTag}
 						markArchived={markArchived}
@@ -142,6 +148,7 @@ export default function FileListComponent({
 				)}
 				{!isLoading && hasFiles && isDesktop && (
 					<FileListDesktopView
+						actions={actions}
 						displayFiles={displayFiles}
 						headingTag={headingTag}
 						locationLabelByFileId={locationLabelByFileId}
@@ -160,6 +167,7 @@ export default function FileListComponent({
 					/>
 				)}
 			</div>
+			{actions.archiveAlert}
 			<style>{`
                     .filelist h1 {
                         border-bottom: 1px solid #dadce0;
@@ -255,11 +263,13 @@ function ArchivedMark() {
 }
 
 type FileListMobileViewProps = FileListHeaderProps & {
+	actions: FileListActions
 	displayFiles: IFile[]
 	markArchived: boolean
 }
 
 function FileListMobileView({
+	actions,
 	displayFiles,
 	headingTag,
 	markArchived,
@@ -280,39 +290,79 @@ function FileListMobileView({
 					title={title}
 				/>
 			</GridListItem>
-			{displayFiles.map((file) => (
-				<GridListItemLink
-					key={file.id}
-					textValue={getTitleFromFile(file)}
-					className="bg-surface-paper flex cursor-pointer rounded-lg p-3 text-inherit no-underline outline-none focus-visible:shadow-(--shadow-focus)"
-					preload="intent"
-					params={{ id: file.id }}
-					to="/page/$id"
-				>
-					<div className="flex items-center justify-center pr-3">
-						<div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-icon-surface">
-							<FileDocumentIcon className="text-icon-blue" size={30} />
+			{displayFiles.map((file) => {
+				const archived = isArchived(file)
+				return (
+					<GridListItem
+						key={file.id}
+						className="bg-surface-paper flex items-center gap-1 rounded-lg pr-1 text-inherit outline-none focus-visible:shadow-(--shadow-focus)"
+						textValue={getTitleFromFile(file)}
+					>
+						<Link
+							className="flex min-w-0 flex-1 items-center py-3 pl-3 pr-1 text-inherit no-underline outline-none"
+							params={{ id: file.id }}
+							preload="intent"
+							to="/page/$id"
+						>
+							<div className="flex items-center justify-center pr-3">
+								<div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-icon-surface">
+									<FileDocumentIcon className="text-icon-blue" size={30} />
+								</div>
+							</div>
+							<div className="flex min-w-0 flex-col justify-between">
+								<p className="flex min-w-0 items-center gap-2 text-lg">
+									<span className="truncate">{getTitleFromFile(file)}</span>
+									{markArchived && archived ? <ArchivedMark /> : null}
+								</p>
+								<p className="flex font-medium text-sm text-text-muted">
+									{file.starred && (
+										<StarIcon className="inline h-3 mr-1 translate-y-0.75 w-3" />
+									)}
+									{formatFileModifiedCaption(file.modifiedTime)}
+								</p>
+							</div>
+						</Link>
+						<div className="shrink-0">
+							<ButtonMenu
+								items={[
+									{
+										key: "star",
+										name: file.starred ? "Unstar" : "Star",
+										icon: file.starred ? StarIcon : StarOutlineIcon,
+										handler: () => {
+											void actions.toggleStar(file)
+										},
+									},
+									{
+										key: "share",
+										name: "Share",
+										icon: AccountPlusOutlineIcon,
+										handler: () => actions.shareFile(file),
+									},
+									{
+										key: "archive",
+										name: archived ? "Restore" : "Archive",
+										icon: archived
+											? ArchiveArrowUpIcon
+											: ArchiveArrowDownOutlineIcon,
+										handler: () => actions.toggleArchive(file),
+									},
+								]}
+								position="right"
+								tooltip="Page actions"
+							>
+								<DotsVerticalIcon size={20} />
+							</ButtonMenu>
 						</div>
-					</div>
-					<div className="flex min-w-0 flex-col justify-between">
-						<p className="flex min-w-0 items-center gap-2 text-lg">
-							<span className="truncate">{getTitleFromFile(file)}</span>
-							{markArchived && isArchived(file) ? <ArchivedMark /> : null}
-						</p>
-						<p className="flex font-medium text-sm text-text-muted">
-							{file.starred && (
-								<StarIcon className="inline h-3 mr-1 translate-y-0.75 w-3" />
-							)}
-							{formatFileModifiedCaption(file.modifiedTime)}
-						</p>
-					</div>
-				</GridListItemLink>
-			))}
+					</GridListItem>
+				)
+			})}
 		</GridList>
 	)
 }
 
 type FileListDesktopViewProps = FileListHeaderProps & {
+	actions: FileListActions
 	displayFiles: IFile[]
 	locationLabelByFileId: Map<string, string>
 	markArchived: boolean
@@ -320,6 +370,7 @@ type FileListDesktopViewProps = FileListHeaderProps & {
 }
 
 function FileListDesktopView({
+	actions,
 	displayFiles,
 	headingTag,
 	locationLabelByFileId,
@@ -373,58 +424,105 @@ function FileListDesktopView({
 					>
 						Location
 					</Column>
+					<Column
+						className="w-32 px-3 py-2 text-right font-normal text-text-muted"
+						id="actions"
+					>
+						<span className="sr-only">Actions</span>
+					</Column>
 				</TableHeader>
 				<TableBody items={displayFiles}>
-					{(file) => (
-						<Row
-							className="cursor-pointer outline-none last:[&>td]:border-b-0 hover:bg-surface-hover focus-visible:shadow-(--shadow-focus)"
-							id={file.id}
-							onAction={() => {
-								navigate({
-									to: "/page/$id",
-									params: { id: file.id },
-								})
-							}}
-							textValue={getTitleFromFile(file)}
-						>
-							<Cell className="border-b border-divider px-3 py-3">
-								<div className="flex min-w-0 items-center gap-3">
-									<FileDocumentIcon className="text-icon-blue" size={22} />
-									<span className="flex min-w-0 items-center gap-1.5 truncate text-text-default">
-										{file.starred && (
-											<StarIcon className="inline h-3 w-3 shrink-0 text-text-muted" />
-										)}
-										<span className="truncate">{getTitleFromFile(file)}</span>
-										{markArchived && isArchived(file) ? (
-											<ArchivedMark />
-										) : null}
-										{file.shared && (
-											<AccountMultipleOutlineIcon
-												className="shrink-0 text-fg-muted"
-												size={16}
-											/>
-										)}
-									</span>
-								</div>
-							</Cell>
-							<Cell className="border-b border-divider px-3 py-3 text-text-muted">
-								{tableMiddleColumn === "reason-suggested"
-									? getReasonSuggestedCaption(sortBy, file)
-									: getDateColumnCaption(sortBy, file)}
-							</Cell>
-							<Cell className="max-w-48 border-b border-divider px-3 py-3 text-text-muted">
-								<div className="flex min-w-0 items-center gap-2">
-									<FolderGoogleDriveIcon
-										className="shrink-0 text-fg-muted"
-										size={18}
-									/>
-									<span className="truncate">
-										{locationLabelByFileId.get(file.id) ?? ""}
-									</span>
-								</div>
-							</Cell>
-						</Row>
-					)}
+					{(file) => {
+						const archived = isArchived(file)
+						return (
+							<Row
+								className="group/row cursor-pointer outline-none last:[&>td]:border-b-0 hover:bg-surface-hover focus-visible:shadow-(--shadow-focus)"
+								id={file.id}
+								onAction={() => {
+									navigate({
+										to: "/page/$id",
+										params: { id: file.id },
+									})
+								}}
+								textValue={getTitleFromFile(file)}
+							>
+								<Cell className="border-b border-divider px-3 py-3">
+									<div className="flex min-w-0 items-center gap-3">
+										<FileDocumentIcon className="text-icon-blue" size={22} />
+										<span className="flex min-w-0 items-center gap-1.5 truncate text-text-default">
+											{file.starred && (
+												<StarIcon className="inline h-3 w-3 shrink-0 text-text-muted" />
+											)}
+											<span className="truncate">
+												{getTitleFromFile(file)}
+											</span>
+											{markArchived && archived ? <ArchivedMark /> : null}
+											{file.shared && (
+												<AccountMultipleOutlineIcon
+													className="shrink-0 text-fg-muted"
+													size={16}
+												/>
+											)}
+										</span>
+									</div>
+								</Cell>
+								<Cell className="border-b border-divider px-3 py-3 text-text-muted">
+									{tableMiddleColumn === "reason-suggested"
+										? getReasonSuggestedCaption(sortBy, file)
+										: getDateColumnCaption(sortBy, file)}
+								</Cell>
+								<Cell className="max-w-48 border-b border-divider px-3 py-3 text-text-muted">
+									<div className="flex min-w-0 items-center gap-2">
+										<FolderGoogleDriveIcon
+											className="shrink-0 text-fg-muted"
+											size={18}
+										/>
+										<span className="truncate">
+											{locationLabelByFileId.get(file.id) ?? ""}
+										</span>
+									</div>
+								</Cell>
+								<Cell className="w-32 border-b border-divider px-3 py-1.5 text-right">
+									<div className="flex items-center justify-end gap-0.5 opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100">
+										<IconButton
+											ariaLabel="Share"
+											className="size-8"
+											onPress={() => actions.shareFile(file)}
+											tooltip="Share"
+										>
+											<AccountPlusOutlineIcon size={18} />
+										</IconButton>
+										<IconButton
+											ariaLabel={file.starred ? "Unstar" : "Star"}
+											className="size-8"
+											onPress={() => {
+												void actions.toggleStar(file)
+											}}
+											tooltip={file.starred ? "Unstar" : "Star"}
+										>
+											{file.starred ? (
+												<StarIcon size={18} style={{ color: "#fbbc05" }} />
+											) : (
+												<StarOutlineIcon size={18} />
+											)}
+										</IconButton>
+										<IconButton
+											ariaLabel={archived ? "Restore" : "Archive"}
+											className="size-8"
+											onPress={() => actions.toggleArchive(file)}
+											tooltip={archived ? "Restore" : "Archive"}
+										>
+											{archived ? (
+												<ArchiveArrowUpIcon size={18} />
+											) : (
+												<ArchiveArrowDownOutlineIcon size={18} />
+											)}
+										</IconButton>
+									</div>
+								</Cell>
+							</Row>
+						)
+					}}
 				</TableBody>
 			</Table>
 		</div>
