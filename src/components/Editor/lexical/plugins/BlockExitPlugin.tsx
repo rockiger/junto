@@ -1,4 +1,4 @@
-import { $isCodeNode, type CodeNode } from "@lexical/code";
+import { $isCodeNode, type CodeNode } from "@lexical/code-core";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { mergeRegister } from "@lexical/utils";
 import {

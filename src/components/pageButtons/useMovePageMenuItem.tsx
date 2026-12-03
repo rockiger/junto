@@ -1,16 +1,21 @@
 import { useFileTree, useRootFolderId } from "lib/query/files-queries";
 import FolderMoveIcon from "mdi-react/FolderMoveOutlineIcon";
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 
-import { MovePageDialog } from "../Sidebar/SidebarTree/MovePageDialog";
 import {
 	listWikiSpaces,
 	spaceRootIds,
 } from "../Sidebar/SidebarTree/wikiSpaces";
 
+const LazyMovePageDialog = lazy(() =>
+	import("../Sidebar/SidebarTree/MovePageDialog").then((module) => ({
+		default: module.MovePageDialog,
+	})),
+);
+
 /**
  * "Move" entry for the page menu. Space homes stay put, so they get no item.
- * The dialog itself commits only when the user presses Move.
+ * The dialog itself is loaded on demand and commits only when the user presses Move.
  */
 export function useMovePageMenuItem(fileId: string) {
 	const { data: files = [] } = useFileTree();
@@ -30,11 +35,14 @@ export function useMovePageMenuItem(fileId: string) {
 					icon: FolderMoveIcon,
 					handler: () => setOpenFor(fileId),
 				},
-		dialog: (
-			<MovePageDialog
-				onClose={() => setOpenFor(null)}
-				pageId={openFor === fileId ? fileId : null}
-			/>
-		),
+		dialog:
+			openFor === fileId ? (
+				<Suspense fallback={null}>
+					<LazyMovePageDialog
+						onClose={() => setOpenFor(null)}
+						pageId={fileId}
+					/>
+				</Suspense>
+			) : null,
 	};
 }

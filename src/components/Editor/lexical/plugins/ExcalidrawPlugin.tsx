@@ -8,6 +8,8 @@ import {
 	type LexicalCommand,
 } from "lexical";
 import {
+	lazy,
+	Suspense,
 	useCallback,
 	useEffect,
 	useRef,
@@ -19,9 +21,7 @@ import { useFileTree } from "lib/query/files-queries";
 import { upsertFilesInTree } from "lib/query/files-cache";
 import { queryClient } from "lib/query/query-client";
 import type { IFile } from "types/app-state";
-import ExcalidrawModal, {
-	type ExcalidrawModalHandle,
-} from "../ExcalidrawModal";
+import type { ExcalidrawModalHandle } from "../ExcalidrawModal";
 import {
 	generateExcalidrawFileName,
 	getSvgFileName,
@@ -38,6 +38,8 @@ import {
 	$isExcalidrawNode,
 	ExcalidrawNode,
 } from "../nodes/ExcalidrawNode";
+
+const LazyExcalidrawModal = lazy(() => import("../ExcalidrawModal"));
 
 export const INSERT_EXCALIDRAW_COMMAND: LexicalCommand<void> = createCommand(
 	"INSERT_EXCALIDRAW_COMMAND",
@@ -59,7 +61,9 @@ export default function ExcalidrawPlugin({
 }) {
 	const [editor] = useLexicalComposerContext();
 	const { data: initialFiles = [] } = useFileTree();
-	const modalRef = useRef<ExcalidrawModalHandle>(null);
+	const modalRef = useRef<ExcalidrawModalHandle | null>(null);
+	const pendingOpenOptionsRef = useRef<ExcalidrawModalOpenOptions | null>(null);
+	const [shouldMountModal, setShouldMountModal] = useState(false);
 	const [previewVersions, setPreviewVersions] = useState<
 		Record<string, number>
 	>({});
@@ -70,8 +74,22 @@ export default function ExcalidrawPlugin({
 		}));
 	}, []);
 
+	const setModalRef = useCallback((instance: ExcalidrawModalHandle | null) => {
+		modalRef.current = instance;
+		if (instance && pendingOpenOptionsRef.current) {
+			const pending = pendingOpenOptionsRef.current;
+			pendingOpenOptionsRef.current = null;
+			instance.open(pending);
+		}
+	}, []);
+
 	const openModal = useCallback((options: ExcalidrawModalOpenOptions) => {
-		modalRef.current?.open(options);
+		if (modalRef.current) {
+			modalRef.current.open(options);
+			return;
+		}
+		pendingOpenOptionsRef.current = options;
+		setShouldMountModal(true);
 	}, []);
 
 	const persistScene = useCallback(
@@ -190,13 +208,17 @@ export default function ExcalidrawPlugin({
 			bumpPreviewRefresh={bumpPreviewRefresh}
 		>
 			{children}
-			<ExcalidrawModal
-				ref={modalRef}
-				onDiscard={handleDiscard}
-				onSave={(state) => {
-					void persistScene(state);
-				}}
-			/>
+			{shouldMountModal ? (
+				<Suspense fallback={null}>
+					<LazyExcalidrawModal
+						ref={setModalRef}
+						onDiscard={handleDiscard}
+						onSave={(state) => {
+							void persistScene(state);
+						}}
+					/>
+				</Suspense>
+			) : null}
 		</ExcalidrawEditorProvider>
 	);
 }

@@ -14,7 +14,7 @@
  * umschließt den Link über `WikiLinkNode` / `$toggleLink`.
  */
 
-import { $isCodeNode } from "@lexical/code";
+import { $isCodeNode } from "@lexical/code-core";
 import { $isLinkNode, $toggleLink } from "@lexical/link";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { $findMatchingParent } from "@lexical/utils";

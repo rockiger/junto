@@ -1,7 +1,8 @@
 import { Link, useNavigate, useRouter } from "@tanstack/react-router"
 import { ButtonMenu } from "components/ButtonMenu"
-import { Spacer, Spinner } from "components/gsuite-components"
 import { IconButton } from "components/gsuite-components/icon-button"
+import Spinner from "components/gsuite-components/spinner"
+import { Spacer } from "components/gsuite-components/style-helpers"
 import { EXT, FOLDER_NAME, OVERVIEW_NAME } from "lib/constants"
 import {
 	getTitleFromFile,

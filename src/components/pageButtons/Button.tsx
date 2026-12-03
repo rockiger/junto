@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import clsx from "clsx";
 
-import { IconButton } from "components/gsuite-components";
+import { IconButton } from "components/gsuite-components/icon-button";
 
 export type PageButtonProps = Omit<
 	ComponentPropsWithoutRef<typeof IconButton>,

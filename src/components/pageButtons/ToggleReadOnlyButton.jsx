@@ -8,13 +8,15 @@ import styles from "./toggle-read-only-button.module.scss";
 const modifier = toKeyName("mode") === "meta" ? "⌘" : "Ctrl";
 
 export const ToggleReadOnlyButton = (props) => {
-	const { onClick, readOnly, style, type } = props;
+	const { onClick, onFocus, onHoverStart, readOnly, style, type } = props;
 	return (
 		<Button
 			className={styles.ToggleReadOnlyButton}
 			style={style}
 			type={type}
 			onClick={onClick}
+			onFocus={onFocus}
+			onHoverStart={onHoverStart}
 			readOnly={readOnly}
 			title={readOnly ? `Edit (e)` : `Save (${modifier}+Enter or Esc)`}
 		>

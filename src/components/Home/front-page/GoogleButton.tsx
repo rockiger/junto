@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Button } from "components/gsuite-components";
+import { Button } from "components/gsuite-components/button";
 
 type GoogleButtonProps = {
 	className?: string;

@@ -47,6 +47,7 @@ import {
 	save,
 } from "./Editor-helper"
 import LexicalWikiEditor from "./lexical"
+import { preloadEditModeBundle } from "./lexical/plugins/loadEditModeBundle"
 
 const isSaveHotkey = isHotkey("mod+Enter")
 const EDITOR_STYLE = {
@@ -507,6 +508,8 @@ const EditorLogic = React.forwardRef(
 								<ToggleReadOnlyButton
 									readOnly={readOnly}
 									onClick={onClickToggleButton}
+									onHoverStart={readOnly ? preloadEditModeBundle : undefined}
+									onFocus={readOnly ? preloadEditModeBundle : undefined}
 								/>
 							</Hint>
 							<Hint id="star_page" scope="wiki_page">

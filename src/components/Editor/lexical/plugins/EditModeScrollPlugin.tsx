@@ -509,6 +509,8 @@ export default function EditModeScrollPlugin({
 	}, [editor])
 
 	// Compensate scrollTop for the toolbar height change before paint to prevent visual jumps.
+	// When entering edit mode while the lazy toolbar chunk is still resolving, also
+	// observe `[data-editor-toolbar]` until its height expands so cold `e` presses stay anchored.
 	useLayoutEffect(() => {
 		const toolbarEl = getToolbarElement()
 		const nextHeight = toolbarEl?.getBoundingClientRect().height ?? 0
@@ -519,17 +521,43 @@ export default function EditModeScrollPlugin({
 			return
 		}
 
-		if (prevLayoutReadOnlyRef.current !== readOnly) {
-			const heightDelta = nextHeight - prevToolbarHeightRef.current
+		const applyHeightDelta = (measuredHeight: number): boolean => {
+			const previousHeight = prevToolbarHeightRef.current ?? 0
+			const heightDelta = measuredHeight - previousHeight
+			if (Math.abs(heightDelta) <= 0.5) {
+				return false
+			}
 			const scrollTarget = getActiveScrollTarget()
 			const currentScrollTop = getScrollTop(scrollTarget)
-
-			if (currentScrollTop > 0 && Math.abs(heightDelta) > 0.5) {
+			if (currentScrollTop > 0) {
 				setScrollTopInstant(scrollTarget, currentScrollTop + heightDelta)
 			}
+			prevToolbarHeightRef.current = measuredHeight
+			return true
+		}
 
-			prevToolbarHeightRef.current = nextHeight
+		if (prevLayoutReadOnlyRef.current !== readOnly) {
+			const compensated = applyHeightDelta(nextHeight)
 			prevLayoutReadOnlyRef.current = readOnly
+
+			if (
+				!readOnly &&
+				!compensated &&
+				toolbarEl &&
+				typeof ResizeObserver !== "undefined"
+			) {
+				const observer = new ResizeObserver(() => {
+					const expandedHeight =
+						getToolbarElement()?.getBoundingClientRect().height ?? 0
+					if (applyHeightDelta(expandedHeight)) {
+						observer.disconnect()
+					}
+				})
+				observer.observe(toolbarEl)
+				return () => {
+					observer.disconnect()
+				}
+			}
 		}
 	}, [readOnly])
 

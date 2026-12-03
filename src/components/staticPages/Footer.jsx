@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import clsx from "clsx";
 
 import "./footer-link.scss";
@@ -18,9 +19,25 @@ export const Footer = () => {
 	);
 };
 
+/**
+ * Navigation link for public footer and header routes.
+ *
+ * What: Uses TanStack Router `<Link>` for internal paths and `<a>` for external URLs.
+ * Why: Prevents full-page reloads and Google API re-initialization when moving
+ * between `/`, `/faq`, `/privacy-policy`, and `/terms-of-service`.
+ * How: Checks whether `to` starts with `"/"` and renders `<Link>` accordingly.
+ */
 export const FooterLink = ({ children, title, to, className = "" }) => {
+	const linkClass = clsx("footer__link col", className);
+	if (typeof to === "string" && to.startsWith("/")) {
+		return (
+			<Link className={linkClass} title={title} to={to}>
+				{children}
+			</Link>
+		);
+	}
 	return (
-		<a className={clsx("footer__link col", className)} href={to} title={title}>
+		<a className={linkClass} href={to} title={title}>
 			{children}
 		</a>
 	);

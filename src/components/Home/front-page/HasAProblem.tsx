@@ -42,6 +42,8 @@ export function HasAProblem() {
 					<img
 						alt="Fulcrum Page"
 						className="w-full max-w-md rounded-lg border border-[#eee] shadow-[0px_1px_8px_0px_rgba(0,0,0,0.2),0px_3px_4px_0px_rgba(0,0,0,0.14),0px_3px_3px_-2px_rgba(0,0,0,0.12)]"
+						decoding="async"
+						loading="lazy"
 						src={assistant}
 					/>
 				</div>

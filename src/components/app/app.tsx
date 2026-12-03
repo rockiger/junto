@@ -2,7 +2,6 @@ import { RouterProvider } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { SearchUIProvider } from "components/app/header/search-ui-context";
-import { MigrationProgress } from "components/MigrationProgress";
 import { AppGoogleAuthProvider, useGoogleAuth } from "lib/googleAuth";
 import {
 	queryClient,
@@ -10,9 +9,32 @@ import {
 	queryPersister,
 } from "lib/query/query-client";
 import { SnackbarProvider } from "notistack";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
+import { useAppStore } from "store/app-store";
 
 import { router } from "router";
+
+const LazyMigrationProgress = lazy(() =>
+	import("components/MigrationProgress").then((module) => ({
+		default: module.MigrationProgress,
+	})),
+);
+
+/**
+ * Mounts `MigrationProgress` lazily only while a legacy `.gwiki` migration is
+ * actively running so `react-aria-components` `ProgressBar` stays out of `index`.
+ */
+function MigrationProgressGate() {
+	const isMigrating = useAppStore((s) => Boolean(s.migration?.running));
+	if (!isMigrating) {
+		return null;
+	}
+	return (
+		<Suspense fallback={null}>
+			<LazyMigrationProgress />
+		</Suspense>
+	);
+}
 
 function InnerApp() {
 	const auth = useGoogleAuth();
@@ -38,7 +60,7 @@ export default function App() {
 					<SearchUIProvider>
 						<SnackbarProvider maxSnack={3}>
 							<InnerApp />
-							<MigrationProgress />
+							<MigrationProgressGate />
 							{import.meta.env?.DEV ? (
 								<TanStackRouterDevtools router={router} />
 							) : null}

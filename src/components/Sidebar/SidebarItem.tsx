@@ -1,7 +1,7 @@
 // @ts-nocheck
 //@ts-check
 import { Link, useLocation } from "@tanstack/react-router";
-import { Tooltip } from "components/gsuite-components";
+import { Tooltip } from "components/gsuite-components/tooltip";
 import clsx from "clsx";
 import type { ComponentType, SVGProps } from "react";
 

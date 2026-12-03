@@ -8,6 +8,7 @@
 
 import { cloneHintMap } from "components/gsuite-components/hint/hint-helpers";
 import { hints as defaultHints } from "lib/constants/hints";
+import { listAppDataFiles, updateAppDataFile } from "lib/gdrive";
 import { getAppState, setAppState } from "store/app-store";
 
 export interface ResetHintsResult {
@@ -58,8 +59,6 @@ export async function resetHintsForCurrentUser(): Promise<ResetHintsResult> {
 	let remoteReset = false;
 
 	try {
-		const { listAppDataFiles, updateAppDataFile } = await import("lib/gdrive");
-
 		if (!hintsFileId) {
 			const appDataFiles = await listAppDataFiles();
 			const hintsFile = appDataFiles.find(

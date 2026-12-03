@@ -3,7 +3,7 @@ import { useLocation } from "@tanstack/react-router";
 import { useFileTree } from "lib/query/files-queries";
 
 import { getPageId, isPage } from "../Sidebar-helper";
-import { filterWikis, sortWikisBy } from "components/wiki-list";
+import { filterWikis, sortWikisBy } from "components/wiki-list/wiki-list-helper";
 import { filterIsNotArchived } from "lib/helper/globalStateHelper";
 import {
 	buildSharedDriveTreeRoots,

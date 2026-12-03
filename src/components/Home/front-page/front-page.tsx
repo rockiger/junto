@@ -97,12 +97,14 @@ export default function FrontPage() {
 							/>
 							<strong className="ml-1.5">- it&apos;s free!</strong>
 						</div>
-						<p className="lg:hidden">
-							<img alt="Fulcrum Page" className={imgShadow} src={page01} />
-						</p>
 					</div>
-					<div className="col mx-auto hidden flex-1 flex-col justify-center px-6 py-6 lg:flex lg:px-6">
-						<img className={imgShadow} alt="Fulcrum Page" src={page01} />
+					<div className="col mx-auto flex flex-1 flex-col justify-center lg:px-6 lg:py-6">
+						<img
+							alt="Fulcrum Page"
+							className={imgShadow}
+							decoding="async"
+							src={page01}
+						/>
 					</div>
 				</div>
 			</div>
@@ -117,7 +119,13 @@ export default function FrontPage() {
 					className="mx-auto flex max-w-7xl flex-col lg:-mx-6 lg:-mt-6 lg:flex-row"
 				>
 					<div className="col mx-auto flex flex-1 flex-col justify-center px-6 py-6 lg:px-6">
-						<img alt="" className={imgShadow} src={page02} />
+						<img
+							alt=""
+							className={imgShadow}
+							decoding="async"
+							loading="lazy"
+							src={page02}
+						/>
 					</div>
 					<div className="col mx-auto flex flex-1 flex-col justify-center px-6 py-6 space-y-4 lg:px-6">
 						<h2 className="frontpage-header max-w-[45rem] text-[42px] leading-tight font-medium max-sm:text-3xl">
@@ -158,6 +166,8 @@ export default function FrontPage() {
 						<img
 							alt="Search"
 							className={`max-w-161.25 w-full ${imgShadow}`}
+							decoding="async"
+							loading="lazy"
 							src={instantSearch}
 						/>
 					</div>
@@ -181,6 +191,8 @@ export default function FrontPage() {
 						<img
 							alt="Share pages"
 							className={`max-w-160.75 ${imgShadow}`}
+							decoding="async"
+							loading="lazy"
 							src={gsuiteIntegrations}
 						/>
 					</div>

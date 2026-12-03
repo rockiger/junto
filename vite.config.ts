@@ -1,11 +1,11 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import optimizeLocales from "@react-aria/optimize-locales-plugin";
+import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig } from "vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
-import babel from "@rolldown/plugin-babel";
-import tsconfigPaths from "vite-tsconfig-paths";
+import { defineConfig } from "vite";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -14,6 +14,9 @@ export default defineConfig(() => {
 		define: {
 			// react-autocomplete references `global.window` (Node-style); browsers only have globalThis.
 			global: "globalThis",
+		},
+		resolve: {
+			tsconfigPaths: true,
 		},
 		// `.env`, `.env.local`, `.env.[mode]`, `.env.[mode].local` — loaded from here.
 		// Only variables prefixed with `VITE_` are exposed to client code via `import.meta.env`.
@@ -43,7 +46,6 @@ export default defineConfig(() => {
 			host: true,
 		},
 		plugins: [
-			tsconfigPaths(),
 			tanstackRouter({
 				target: "react",
 				autoCodeSplitting: true,
@@ -52,6 +54,10 @@ export default defineConfig(() => {
 			react(),
 			babel({
 				presets: [reactCompilerPreset({ target: "19" })],
+			}),
+			// Strip unused non-English React Aria locale tables (~30+ locales).
+			optimizeLocales.vite({
+				locales: ["en-US"],
 			}),
 		],
 	};

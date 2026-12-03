@@ -8,6 +8,8 @@ export function Testimonials() {
 					<img
 						alt="Henry Levins"
 						className="h-full w-full object-cover"
+						decoding="async"
+						loading="lazy"
 						src={henryLevins}
 					/>
 				</div>

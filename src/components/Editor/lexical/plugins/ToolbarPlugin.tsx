@@ -1,4 +1,4 @@
-import { $createCodeNode, $isCodeNode } from "@lexical/code";
+import { $createCodeNode, $isCodeNode } from "@lexical/code-core";
 import { $isLinkNode, TOGGLE_LINK_COMMAND } from "@lexical/link";
 import {
 	$isListNode,
@@ -147,28 +147,36 @@ const menuItemClass =
 	"flex cursor-default items-center gap-2 px-3 py-2 text-sm text-fg-default outline-none hover:bg-surface-hover focus:bg-surface-hover";
 
 function EditorToolbar({
+	bare = false,
 	children,
 	readOnly,
 }: {
+	bare?: boolean;
 	children: ReactNode;
 	readOnly: boolean;
 }) {
+	const content = !readOnly ? (
+		<div
+			className={clsx(
+				"flex w-full min-w-0 gap-1 overflow-x-auto overscroll-x-contain px-2 py-1.5",
+				"[-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+				"lg:mx-4 lg:mb-4 lg:max-w-[calc(100%-2rem)] lg:gap-0 lg:overflow-auto lg:rounded-full lg:bg-surface-container lg:px-5 lg:py-2",
+			)}
+		>
+			{children}
+		</div>
+	) : null;
+
+	if (bare) {
+		return content;
+	}
+
 	return (
 		<div
 			data-editor-toolbar=""
 			className="sticky top-0 z-10 border-b border-edge-strong bg-surface-container lg:top-14 lg:bg-white"
 		>
-			{!readOnly && (
-				<div
-					className={clsx(
-						"flex w-full min-w-0 gap-1 overflow-x-auto overscroll-x-contain px-2 py-1.5",
-						"[-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-						"lg:mx-4 lg:mb-4 lg:max-w-[calc(100%-2rem)] lg:gap-0 lg:overflow-auto lg:rounded-full lg:bg-surface-container lg:px-5 lg:py-2",
-					)}
-				>
-					{children}
-				</div>
-			)}
+			{content}
 		</div>
 	);
 }
@@ -225,6 +233,7 @@ function cellHasRowHeader(cell: TableCellNode): boolean {
 
 export interface ToolbarPluginProps {
 	apiKey: string;
+	bare?: boolean;
 	fileId?: string;
 	items: LinkItem[];
 	readOnly: boolean;
@@ -232,6 +241,7 @@ export interface ToolbarPluginProps {
 
 export default function ToolbarPlugin({
 	apiKey,
+	bare = false,
 	fileId,
 	items,
 	readOnly,
@@ -604,7 +614,7 @@ export default function ToolbarPlugin({
 				onChange={onImageFileSelected}
 				type="file"
 			/>
-			<EditorToolbar readOnly={readOnly}>
+			<EditorToolbar bare={bare} readOnly={readOnly}>
 				<ToolbarGroup>
 					<Hint id="toolbar" scope="editor">
 						<div className="flex items-center gap-0.5">

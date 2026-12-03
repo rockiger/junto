@@ -1,18 +1,8 @@
 import { downloadFile, updateFileMultipart } from "lib/gdrive";
+import { findGwikiFiles, GWIKI_EXT } from "./findGwikiFiles";
 import { slate0ValueToMarkdown } from "./slateToMarkdown.mjs";
 
-const GWIKI_EXT = /\.gwiki$/i;
-
-/** @param {import('types/app-state').IFile[]} files */
-export function findGwikiFiles(files) {
-	if (!Array.isArray(files)) return [];
-	return files.filter(
-		(file) =>
-			!file.trashed &&
-			file.mimeType !== "application/vnd.google-apps.folder" &&
-			GWIKI_EXT.test(file.name),
-	);
-}
+export { findGwikiFiles };
 
 /**
  * Converts one .gwiki Drive file to Markdown in place:

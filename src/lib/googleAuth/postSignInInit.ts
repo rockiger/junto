@@ -5,6 +5,7 @@ import {
 } from "components/gsuite-components/hint";
 import { createFile, createNewWiki } from "db";
 import { OVERVIEW_NAME, OVERVIEW_VALUE } from "lib/constants";
+import { hints } from "lib/constants/hints";
 import {
 	createAppDataFile,
 	downloadFile,
@@ -12,10 +13,7 @@ import {
 	listAppDataFiles,
 	listFilesChunked as listFiles,
 } from "lib/gdrive";
-import {
-	findGwikiFiles,
-	migrateGwikiFiles,
-} from "lib/migration/migrateGwikiFiles";
+import { findGwikiFiles } from "lib/migration/findGwikiFiles";
 import { queryClient } from "lib/query/query-client";
 import { queryKeys } from "lib/query/query-keys";
 import { isUndefined } from "lodash";
@@ -102,6 +100,9 @@ async function migrateLegacyGwikiFiles(
 		migration: { done: 0, running: true, total: targets.length },
 	});
 	try {
+		const { migrateGwikiFiles } = await import(
+			"lib/migration/migrateGwikiFiles"
+		);
 		const result = await migrateGwikiFiles(targets, (done, total) =>
 			setAppState({ migration: { done, running: true, total } }),
 		);
@@ -129,7 +130,6 @@ async function initHints() {
 		const hintsProps = appDataFolderList.find(
 			(file: { name?: string; id: string }) => file.name === "hints.json",
 		);
-		const { hints } = await import("lib/constants/hints");
 
 		if (isUndefined(hintsProps)) {
 			const hintsFileId = await createAppDataFile("hints.json", {});

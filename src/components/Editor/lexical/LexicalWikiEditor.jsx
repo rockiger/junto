@@ -17,6 +17,7 @@ import { $getRoot } from "lexical";
 import { PAGE_WIDTH_FULL } from "lib/pageWidth";
 import {
 	forwardRef,
+	Suspense,
 	useCallback,
 	useEffect,
 	useImperativeHandle,
@@ -31,21 +32,21 @@ import {
 import BlockExitPlugin from "./plugins/BlockExitPlugin";
 import CodeHighlightPlugin from "./plugins/CodeHighlightPlugin";
 import CollapsiblePlugin from "./plugins/CollapsiblePlugin";
-import DraggableBlockPlugin from "./plugins/DraggableBlockPlugin";
 import EditModeScrollPlugin from "./plugins/EditModeScrollPlugin";
 import EditorShortcutsPlugin from "./plugins/EditorShortcutsPlugin";
 import EmbedPlugin from "./plugins/EmbedPlugin";
 import ExcalidrawPlugin from "./plugins/ExcalidrawPlugin";
-import FloatingLinkEditorPlugin from "./plugins/FloatingLinkEditorPlugin";
 import GoogleDriveLinkPlugin from "./plugins/GoogleDriveLinkPlugin";
 import ImagesPlugin from "./plugins/ImagesPlugin";
 import InternalWikiLinkPlugin from "./plugins/InternalWikiLinkPlugin";
 import LayoutPlugin from "./plugins/LayoutPlugin";
+import {
+	LazyEditModeOverlays,
+	LazyEditModeToolbar,
+} from "./plugins/loadEditModeBundle";
 import PasteLinkPlugin from "./plugins/PasteLinkPlugin";
 import ReadOnlyCheckListPlugin from "./plugins/ReadOnlyCheckListPlugin";
 import TitleNavigationPlugin from "./plugins/TitleNavigationPlugin";
-import ToolbarPlugin from "./plugins/ToolbarPlugin";
-import WikiSlashCommandPlugin from "./plugins/WikiSlashCommandPlugin";
 import { wikiTheme } from "./theme";
 import { WIKI_TRANSFORMERS } from "./transformers";
 
@@ -122,12 +123,19 @@ function WikiEditorInner({
 			pageFileName={pageFileName}
 			syncWikiMarkdown={syncWikiMarkdown}
 		>
-			<ToolbarPlugin
-				apiKey={apiKey}
-				fileId={fileId}
-				items={items}
-				readOnly={readOnly}
-			/>
+			{/* Persistent sticky toolbar container keeps the same `[data-editor-toolbar]`
+			    DOM element across read-only and lazy edit-mode transitions so
+			    `EditModeScrollPlugin`'s ResizeObserver catches height expansion cleanly. */}
+			<div
+				data-editor-toolbar=""
+				className="sticky top-0 z-10 border-b border-edge-strong bg-surface-container lg:top-14 lg:bg-white"
+			>
+				{!readOnly && (
+					<Suspense fallback={null}>
+						<LazyEditModeToolbar apiKey={apiKey} fileId={fileId} items={items} />
+					</Suspense>
+				)}
+			</div>
 			<div className="lexical-editor-scroller">
 				<div className="lexical-editor-anchor lg:pl-2" ref={onAnchorRef}>
 					{/* Eigener relative-Container innerhalb des Anchor-Paddings (lg:pl-2),
@@ -159,13 +167,15 @@ function WikiEditorInner({
 					</div>
 				</div>
 			</div>
-			{!readOnly && floatingAnchorElem && (
-				<DraggableBlockPlugin
-					anchorElem={floatingAnchorElem}
-					pageWidth={pageWidth}
-				/>
+			{!readOnly && (
+				<Suspense fallback={null}>
+					<LazyEditModeOverlays
+						floatingAnchorElem={floatingAnchorElem}
+						items={items}
+						pageWidth={pageWidth}
+					/>
+				</Suspense>
 			)}
-			{!readOnly && <WikiSlashCommandPlugin />}
 			<HistoryPlugin />
 			<ListPlugin />
 			{readOnly && canEdit ? (
@@ -176,7 +186,6 @@ function WikiEditorInner({
 			<LinkPlugin />
 			<GoogleDriveLinkPlugin />
 			<InternalWikiLinkPlugin readOnly={readOnly} />
-			{!readOnly && <FloatingLinkEditorPlugin items={items} />}
 			<ClickableLinkPlugin disabled={!readOnly} />
 			<TablePlugin />
 			<TabIndentationPlugin />

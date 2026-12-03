@@ -1,4 +1,4 @@
-import { Spinner } from "components/gsuite-components/";
+import Spinner from "components/gsuite-components/spinner";
 import {
 	Tab,
 	TabList,

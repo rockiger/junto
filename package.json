@@ -5,6 +5,8 @@
 	"dependencies": {
 		"@excalidraw/excalidraw": "^0.18.1",
 		"@lexical/code": "^0.45.0",
+		"@lexical/code-core": "^0.45.0",
+		"@lexical/code-prism": "^0.45.0",
 		"@lexical/link": "^0.45.0",
 		"@lexical/list": "^0.45.0",
 		"@lexical/markdown": "^0.45.0",
@@ -35,7 +37,6 @@
 		"lodash": "^4.18.1",
 		"mdi-react": "^9.4.0",
 		"mermaid": "^12.2.0",
-		"motion": "^12.42.0",
 		"notistack": "^3.0.2",
 		"prop-types": "^15.8.1",
 		"react": "^19",
@@ -46,7 +47,6 @@
 		"react-modal": "^3.16.3",
 		"typescript": "^6.0.3",
 		"vite": "^8.0.16",
-		"vite-tsconfig-paths": "^6.1.1",
 		"zustand": "^5.0.14"
 	},
 	"scripts": {
@@ -93,6 +93,7 @@
 	"devDependencies": {
 		"@babel/core": "^8.0.1",
 		"@lexical/headless": "0.45.0",
+		"@react-aria/optimize-locales-plugin": "^2.0.2",
 		"@rolldown/plugin-babel": "^0.2.3",
 		"@storybook/addon-actions": "^9.0.8",
 		"@storybook/addon-essentials": "^8.6.14",

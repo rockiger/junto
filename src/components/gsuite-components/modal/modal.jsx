@@ -1,13 +1,16 @@
 //@ts-check
-import ReactModal from "react-modal";
 import clsx from "clsx";
 import CloseIcon from "mdi-react/CloseIcon";
+import { useEffect } from "react";
+import ReactModal from "react-modal";
 
 import IconButton from "../icon-button";
 import s from "./modal.module.scss";
 
 export { Modal };
 export default Modal;
+
+let appElementConfigured = false;
 /**
  * @typedef ModalProps
  * @property {any[]} [buttons]
@@ -32,7 +35,13 @@ function Modal({
 	title,
 	...rest
 }) {
-	ReactModal.setAppElement("#root");
+	useEffect(() => {
+		if (appElementConfigured) return;
+		if (typeof document !== "undefined" && document.querySelector("#root")) {
+			ReactModal.setAppElement("#root");
+			appElementConfigured = true;
+		}
+	}, []);
 
 	return (
 		<ReactModal

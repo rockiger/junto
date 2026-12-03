@@ -1,24 +1,24 @@
-// @ts-check
 import { createLink } from "@tanstack/react-router";
-import { Spinner } from "components/gsuite-components";
+import Spinner from "components/gsuite-components/spinner";
 import { Event } from "components/Tracking";
-import { format } from "date-fns";
-import { OVERVIEW_NAME } from "lib/constants";
 import { isArchived } from "lib/helper";
-import _ from "lib/helper/globals";
 import { useFileTree, useRootFolderId } from "lib/query/files-queries";
-import { sortBy } from "lodash";
 import FolderAccountIcon from "mdi-react/FolderAccountIcon";
 import FolderGoogleDriveIcon from "mdi-react/FolderGoogleDriveIcon";
 import { useMemo } from "react";
 import { GridList, GridListItem } from "react-aria-components";
 import type { IFile } from "types/app-state";
+import {
+	filterWikis,
+	getOverviewFile,
+	sortWikisBy,
+} from "./wiki-list-helper";
 
 /** RAC {@link GridListItem} als TanStack-Router-Link ([createLink](https://tanstack.com/router/latest/docs/guide/custom-link)). */
 const GridListItemLink = createLink(GridListItem);
 
 export default WikiList;
-export { WikiList };
+export { filterWikis, getOverviewFile, sortWikisBy, WikiList };
 
 interface WikiListProps {
 	files: IFile[];
@@ -45,7 +45,7 @@ function WikiList({ files, isDashboard, orderBy = "name" }: WikiListProps) {
 	}, [files, orderBy, myFulcrum]);
 	return (
 		<div className="w-full">
-			{(!_.isEmpty(files) || !isFetching) &&
+			{(files.length > 0 || !isFetching) &&
 				!myFulcrum &&
 				wikis.length === 0 &&
 				(isDashboard ? (
@@ -53,7 +53,7 @@ function WikiList({ files, isDashboard, orderBy = "name" }: WikiListProps) {
 				) : (
 					<h2>You don't have any archived wikis.</h2>
 				))}
-			{_.isEmpty(files) && isFetching && <Spinner />}
+			{files.length === 0 && isFetching && <Spinner />}
 			{(isDashboard && myFulcrum) || wikis.length ? (
 				<GridList
 					aria-label="Wiki pages"
@@ -69,20 +69,13 @@ function WikiList({ files, isDashboard, orderBy = "name" }: WikiListProps) {
 						const {
 							id,
 							properties: { pageName = "" } = {},
-							modifiedTime,
 							teamDriveId,
 							starred,
-							viewedByMeTime,
 						} = f;
 						const archived = isArchived(f);
-						const date = format(
-							new Date(viewedByMeTime || modifiedTime || ""),
-							"MMMM dd, yyyy",
-						);
 						return (
 							<WikiCard
 								id={id}
-								date={date}
 								isArchived={archived}
 								isDashboard={isDashboard}
 								isStarred={starred}
@@ -95,12 +88,6 @@ function WikiList({ files, isDashboard, orderBy = "name" }: WikiListProps) {
 					{myFulcrum && (
 						<WikiCard
 							id={myFulcrum.id}
-							date={format(
-								new Date(
-									myFulcrum.viewedByMeTime || myFulcrum.modifiedTime || "",
-								),
-								"MMMM dd, yyyy",
-							)}
 							isArchived={isArchived(myFulcrum)}
 							isStarred={myFulcrum.starred}
 							key={myFulcrum.id}
@@ -115,25 +102,8 @@ function WikiList({ files, isDashboard, orderBy = "name" }: WikiListProps) {
 	);
 }
 
-export function filterWikis(files: IFile[]): IFile[] {
-	return files.filter((file) => file.properties?.pageName);
-}
-
-export function sortWikisBy(attr: "date" | "name" = "name", files: IFile[]) {
-	if (attr === "name") {
-		return sortBy(files, (file) =>
-			file.properties?.pageName ? file.properties.pageName : "My Wiki",
-		);
-	}
-	return sortBy(
-		files,
-		(file) => file.viewedByMeTime || file.modifiedTime,
-	).reverse();
-}
-
 interface WikiCardProps {
 	id: string;
-	date: string;
 	isArchived?: boolean;
 	isDashboard?: boolean;
 	isStarred?: boolean;
@@ -181,13 +151,4 @@ function WikiCard({
 			</div>
 		</GridListItemLink>
 	);
-}
-
-export function getOverviewFile(files: IFile[], rootFolderId: string) {
-	const overview = _.find(
-		files,
-		(file) =>
-			file.name === OVERVIEW_NAME && file.parents.includes(rootFolderId),
-	);
-	return overview ?? null;
 }
