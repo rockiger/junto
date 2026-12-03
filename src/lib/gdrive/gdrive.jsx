@@ -201,19 +201,30 @@ export async function listFilesChunked(searchTerm = "", orderBy = "") {
 	return withAuthRetry(() => listFilesChunkedRequest(searchTerm, orderBy));
 }
 
+/**
+ * Paginates through matching Google Drive files using maximum Drive page size.
+ *
+ * What: Queries `drive.files.list` with `pageSize: 1000` until `nextPageToken`
+ * is exhausted.
+ * Why: Avoids Drive's default 100-item page size (up to 10x more sequential
+ * roundtrips) and skips the slow `fullText contains ''` index scan on full-tree
+ * listings.
+ * How: Uses plain `"trashed=false"` when `searchTerm` is empty, groups
+ * `(fullText or name) and trashed=false` for searches, and appends each page.
+ */
 async function listFilesChunkedRequest(searchTerm = "", orderBy = "") {
 	let files = [];
-	let order = "";
-	let pageToken = "";
-	let q = `fullText contains '${searchTerm}' or name contains '${searchTerm}' and trashed=false`;
-	if (!searchTerm && orderBy) {
-		q = "trashed=false";
-		order = orderBy;
-	}
-	while (typeof pageToken !== "undefined") {
+	const order = !searchTerm && orderBy ? orderBy : "";
+	let pageToken;
+	const q = searchTerm
+		? `(fullText contains '${searchTerm}' or name contains '${searchTerm}') and trashed=false`
+		: "trashed=false";
+
+	do {
 		const response = await getGapi().client.drive.files.list({
 			corpora: "allDrives",
-			pageToken: pageToken,
+			pageSize: 1000,
+			pageToken,
 			fields: `files(${fileFields}), nextPageToken`,
 			includeItemsFromAllDrives: true,
 			orderBy: order,
@@ -221,9 +232,9 @@ async function listFilesChunkedRequest(searchTerm = "", orderBy = "") {
 			supportsAllDrives: true,
 		});
 		pageToken = response.result.nextPageToken;
-		files = files.concat(response.result.files);
-		//pageToken = undefined
-	}
+		files = files.concat(response.result.files || []);
+	} while (pageToken);
+
 	return files;
 }
 

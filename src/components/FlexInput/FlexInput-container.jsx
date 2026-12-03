@@ -1,6 +1,15 @@
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import { FlexInputComponent } from "./FlexInput-component";
 
+/**
+ * Forwarding wrapper around `FlexInputComponent`.
+ *
+ * What: Passes title input props directly to `FlexInputComponent`.
+ * Why: `FlexInputComponent` relies on CSS `field-sizing: content`, so the
+ * legacy `offsetWidth` measurement effect and state caused redundant re-renders
+ * on every title keystroke without affecting layout.
+ * How: Renders `FlexInputComponent` with forwarded ref and props.
+ */
 export const FlexInput = React.forwardRef((props, ref) => {
 	const {
 		id = "",
@@ -11,20 +20,10 @@ export const FlexInput = React.forwardRef((props, ref) => {
 		value,
 		className,
 	} = props;
-	const [width, setWidth] = useState();
-	const h1Ref = useRef(null);
-
-	useEffect(() => {
-		const w = h1Ref.current ? h1Ref.current.offsetWidth * 0.8 : 16;
-		const spaceOffset = value.slice(-1) === " " ? 8 : 0;
-		console.log(w);
-		setWidth(w + 17 + spaceOffset);
-	}, [value]);
 
 	return (
 		<FlexInputComponent
 			className={className}
-			h1Ref={h1Ref}
 			id={id}
 			onBlur={onBlur}
 			onChange={onChange}
@@ -32,7 +31,6 @@ export const FlexInput = React.forwardRef((props, ref) => {
 			placeholder={placeholder}
 			ref={ref}
 			value={value}
-			width={width}
 		/>
 	);
 });

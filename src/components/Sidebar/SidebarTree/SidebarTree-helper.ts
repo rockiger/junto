@@ -4,6 +4,7 @@ import type { IFile } from "types/app-state";
 import type { WikiTreeNode } from "./SidebarTree-types";
 
 export type SidebarTreeIndexes = {
+	filesById: Map<string, IFile>;
 	filesByName: Map<string, IFile>;
 	childrenByParentId: Map<string, IFile[]>;
 	folderIdByPageId: Map<string, string>;
@@ -38,14 +39,25 @@ export function getFolderIdFromIndexes(
 	return null;
 }
 
+/**
+ * Precomputes lookup maps for sidebar tree construction and ancestor checks.
+ *
+ * What: Indexes files by `id`, by `name`, by every `parentId`, and maps each
+ * page to its non-empty child folder ID in O(N) time.
+ * Why: Eliminates repeated O(N) scans inside recursive `buildWikiTreeNode` and
+ * ancestor lookups (`isPageUnderWikiRoot` / `getExpandedAncestorPageIds`).
+ * How: Performs two linear passes over `files` to populate `Map` indexes.
+ */
 export function buildSidebarTreeIndexes(files: IFile[]): SidebarTreeIndexes {
+	const filesById = new Map<string, IFile>();
 	const filesByName = new Map<string, IFile>();
 	const childrenByParentId = new Map<string, IFile[]>();
 
 	for (const file of files) {
+		filesById.set(file.id, file);
 		filesByName.set(file.name, file);
-		const parentId = file.parents?.[0];
-		if (parentId) {
+		for (const parentId of file.parents ?? []) {
+			if (!parentId) continue;
 			const siblings = childrenByParentId.get(parentId);
 			if (siblings) {
 				siblings.push(file);
@@ -67,7 +79,7 @@ export function buildSidebarTreeIndexes(files: IFile[]): SidebarTreeIndexes {
 		}
 	}
 
-	return { filesByName, childrenByParentId, folderIdByPageId };
+	return { filesById, filesByName, childrenByParentId, folderIdByPageId };
 }
 
 export function getOverviewFileId(
@@ -130,12 +142,14 @@ export function isPageUnderWikiRoot(
 	pageId: string,
 	wikiRootFolderId: string | null,
 	files: IFile[],
+	precomputedFilesById?: Map<string, IFile>,
 ): boolean {
 	if (!pageId || !wikiRootFolderId) {
 		return false;
 	}
 
-	const filesById = new Map(files.map((file) => [file.id, file]));
+	const filesById =
+		precomputedFilesById ?? new Map(files.map((file) => [file.id, file]));
 	let folderId = filesById.get(pageId)?.parents?.[0];
 
 	while (folderId) {
@@ -160,17 +174,19 @@ export function getExpandedAncestorPageIds(
 	pageId: string,
 	files: IFile[],
 	rootFolderId: string | null,
+	precomputedFilesById?: Map<string, IFile>,
 ): Set<string> {
 	const expanded = new Set<string>();
-	if (
-		!pageId ||
-		!rootFolderId ||
-		!isPageUnderWikiRoot(pageId, rootFolderId, files)
-	) {
+	if (!pageId || !rootFolderId) {
 		return expanded;
 	}
 
-	const filesById = new Map(files.map((file) => [file.id, file]));
+	const filesById =
+		precomputedFilesById ?? new Map(files.map((file) => [file.id, file]));
+	if (!isPageUnderWikiRoot(pageId, rootFolderId, files, filesById)) {
+		return expanded;
+	}
+
 	const overviewId = getOverviewFileId(files, rootFolderId);
 
 	if (pageId !== overviewId && overviewId) {
@@ -207,9 +223,12 @@ export function buildWikiTreeNode(
 	files: IFile[],
 	indexes: SidebarTreeIndexes,
 ): WikiTreeNode {
+	const candidates = parentFolderId
+		? (indexes.childrenByParentId.get(parentFolderId) ?? [])
+		: [];
 	const seenChildIds = new Set<string>();
 	const childFiles = sortFilesByName(
-		files.filter((file) => {
+		candidates.filter((file) => {
 			if (!shouldFileDisplay(file, parentFolderId)) {
 				return false;
 			}

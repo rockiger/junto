@@ -165,23 +165,24 @@ export async function uploadExcalidrawDrawing({
 	const parentId = getParentFolderId(pageFileId, files);
 	const svgFileName = getSvgFileName(jsonFileName);
 
-	const jsonResult = await uploadOrUpdateBinary({
-		content: json,
-		driveFileId: jsonDriveFileId,
-		fileName: jsonFileName,
-		mimeType: "application/json",
-		parentId,
-	});
+	const [jsonResult, svgResult] = await Promise.all([
+		uploadOrUpdateBinary({
+			content: json,
+			driveFileId: jsonDriveFileId,
+			fileName: jsonFileName,
+			mimeType: "application/json",
+			parentId,
+		}),
+		uploadOrUpdateBinary({
+			content: svg,
+			driveFileId: svgDriveFileId,
+			fileName: svgFileName,
+			mimeType: "image/svg+xml",
+			parentId,
+		}),
+	]);
 	const existingJson = files.find((f) => f.id === jsonResult.driveFileId);
 	if (existingJson) jsonResult.file = existingJson;
-
-	const svgResult = await uploadOrUpdateBinary({
-		content: svg,
-		driveFileId: svgDriveFileId,
-		fileName: svgFileName,
-		mimeType: "image/svg+xml",
-		parentId,
-	});
 	const existingSvg = files.find((f) => f.id === svgResult.driveFileId);
 	if (existingSvg) svgResult.file = existingSvg;
 

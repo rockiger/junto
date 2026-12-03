@@ -44,16 +44,17 @@
       work correctly both with client-side routing and a non-root public URL.
       Learn how to configure a non-root public URL by running `npm run build`.
     -->
-        <!-- <link rel="stylesheet" href="https://ssl.gstatic.com/docs/script/css/add-ons1.css" />  -->
+        <link rel="preconnect" href="https://apis.google.com" />
         <link
-            rel="stylesheet"
-            href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap"
+            rel="preconnect"
+            href="https://www.googleapis.com"
+            crossorigin
         />
-        <!-- <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" /> -->
-
         <script
             type="text/javascript"
             src="https://apis.google.com/js/api.js"
+            async
+            defer
         ></script>
         <title>Fulcrum.wiki - The knowledge base made for Google Drive</title>
         <meta

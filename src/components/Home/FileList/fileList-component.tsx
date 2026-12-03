@@ -4,7 +4,6 @@ import { Spacer, Spinner } from "components/gsuite-components"
 import { IconButton } from "components/gsuite-components/icon-button"
 import { EXT, FOLDER_NAME, OVERVIEW_NAME } from "lib/constants"
 import {
-	getMetaById,
 	getTitleFromFile,
 	isArchived,
 	isWikiRootFolder,
@@ -26,7 +25,7 @@ import FolderGoogleDriveIcon from "mdi-react/FolderGoogleDriveIcon"
 import SortAlphabeticalIcon from "mdi-react/SortAlphabeticalVariantIcon"
 import StarIcon from "mdi-react/StarIcon"
 import StarOutlineIcon from "mdi-react/StarOutlineIcon"
-import { createElement, useMemo } from "react"
+import { createElement, useEffect, useMemo } from "react"
 import {
 	Cell,
 	Column,
@@ -88,13 +87,42 @@ function sortDisplayFiles(files: IFile[], sortBy: SortBy): IFile[] {
 		)
 }
 
+/**
+ * Precomputes wiki/location labels for each displayed file in O(N) time.
+ *
+ * What: Indexes `locationLookupFiles` by ID and by overview-file parent folder,
+ * then resolves each displayed file's ancestor wiki name with per-folder
+ * memoization.
+ * Why: Eliminates repeated `Array.find` scans across the full file list for
+ * every displayed file and ancestor depth (O(N^2 * depth) -> O(N)).
+ * How: Builds `filesById` and `overviewByParentId` in one linear pass and
+ * caches resolved labels per folder ID while walking parent pointers.
+ */
 function buildLocationLabelByFileId(
 	displayFiles: IFile[],
 	locationLookupFiles: IFile[],
 ): Map<string, string> {
+	const filesById = new Map<string, IFile>()
+	const overviewByParentId = new Map<string, IFile>()
+
+	for (const file of locationLookupFiles) {
+		filesById.set(file.id, file)
+		if (file.name === OVERVIEW_NAME && file.parents) {
+			for (const parentId of file.parents) {
+				if (parentId && !overviewByParentId.has(parentId)) {
+					overviewByParentId.set(parentId, file)
+				}
+			}
+		}
+	}
+
+	const folderLabelCache = new Map<string, string>()
 	const labels = new Map<string, string>()
 	for (const file of displayFiles) {
-		labels.set(file.id, getLocationLabel(file, locationLookupFiles))
+		labels.set(
+			file.id,
+			getLocationLabel(file, filesById, overviewByParentId, folderLabelCache),
+		)
 	}
 	return labels
 }
@@ -118,9 +146,11 @@ export default function FileListComponent({
 	const isDesktop = useIsDesktop()
 	const actions = useFileListActions()
 
-	if (searchTerm || title) {
-		document.title = `${searchTerm ? "Search Result" : (title ?? "")} – Fulcrum.wiki`
-	}
+	useEffect(() => {
+		if (searchTerm || title) {
+			document.title = `${searchTerm ? "Search Result" : (title ?? "")} – Fulcrum.wiki`
+		}
+	}, [searchTerm, title])
 
 	const hasFiles = files.length > 0
 
@@ -131,8 +161,8 @@ export default function FileListComponent({
 
 	const lookupFiles = locationLookupFiles ?? files
 	const locationLabelByFileId = useMemo(
-		() => buildLocationLabelByFileId(files, lookupFiles),
-		[files, lookupFiles],
+		() => buildLocationLabelByFileId(displayFiles, lookupFiles),
+		[displayFiles, lookupFiles],
 	)
 
 	return (
@@ -552,6 +582,27 @@ type FormatFileModifiedCaptionOptions = {
 	now?: Date
 }
 
+const defaultDateWithYearFormatter = new Intl.DateTimeFormat(undefined, {
+	day: "numeric",
+	month: "short",
+	year: "numeric",
+})
+
+const defaultDateSameYearFormatter = new Intl.DateTimeFormat(undefined, {
+	day: "numeric",
+	month: "short",
+})
+
+const defaultTimeFormatter = new Intl.DateTimeFormat(undefined, {
+	hour: "2-digit",
+	minute: "2-digit",
+	hour12: false,
+})
+
+const defaultRelativeDayFormatter = new Intl.RelativeTimeFormat(undefined, {
+	numeric: "auto",
+})
+
 /**
  * ISO-Zeitstempel (z. B. Google&nbsp;Drive `modifiedTime`) für die Dateiliste:
  * nur Uhrzeit (heute), „Gestern“/„Yesterday“ … (über `RelativeTimeFormat`), Datum ohne Jahr
@@ -575,41 +626,51 @@ function formatFileModifiedCaption(
 	const calendarDaysBehind = calendarDaysBehindLocal(now, modified)
 
 	if (calendarDaysBehind < 0) {
-		return new Intl.DateTimeFormat(locale, {
-			day: "numeric",
-			month: "short",
-			year: "numeric",
-		}).format(modified)
+		return locale
+			? new Intl.DateTimeFormat(locale, {
+					day: "numeric",
+					month: "short",
+					year: "numeric",
+				}).format(modified)
+			: defaultDateWithYearFormatter.format(modified)
 	}
 
 	if (calendarDaysBehind === 0) {
-		return new Intl.DateTimeFormat(locale, {
-			hour: "2-digit",
-			minute: "2-digit",
-			hour12: false,
-		}).format(modified)
+		return locale
+			? new Intl.DateTimeFormat(locale, {
+					hour: "2-digit",
+					minute: "2-digit",
+					hour12: false,
+				}).format(modified)
+			: defaultTimeFormatter.format(modified)
 	}
 
 	if (calendarDaysBehind === 1) {
-		return new Intl.RelativeTimeFormat(locale, {
-			numeric: "auto",
-		}).format(-1, "day")
+		return locale
+			? new Intl.RelativeTimeFormat(locale, {
+					numeric: "auto",
+				}).format(-1, "day")
+			: defaultRelativeDayFormatter.format(-1, "day")
 	}
 
 	const sameCalendarYear = modified.getFullYear() === now.getFullYear()
 
 	if (!sameCalendarYear) {
-		return new Intl.DateTimeFormat(locale, {
-			day: "numeric",
-			month: "short",
-			year: "numeric",
-		}).format(modified)
+		return locale
+			? new Intl.DateTimeFormat(locale, {
+					day: "numeric",
+					month: "short",
+					year: "numeric",
+				}).format(modified)
+			: defaultDateWithYearFormatter.format(modified)
 	}
 
-	return new Intl.DateTimeFormat(locale, {
-		day: "numeric",
-		month: "short",
-	}).format(modified)
+	return locale
+		? new Intl.DateTimeFormat(locale, {
+				day: "numeric",
+				month: "short",
+			}).format(modified)
+		: defaultDateSameYearFormatter.format(modified)
 }
 
 /**
@@ -644,10 +705,7 @@ function formatReasonSuggestedDate(iso: string | undefined): string {
 	if (Number.isNaN(date.getTime())) {
 		return ""
 	}
-	return new Intl.DateTimeFormat(undefined, {
-		day: "numeric",
-		month: "short",
-	}).format(date)
+	return defaultDateSameYearFormatter.format(date)
 }
 
 function getDateColumnCaption(sortBy: SortBy, file: IFile): string {
@@ -680,42 +738,62 @@ function getReasonSuggestedCaption(sortBy: SortBy, file: IFile): string {
 	return date ? `${action} • ${date}` : action
 }
 
-function getLocationLabel(file: IFile, files: IFile[]): string {
+function getLocationLabel(
+	file: IFile,
+	filesById: Map<string, IFile>,
+	overviewByParentId: Map<string, IFile>,
+	folderLabelCache: Map<string, string>,
+): string {
 	let current: IFile | undefined = file
 	const visited = new Set<string>()
+	const traversedFolderIds: string[] = []
+	let resolvedLabel = ""
 
 	while (current?.parents?.[0]) {
 		if (visited.has(current.id)) {
 			break
 		}
 		visited.add(current.id)
-		const parent = getMetaById(current.parents[0], files)
+		const parentId = current.parents[0]
+		const cached = folderLabelCache.get(parentId)
+		if (cached !== undefined) {
+			resolvedLabel = cached
+			break
+		}
+
+		const parent = filesById.get(parentId)
 		if (!parent) {
 			break
 		}
 
+		traversedFolderIds.push(parent.id)
+
 		if (isWikiRootFolder(parent)) {
-			return getWikiDisplayName(parent, files)
+			resolvedLabel = getWikiDisplayName(parent, overviewByParentId)
+			break
 		}
 
 		if (parent.name === FOLDER_NAME) {
-			const overview = files.find(
-				(el) => el.name === OVERVIEW_NAME && el.parents?.includes(parent.id),
-			)
-			return overview ? getTitleFromFile(overview) : ""
+			const overview = overviewByParentId.get(parent.id)
+			resolvedLabel = overview ? getTitleFromFile(overview) : ""
+			break
 		}
 
 		current = parent
 	}
 
-	return ""
+	for (const folderId of traversedFolderIds) {
+		folderLabelCache.set(folderId, resolvedLabel)
+	}
+
+	return resolvedLabel
 }
 
-function getWikiDisplayName(wikiRootFolder: IFile, files: IFile[]): string {
-	const overview = files.find(
-		(el) =>
-			el.name === OVERVIEW_NAME && el.parents?.includes(wikiRootFolder.id),
-	)
+function getWikiDisplayName(
+	wikiRootFolder: IFile,
+	overviewByParentId: Map<string, IFile>,
+): string {
+	const overview = overviewByParentId.get(wikiRootFolder.id)
 
 	const pageName = overview?.properties?.pageName
 	if (typeof pageName === "string" && pageName.length > 0) {

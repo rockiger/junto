@@ -401,6 +401,8 @@ export default function DraggableBlockPlugin({
 		const host = widthHost;
 		if (!control || !host) return;
 
+		let rafId: number | null = null;
+
 		const place = () => {
 			if (!host.isConnected) return;
 			const hostRect = host.getBoundingClientRect();
@@ -411,16 +413,27 @@ export default function DraggableBlockPlugin({
 			control.style.transform = `translate(${left}px, ${top}px)`;
 		};
 
+		const schedulePlace = () => {
+			if (rafId !== null) return;
+			rafId = requestAnimationFrame(() => {
+				rafId = null;
+				place();
+			});
+		};
+
 		place();
 		const root = editor.getRootElement();
-		root?.addEventListener("scroll", place, { passive: true });
-		window.addEventListener("resize", place);
+		root?.addEventListener("scroll", schedulePlace, { passive: true });
+		window.addEventListener("resize", schedulePlace);
 		const unregister = editor.registerUpdateListener(() => {
-			place();
+			schedulePlace();
 		});
 		return () => {
-			root?.removeEventListener("scroll", place);
-			window.removeEventListener("resize", place);
+			if (rafId !== null) {
+				cancelAnimationFrame(rafId);
+			}
+			root?.removeEventListener("scroll", schedulePlace);
+			window.removeEventListener("resize", schedulePlace);
 			unregister();
 		};
 	}, [anchorElem, editor, widthHost, widthPicker]);

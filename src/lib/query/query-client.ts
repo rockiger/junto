@@ -27,8 +27,10 @@ export const queryPersister = createSyncStoragePersister({
 export const queryPersistDehydrateOptions = {
 	shouldDehydrateQuery: (query: { queryKey: readonly unknown[] }) => {
 		const key = query.queryKey;
+		// Persist only the file tree and root folder ID; unbounded search queries
+		// stay in memory so localStorage writes remain small and fast.
 		return (
-			(key[0] === "files" && (key[1] === "tree" || key[1] === "search")) ||
+			(key[0] === "files" && key[1] === "tree") ||
 			(key[0] === "drive" && key[1] === "rootFolderId")
 		);
 	},

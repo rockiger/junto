@@ -28,6 +28,11 @@ class LocalFulcrumDatabase extends Dexie {
 		this.version(1).stores({
 			pages: "&id, content, editedTime, modifiedTime",
 		});
+		// Drop the unused B-tree index on raw Markdown `content` so page saves and
+		// prefetches do not index multi-kilobyte document bodies in IndexedDB.
+		this.version(2).stores({
+			pages: "&id, editedTime, modifiedTime",
+		});
 
 		// The following line is needed if your typescript
 		// is compiled using babel instead of tsc:
@@ -38,8 +43,7 @@ class LocalFulcrumDatabase extends Dexie {
 export const localDB = new LocalFulcrumDatabase();
 
 export async function getPageById(id: string): Promise<IPage | undefined> {
-	const result = await localDB.pages.where("id").equals(id).first();
-	return result;
+	return localDB.pages.get(id);
 }
 
 export async function addPage(page: IPage): Promise<string> {

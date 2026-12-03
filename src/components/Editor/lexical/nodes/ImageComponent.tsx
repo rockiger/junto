@@ -12,6 +12,11 @@ import {
 	mergeRegister,
 	type NodeKey,
 } from "lexical";
+import {
+	acquireDriveBlobUrl,
+	peekDriveBlobUrl,
+	releaseDriveBlobUrl,
+} from "lib/driveBlobCache";
 import { downloadFileBlob, parseDriveImageFileId } from "lib/gdrive";
 import {
 	type JSX,
@@ -46,10 +51,13 @@ export default function ImageComponent({
 	const [editor] = useLexicalComposerContext();
 	const isEditable = useLexicalEditable();
 	const driveFileId = parseDriveImageFileId(src);
+	const initialCachedBlobUrl = driveFileId
+		? (peekDriveBlobUrl(driveFileId) ?? null)
+		: null;
 	const [displaySrc, setDisplaySrc] = useState<string | null>(
-		driveFileId ? null : src,
+		driveFileId ? initialCachedBlobUrl : src,
 	);
-	const [loading, setLoading] = useState(true);
+	const [loading, setLoading] = useState(!initialCachedBlobUrl);
 	const [failed, setFailed] = useState(false);
 
 	const isInNodeSelection = useMemo(
@@ -70,16 +78,22 @@ export default function ImageComponent({
 			return;
 		}
 
-		let objectUrl: string | null = null;
+		let acquiredUrl: string | null = null;
 		let cancelled = false;
-		setDisplaySrc(null);
+		const cachedUrl = peekDriveBlobUrl(driveFileId) ?? null;
+		setDisplaySrc(cachedUrl);
 		setFailed(false);
-		setLoading(true);
+		if (!cachedUrl) {
+			setLoading(true);
+		}
 
-		downloadFileBlob(driveFileId)
-			.then((blob) => {
-				if (cancelled) return;
-				objectUrl = URL.createObjectURL(blob);
+		acquireDriveBlobUrl(driveFileId, downloadFileBlob)
+			.then((objectUrl) => {
+				if (cancelled) {
+					releaseDriveBlobUrl(objectUrl);
+					return;
+				}
+				acquiredUrl = objectUrl;
 				setDisplaySrc(objectUrl);
 			})
 			.catch(() => {
@@ -88,7 +102,9 @@ export default function ImageComponent({
 
 		return () => {
 			cancelled = true;
-			if (objectUrl) URL.revokeObjectURL(objectUrl);
+			if (acquiredUrl) {
+				releaseDriveBlobUrl(acquiredUrl);
+			}
 		};
 	}, [src, driveFileId]);
 

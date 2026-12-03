@@ -5,7 +5,7 @@ import MenuIcon from "mdi-react/MenuIcon";
 import type { ReactNode } from "react";
 import { useAppStore } from "store/app-store";
 import { navigateToSearch } from "lib/search/navigate-to-search";
-import { useSearchUI } from "./search-ui-context";
+import { useSearchUIActions } from "./search-ui-context";
 import Search from "./search";
 
 export type NavbarProps = {
@@ -15,7 +15,8 @@ export type NavbarProps = {
 
 function Navbar({ isSignedIn, children }: NavbarProps) {
 	const navigate = useNavigate();
-	const { searchValue, setIsSearchFieldActive, resetSearchUI } = useSearchUI();
+	const { getSearchValue, setIsSearchFieldActive, resetSearchUI } =
+		useSearchUIActions();
 	const showSidebarOnMobile = useAppStore((s) => s.showSidebarOnMobile);
 	const setShowSidebarOnMobile = (value: boolean) =>
 		useAppStore.setState({ showSidebarOnMobile: value });
@@ -25,7 +26,7 @@ function Navbar({ isSignedIn, children }: NavbarProps) {
 	const swapHeaderSearchOnDesktop = pathname === "/home";
 
 	const submit = () => {
-		navigateToSearch(navigate, searchValue);
+		navigateToSearch(navigate, getSearchValue());
 		setIsSearchFieldActive(false);
 	};
 

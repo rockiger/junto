@@ -67,6 +67,17 @@ function getSearchResultAuthor(file: IFile): string {
 	)
 }
 
+const searchDateSameYearFormatter = new Intl.DateTimeFormat(undefined, {
+	day: "numeric",
+	month: "short",
+})
+
+const searchDateWithYearFormatter = new Intl.DateTimeFormat(undefined, {
+	day: "numeric",
+	month: "short",
+	year: "numeric",
+})
+
 function formatSearchResultDate(modifiedTime: string | undefined): string {
 	if (!modifiedTime) {
 		return ""
@@ -75,14 +86,9 @@ function formatSearchResultDate(modifiedTime: string | undefined): string {
 	if (Number.isNaN(date.getTime())) {
 		return ""
 	}
-	const options: Intl.DateTimeFormatOptions = {
-		day: "numeric",
-		month: "short",
-	}
-	if (date.getFullYear() !== new Date().getFullYear()) {
-		options.year = "numeric"
-	}
-	return new Intl.DateTimeFormat(undefined, options).format(date)
+	return date.getFullYear() !== new Date().getFullYear()
+		? searchDateWithYearFormatter.format(date)
+		: searchDateSameYearFormatter.format(date)
 }
 
 export type SearchAutocompleteProps = {

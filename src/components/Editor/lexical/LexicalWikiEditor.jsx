@@ -91,6 +91,7 @@ function WikiEditorInner({
 	fileId,
 	floatingAnchorElem,
 	onAnchorRef,
+	onChangeEditorState,
 	onChangeMarkdown,
 	onFocusTitle,
 	pageFileName,
@@ -103,11 +104,15 @@ function WikiEditorInner({
 	const [editor] = useLexicalComposerContext();
 
 	const syncWikiMarkdown = useCallback(() => {
+		if (onChangeEditorState) {
+			onChangeEditorState(() => editor.getEditorState().read($exportWikiMarkdown));
+			return;
+		}
 		if (!onChangeMarkdown) return;
 		editor.read(() => {
 			onChangeMarkdown($exportWikiMarkdown());
 		});
-	}, [editor, onChangeMarkdown]);
+	}, [editor, onChangeEditorState, onChangeMarkdown]);
 
 	const pageWidthAttr = pageWidth === PAGE_WIDTH_FULL ? undefined : pageWidth;
 
@@ -196,6 +201,10 @@ function WikiEditorInner({
 				ignoreHistoryMergeTagChange
 				ignoreSelectionChange
 				onChange={(editorState) => {
+					if (onChangeEditorState) {
+						onChangeEditorState(() => editorState.read($exportWikiMarkdown));
+						return;
+					}
 					if (!onChangeMarkdown) return;
 					const markdown = editorState.read($exportWikiMarkdown);
 					onChangeMarkdown(markdown);
@@ -207,7 +216,9 @@ function WikiEditorInner({
 
 /**
  * Wiki editor on Lexical. `initialValue` is a raw Markdown string;
- * `onChangeMarkdown` receives the serialized Markdown on every change.
+ * `onChangeMarkdown` receives the serialized Markdown on every change, while
+ * `onChangeEditorState` (when provided) receives a lazy serializer closure so
+ * callers can defer Markdown export into their debounce window.
  */
 const LexicalWikiEditor = forwardRef(
 	(
@@ -217,6 +228,7 @@ const LexicalWikiEditor = forwardRef(
 			fileId,
 			initialValue,
 			items,
+			onChangeEditorState,
 			onChangeMarkdown,
 			onFocusTitle,
 			pageFileName,
@@ -296,6 +308,7 @@ const LexicalWikiEditor = forwardRef(
 					floatingAnchorElem={floatingAnchorElem}
 					items={items}
 					onAnchorRef={onAnchorRef}
+					onChangeEditorState={onChangeEditorState}
 					onChangeMarkdown={onChangeMarkdown}
 					onFocusTitle={onFocusTitle}
 					pageFileName={pageFileName}

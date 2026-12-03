@@ -49,6 +49,11 @@ import {
 import LexicalWikiEditor from "./lexical"
 
 const isSaveHotkey = isHotkey("mod+Enter")
+const EDITOR_STYLE = {
+	fontSize: "1rem",
+	padding: "2rem 1.25rem",
+	overflowY: "auto",
+}
 
 const EditorLogic = React.forwardRef(
 	(
@@ -80,11 +85,13 @@ const EditorLogic = React.forwardRef(
 				new URLSearchParams(searchStr.slice(1)).has("edit"))
 		const [readOnly, setReadOnly] = useState(!hasEdit)
 		const [reloadConfirmOpen, setReloadConfirmOpen] = useState(false)
-		const [_height, setHeight] = useState("calc(100dvh - 65px - 57px)")
-		const [{ pageWidth: initialPageWidth }] = useState(() =>
-			parsePageContent(initialValue),
+		const parsedInitial = useMemo(
+			() => parsePageContent(initialValue),
+			[initialValue],
 		)
-		const [pageWidth, setPageWidth] = useState<PageWidth>(initialPageWidth)
+		const [pageWidth, setPageWidth] = useState<PageWidth>(
+			parsedInitial.pageWidth,
+		)
 		const pageWidthRef = useRef(pageWidth)
 		const checkingRemoteUpdateRef = useRef(false)
 		const lastRemoteCheckRef = useRef(0)
@@ -118,16 +125,20 @@ const EditorLogic = React.forwardRef(
 			readOnlyRef.current = readOnly
 		}, [readOnly])
 
-		const editorBody = parsePageContent(initialValue).body
+		const editorBody = parsedInitial.body
+
+		const autocompleteItems = useMemo(
+			() => convertFilesToAutocompletItems(initialFiles),
+			[initialFiles],
+		)
 
 		useEffect(() => {
 			pageWidthRef.current = pageWidth
 		}, [pageWidth])
 
 		useEffect(() => {
-			const parsed = parsePageContent(initialValue)
-			setPageWidth(parsed.pageWidth)
-		}, [fileId, initialValue])
+			setPageWidth(parsedInitial.pageWidth)
+		}, [fileId, parsedInitial.pageWidth])
 
 		useEffect(() => {
 			async function onKeyDown(ev) {
@@ -183,12 +194,6 @@ const EditorLogic = React.forwardRef(
 			}
 			window.addEventListener("keydown", onKeyDown)
 
-			if (readOnly) {
-				setHeight(`calc(100dvh - 65px - 40px`)
-			} else {
-				setHeight(`calc(100dvh - 65px - 40px - 43px)`)
-			}
-
 			return function cleanup() {
 				window.removeEventListener("keydown", onKeyDown)
 			}
@@ -203,8 +208,6 @@ const EditorLogic = React.forwardRef(
 			}
 			// eslint-disable-next-line
 		}, [])
-
-		useEffect(() => { }, [initialFiles, fileId])
 
 		async function saveToDriveAndLocalDB(fileId, initialValue) {
 			console.log("saveToDriveAndLocalDB")
@@ -251,10 +254,26 @@ const EditorLogic = React.forwardRef(
 			}
 		}, [saveChecklistChanges])
 
+		/**
+		 * Debounced Markdown serializer & localStorage draft writer.
+		 *
+		 * What: Accepts either a serialized Markdown string or a lazy `() => string`
+		 * exporter closure, running the export once per 300 ms typing pause (or
+		 * synchronously on `.flush()` before saving / switching page width).
+		 * Why: Deferring `$exportWikiMarkdown()` out of every keystroke avoids
+		 * serializing the entire document tree on every typed character.
+		 * How: Evaluates `markdownOrGetter` inside the debounced callback and
+		 * wraps it with the current `pageWidthRef.current` frontmatter.
+		 */
 		const onChangeMarkdown = useMemo(
 			() =>
-				debounce((markdown) => {
-					localStorage.setItem(fileId, markdown)
+				debounce((markdownOrGetter) => {
+					const markdown =
+						typeof markdownOrGetter === "function"
+							? markdownOrGetter()
+							: markdownOrGetter
+					const full = serializePageContent(markdown, pageWidthRef.current)
+					localStorage.setItem(fileId, full)
 				}, 300),
 			[fileId],
 		)
@@ -333,9 +352,8 @@ const EditorLogic = React.forwardRef(
 		}
 
 		const handleMarkdownChange = useCallback(
-			(markdown) => {
-				const full = serializePageContent(markdown, pageWidthRef.current)
-				onChangeMarkdown(full)
+			(markdownOrGetter) => {
+				onChangeMarkdown(markdownOrGetter)
 				if (readOnly && canEdit) {
 					saveChecklistChanges()
 				}
@@ -409,17 +427,19 @@ const EditorLogic = React.forwardRef(
 			}
 		}
 
-		pageShortcutRef.current = {
-			beforeEnterEdit,
-			canEdit,
-			fileId,
-			fileName,
-			initialValue,
-			inputRef,
-			readOnly,
-			saveToDriveAndLocalDB,
-			toggleStar,
-		}
+		useEffect(() => {
+			pageShortcutRef.current = {
+				beforeEnterEdit,
+				canEdit,
+				fileId,
+				fileName,
+				initialValue,
+				inputRef,
+				readOnly,
+				saveToDriveAndLocalDB,
+				toggleStar,
+			}
+		})
 
 		const canCreateSubpage =
 			canEdit && readOnly && initialFiles.some((file) => file.id === fileId)
@@ -517,19 +537,15 @@ const EditorLogic = React.forwardRef(
 					canEdit={canEdit}
 					fileId={fileId}
 					initialValue={editorBody}
-					items={convertFilesToAutocompletItems(initialFiles)}
+					items={autocompleteItems}
+					onChangeEditorState={handleMarkdownChange}
 					onChangeMarkdown={handleMarkdownChange}
 					onFocusTitle={focusTitleInput}
 					pageFileName={fileName}
 					pageWidth={pageWidth}
 					ref={setMergedEditorRef}
 					readOnly={readOnly}
-					style={{
-						fontSize: "1rem",
-						//! height,
-						padding: "2rem 1.25rem",
-						overflowY: "auto",
-					}}
+					style={EDITOR_STYLE}
 				/>
 				{canEdit && !readOnly && (
 					<Beforeunload

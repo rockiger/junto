@@ -65,8 +65,11 @@ export const Search: FC<SearchProps> = ({
 	const [selectedRow, setSelectedRow] = useState<number | null>(null)
 	const [submitSelected, setSubmitSelected] = useState(false)
 	const filteredFiles = useMemo(
-		() => filterSearchAutocompleteFiles(initialFiles, searchValue),
-		[initialFiles, searchValue],
+		() =>
+			isSearchFieldActive
+				? filterSearchAutocompleteFiles(initialFiles, searchValue)
+				: [],
+		[initialFiles, isSearchFieldActive, searchValue],
 	)
 
 	const inputRef = useRef<HTMLInputElement>(null)

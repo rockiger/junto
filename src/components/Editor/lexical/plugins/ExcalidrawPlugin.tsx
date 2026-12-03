@@ -14,6 +14,7 @@ import {
 	useState,
 	type ReactNode,
 } from "react";
+import { seedDriveBlobUrl } from "lib/driveBlobCache";
 import { useFileTree } from "lib/query/files-queries";
 import { upsertFilesInTree } from "lib/query/files-cache";
 import { queryClient } from "lib/query/query-client";
@@ -99,7 +100,7 @@ export default function ExcalidrawPlugin({
 					);
 				}
 
-				const { jsonDriveFileId, jsonFile, svgFile } =
+				const { jsonDriveFileId, jsonFile, svgDriveFileId: savedSvgDriveFileId, svgFile } =
 					await uploadExcalidrawDrawing({
 						json: state.sceneJson,
 						jsonDriveFileId: state.driveFileId,
@@ -110,6 +111,10 @@ export default function ExcalidrawPlugin({
 						svgDriveFileId,
 					});
 
+				seedDriveBlobUrl(
+					savedSvgDriveFileId,
+					new Blob([svg], { type: "image/svg+xml" }),
+				);
 				upsertFilesInTree(queryClient, [jsonFile, svgFile]);
 
 				editor.update(

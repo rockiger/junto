@@ -388,6 +388,7 @@ function SearchPane({
 
 function pagesInSpace(files: IFile[], space: WikiSpace, query: string) {
 	const needle = query.trim().toLocaleLowerCase("en");
+	const filesById = new Map(files.map((file) => [file.id, file]));
 	const pages = [{ id: space.rootPageId, label: space.label }];
 	for (const file of files) {
 		if (file.id === space.rootPageId || file.trashed || isArchived(file)) {
@@ -395,7 +396,7 @@ function pagesInSpace(files: IFile[], space: WikiSpace, query: string) {
 		}
 		if (
 			!isPage(file) ||
-			!isPageUnderWikiRoot(file.id, space.rootFolderId, files)
+			!isPageUnderWikiRoot(file.id, space.rootFolderId, files, filesById)
 		) {
 			continue;
 		}

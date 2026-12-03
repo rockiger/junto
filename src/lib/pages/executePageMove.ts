@@ -57,9 +57,37 @@ export async function executePageMove(
 			retargetOptimisticFolder(placeholderId, createdId);
 			targetFolderId = createdId;
 		}
-		for (const entry of entries) {
-			await moveDriveEntry(entry.id, entry.sourceId, targetFolderId);
-			movedIds.add(entry.id);
+		// Run independent Drive move requests in parallel while keeping query cache
+		// patches sequential below so no update overwrites a sibling patch.
+		const moveResults = await Promise.allSettled(
+			entries.map(async (entry) => {
+				const moved = (await moveFile(
+					entry.id,
+					entry.sourceId,
+					targetFolderId,
+				)) as { parents?: string[] };
+				return { entry, moved };
+			}),
+		);
+		let firstError: Error | null = null;
+		for (const result of moveResults) {
+			if (result.status === "fulfilled") {
+				const { entry, moved } = result.value;
+				movedIds.add(entry.id);
+				patchFileCaches(
+					queryClient,
+					{ parents: moved.parents?.length ? moved.parents : [targetFolderId] },
+					entry.id,
+				);
+			} else {
+				console.error(result.reason);
+				if (!firstError) {
+					firstError = new Error("The page could not be moved.");
+				}
+			}
+		}
+		if (firstError) {
+			throw firstError;
 		}
 	} catch (error) {
 		for (const entry of entries) {
@@ -187,24 +215,4 @@ function removeFromTree(fileId: string | null): void {
 		queryClient,
 		tree.filter((file) => file.id !== fileId),
 	);
-}
-
-async function moveDriveEntry(
-	fileId: string,
-	sourceId: string,
-	targetId: string,
-): Promise<void> {
-	try {
-		const moved = (await moveFile(fileId, sourceId, targetId)) as {
-			parents?: string[];
-		};
-		patchFileCaches(
-			queryClient,
-			{ parents: moved.parents?.length ? moved.parents : [targetId] },
-			fileId,
-		);
-	} catch (error) {
-		console.error(error);
-		throw new Error("The page could not be moved.");
-	}
 }

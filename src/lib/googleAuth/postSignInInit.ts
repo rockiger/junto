@@ -27,13 +27,45 @@ export function resetPostSignInInit() {
 	postSignInInitStarted = false;
 }
 
+/**
+ * Loads the user's root Drive folder and file tree in parallel while
+ * deduplicating against any concurrent `useFileTree()` query.
+ *
+ * What: Resolves `getFolderId()` and `queryKeys.filesTree` concurrently,
+ * runs legacy `.gwiki` migration if needed, and creates the initial root wiki
+ * for brand-new accounts.
+ * Why: Eliminates the sequential `getFolderId -> listFiles` waterfall and
+ * prevents a duplicate full Drive crawl alongside `useFileTree()` on sign-in.
+ * How: Uses `queryClient.fetchQuery` on `queryKeys.filesTree` (`staleTime: 0`)
+ * so TanStack Query shares an active in-flight fetch with `useFileTree()`.
+ */
 async function initFiles() {
-	const rootFolderId = await getFolderId();
+	const rootFolderPromise = getFolderId();
+	const filesPromise = queryClient
+		.fetchQuery({
+			queryKey: queryKeys.filesTree,
+			queryFn: () => listFiles(""),
+			staleTime: 0,
+		})
+		.then((files) => ({ ok: true as const, files }))
+		.catch((err: unknown) => ({ ok: false as const, err }));
+
+	const rootFolderId = await rootFolderPromise;
 	if (rootFolderId) {
+		const filesResult = await filesPromise;
+		if (!filesResult.ok) {
+			const message =
+				filesResult.err instanceof Error
+					? filesResult.err.message
+					: String(filesResult.err);
+			alert(`Couldn't load files: ${message}`);
+			return;
+		}
 		try {
-			let files = await listFiles();
-			files = await migrateLegacyGwikiFiles(files);
-			queryClient.setQueryData(queryKeys.filesTree, files);
+			const migratedFiles = await migrateLegacyGwikiFiles(filesResult.files);
+			if (migratedFiles !== filesResult.files) {
+				queryClient.setQueryData(queryKeys.filesTree, migratedFiles);
+			}
 			queryClient.setQueryData(queryKeys.rootFolderId, rootFolderId);
 		} catch (err: unknown) {
 			const message = err instanceof Error ? err.message : String(err);
@@ -41,6 +73,8 @@ async function initFiles() {
 		}
 		return;
 	}
+
+	await filesPromise;
 
 	const newRootFolderId = await createNewWiki({});
 	if (!newRootFolderId) {
@@ -127,8 +161,7 @@ export async function runPostSignInInit() {
 	postSignInInitStarted = true;
 
 	try {
-		await initFiles();
-		await initHints();
+		await Promise.all([initFiles(), initHints()]);
 	} catch (error) {
 		postSignInInitStarted = false;
 		throw error;

@@ -8,7 +8,7 @@ import {
 } from "components/gsuite-components/tabs";
 import WikiList from "components/wiki-list";
 import Search from "components/app/header/search";
-import { useSearchUI } from "components/app/header/search-ui-context";
+import { useSearchUIActions } from "components/app/header/search-ui-context";
 import { LOCALSTORAGE_NAME } from "lib/constants";
 import { filterIsNotArchived } from "lib/helper/globalStateHelper";
 import { useGoogleAuth } from "lib/googleAuth";
@@ -47,7 +47,8 @@ function Home({ isCreatingNewFile }: { isCreatingNewFile: boolean }) {
 	);
 
 	const navigate = useNavigate();
-	const { searchValue, resetSearchUI, setIsSearchFieldActive } = useSearchUI();
+	const { getSearchValue, resetSearchUI, setIsSearchFieldActive } =
+		useSearchUIActions();
 
 	const setSortByAndLocalStorage = (nextSortBy: SortBy) => {
 		setSortBy(nextSortBy);
@@ -55,7 +56,7 @@ function Home({ isCreatingNewFile }: { isCreatingNewFile: boolean }) {
 	};
 
 	const submit = () => {
-		navigateToSearch(navigate, searchValue);
+		navigateToSearch(navigate, getSearchValue());
 		setIsSearchFieldActive(false);
 	};
 

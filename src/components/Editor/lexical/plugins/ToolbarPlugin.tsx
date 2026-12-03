@@ -55,6 +55,7 @@ import {
 	type TextFormatType,
 } from "lexical";
 import { OPEN_LINK_DIALOG_COMMAND } from "./editorCommands";
+import { seedDriveBlobUrl } from "lib/driveBlobCache";
 import { driveImageSrc, uploadBinaryFile } from "lib/gdrive";
 import { appendToTree } from "lib/query/files-cache";
 import { useFileTree } from "lib/query/files-queries";
@@ -253,13 +254,26 @@ export default function ToolbarPlugin({
 		const selection = $getSelection();
 		if (!$isRangeSelection(selection)) return;
 
-		setFormats({
-			bold: selection.hasFormat("bold"),
-			code: selection.hasFormat("code"),
-			italic: selection.hasFormat("italic"),
-			strikethrough: selection.hasFormat("strikethrough"),
-			underline: selection.hasFormat("underline"),
-		});
+		const nextBold = selection.hasFormat("bold");
+		const nextCode = selection.hasFormat("code");
+		const nextItalic = selection.hasFormat("italic");
+		const nextStrikethrough = selection.hasFormat("strikethrough");
+		const nextUnderline = selection.hasFormat("underline");
+		setFormats((prev) =>
+			prev.bold === nextBold &&
+			prev.code === nextCode &&
+			prev.italic === nextItalic &&
+			prev.strikethrough === nextStrikethrough &&
+			prev.underline === nextUnderline
+				? prev
+				: {
+						bold: nextBold,
+						code: nextCode,
+						italic: nextItalic,
+						strikethrough: nextStrikethrough,
+						underline: nextUnderline,
+					},
+		);
 		setTextColor($getSelectionStyleValueForProperty(selection, "color", ""));
 		setHighlightColor(
 			$getSelectionStyleValueForProperty(selection, "background-color", ""),
@@ -294,6 +308,10 @@ export default function ToolbarPlugin({
 	}, []);
 
 	useEffect(() => {
+		if (readOnly) {
+			return;
+		}
+		editor.getEditorState().read(updateToolbar);
 		return mergeRegister(
 			editor.registerUpdateListener(({ editorState }) => {
 				editorState.read(updateToolbar);
@@ -307,7 +325,7 @@ export default function ToolbarPlugin({
 				COMMAND_PRIORITY_CRITICAL,
 			),
 		);
-	}, [editor, updateToolbar]);
+	}, [editor, readOnly, updateToolbar]);
 
 	const formatText = (format: TextFormatType) => (event: MouseEvent) => {
 		event.preventDefault();
@@ -368,7 +386,9 @@ export default function ToolbarPlugin({
 	};
 
 	const openLinkDialogRef = useRef(openLinkDialog);
-	openLinkDialogRef.current = openLinkDialog;
+	useEffect(() => {
+		openLinkDialogRef.current = openLinkDialog;
+	});
 
 	useEffect(() => {
 		return editor.registerCommand(
@@ -448,6 +468,7 @@ export default function ToolbarPlugin({
 		try {
 			const parentId = getParentFolderId(fileId, initialFiles);
 			const uploaded = (await uploadBinaryFile({ file, parentId })) as IFile;
+			seedDriveBlobUrl(uploaded.id, file);
 			appendToTree(queryClient, uploaded);
 			editor.dispatchCommand(INSERT_IMAGE_COMMAND, {
 				src: driveImageSrc(uploaded.id),

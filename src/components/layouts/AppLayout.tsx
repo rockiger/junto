@@ -3,7 +3,7 @@ import clsx from "clsx"
 import Header from "components/app/header"
 import {
 	type SearchSlot,
-	useSearchUI,
+	useSearchUIActions,
 } from "components/app/header/search-ui-context"
 import Sidebar from "components/app/sidebar"
 import { Hint } from "components/gsuite-components/hint"
@@ -11,13 +11,7 @@ import { DashboardMobileDock } from "components/Home/dashboard-mobile"
 import { useGoogleAuth } from "lib/googleAuth"
 import { useIsDesktop } from "lib/hooks/useMediaQuery"
 import PlusIcon from "mdi-react/PlusIcon"
-import {
-	type ReactNode,
-	startTransition,
-	useEffect,
-	useLayoutEffect,
-	useRef,
-} from "react"
+import { type ReactNode, startTransition, useLayoutEffect, useRef } from "react"
 import logo from "../../static/logo_48.svg"
 
 const DASHBOARD_HEADLINE = "Welcome to Fulcrum Wiki"
@@ -54,17 +48,12 @@ export default function AppLayout({ children, isPageEditor }: AppLayoutProps) {
 	const isSearchPage = pathname === "/search"
 	const sectionHeadline = SECTION_HEADLINES[pathname]
 	const { isSignedIn } = useGoogleAuth()
-	const { isSearchFieldActive, setIsSearchFieldActive, setActiveSearchSlot } =
-		useSearchUI()
+	const { getIsSearchFieldActive, setIsSearchFieldActive, setActiveSearchSlot } =
+		useSearchUIActions()
 	const isDesktop = useIsDesktop()
-	const isSearchFieldActiveRef = useRef(isSearchFieldActive)
 	const layoutRef = useRef<HTMLDivElement>(null)
 	const mainContentRef = useRef<HTMLElement>(null)
 	const prevRouteKeyRef = useRef(`${isPageEditor ? "page" : "dash"}:${pathname}`)
-
-	useEffect(() => {
-		isSearchFieldActiveRef.current = isSearchFieldActive
-	}, [isSearchFieldActive])
 
 	// Synchronize scroll position and `data-main-scrolled` before paint so
 	// header/inline search fields never flash or animate out of sync on route entry.
@@ -121,7 +110,7 @@ export default function AppLayout({ children, isPageEditor }: AppLayoutProps) {
 
 			syncScrolledDom(scrolled)
 
-			if (scrolled && isSearchFieldActiveRef.current) {
+			if (scrolled && getIsSearchFieldActive()) {
 				setIsSearchFieldActive(false)
 			}
 		}
@@ -146,6 +135,7 @@ export default function AppLayout({ children, isPageEditor }: AppLayoutProps) {
 			delete layout.dataset.mainScrolled
 		}
 	}, [
+		getIsSearchFieldActive,
 		isDesktop,
 		isPageEditor,
 		pathname,

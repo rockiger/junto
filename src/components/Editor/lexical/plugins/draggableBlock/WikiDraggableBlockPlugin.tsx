@@ -181,8 +181,14 @@ export function WikiDraggableBlockPlugin({
 		});
 	}, [editor]);
 
+	const draggableBlockElemRef = useRef<HTMLElement | null>(null);
+
 	const setDraggableBlockElem = useCallback(
 		(elem: HTMLElement | null) => {
+			if (draggableBlockElemRef.current === elem) {
+				return;
+			}
+			draggableBlockElemRef.current = elem;
 			setDraggableBlockElemState(elem);
 			onElementChanged?.(elem);
 		},
@@ -190,7 +196,10 @@ export function WikiDraggableBlockPlugin({
 	);
 
 	useEffect(() => {
-		function onMouseMove(event: MouseEvent) {
+		let rafId: number | null = null;
+		let pendingEvent: MouseEvent | null = null;
+
+		function processMouseMove(event: MouseEvent) {
 			if (lockMenu) return;
 			const target = event.target;
 			if (!isHTMLElement(target)) {
@@ -204,17 +213,41 @@ export function WikiDraggableBlockPlugin({
 			);
 		}
 
+		function onMouseMove(event: MouseEvent) {
+			if (lockMenu) return;
+			pendingEvent = event;
+			if (rafId !== null) return;
+			rafId = requestAnimationFrame(() => {
+				rafId = null;
+				const nextEvent = pendingEvent;
+				pendingEvent = null;
+				if (nextEvent) {
+					processMouseMove(nextEvent);
+				}
+			});
+		}
+
 		function onMouseLeave() {
+			if (rafId !== null) {
+				cancelAnimationFrame(rafId);
+				rafId = null;
+				pendingEvent = null;
+			}
 			if (lockMenu) return;
 			setDraggableBlockElem(null);
 		}
 
 		if (scrollerElem != null) {
-			scrollerElem.addEventListener("mousemove", onMouseMove);
+			scrollerElem.addEventListener("mousemove", onMouseMove, {
+				passive: true,
+			});
 			scrollerElem.addEventListener("mouseleave", onMouseLeave);
 		}
 
 		return () => {
+			if (rafId !== null) {
+				cancelAnimationFrame(rafId);
+			}
 			if (scrollerElem != null) {
 				scrollerElem.removeEventListener("mousemove", onMouseMove);
 				scrollerElem.removeEventListener("mouseleave", onMouseLeave);

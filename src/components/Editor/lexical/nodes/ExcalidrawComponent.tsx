@@ -9,9 +9,15 @@ import {
 	CLICK_COMMAND,
 	COMMAND_PRIORITY_LOW,
 	DRAGSTART_COMMAND,
+	HISTORY_MERGE_TAG,
 	mergeRegister,
 	type NodeKey,
 } from "lexical";
+import {
+	acquireDriveBlobUrl,
+	releaseDriveBlobUrl,
+	seedDriveBlobUrl,
+} from "lib/driveBlobCache";
 import { downloadFileBlob } from "lib/gdrive";
 import {
 	useCallback,
@@ -88,18 +94,31 @@ export default function ExcalidrawComponent({
 
 	const allFiles = useMemo(() => initialFiles as IFile[], [initialFiles]);
 	const allFilesRef = useRef(allFiles);
-	allFilesRef.current = allFiles;
+	const driveFileIdRef = useRef(driveFileId);
+	const sceneJsonRef = useRef(sceneJson);
+	useEffect(() => {
+		allFilesRef.current = allFiles;
+	}, [allFiles]);
+	useEffect(() => {
+		driveFileIdRef.current = driveFileId;
+	}, [driveFileId]);
+	useEffect(() => {
+		sceneJsonRef.current = sceneJson;
+	}, [sceneJson]);
 
 	const cacheSceneOnNode = useCallback(
 		(jsonDriveId: string, json: string) => {
 			setResolvedSceneJson(json);
-			editor.update(() => {
-				const node = $getNodeByKey(nodeKey);
-				if ($isExcalidrawNode(node)) {
-					node.setDriveFileId(jsonDriveId);
-					node.setSceneJson(json);
-				}
-			});
+			editor.update(
+				() => {
+					const node = $getNodeByKey(nodeKey);
+					if ($isExcalidrawNode(node)) {
+						node.setDriveFileId(jsonDriveId);
+						node.setSceneJson(json);
+					}
+				},
+				{ tag: HISTORY_MERGE_TAG },
+			);
 		},
 		[editor, nodeKey],
 	);
@@ -128,13 +147,17 @@ export default function ExcalidrawComponent({
 		sceneJson,
 	]);
 
+	// SVG-first preview loading: resolves & acquires the cached `.excalidraw.svg`
+	// directly without downloading `.excalidraw.json` or mutating Lexical on view.
+	// Falls back to downloading `.excalidraw.json` + generating/uploading the SVG
+	// only for legacy drawings without an SVG companion yet.
 	useEffect(() => {
 		if (!fileId) {
 			setLoading(false);
 			return;
 		}
 
-		let objectUrl: string | null = null;
+		let acquiredUrl: string | null = null;
 		let cancelled = false;
 		const currentFiles = allFilesRef.current;
 
@@ -147,37 +170,41 @@ export default function ExcalidrawComponent({
 			setDisplaySrc(null);
 
 			try {
-				const sceneResult =
-					sceneJson != null
-						? { driveFileId: driveFileId ?? "", sceneJson }
-						: await resolveAndDownloadExcalidrawScene({
-								driveFileId,
-								fileName,
-								files: currentFiles,
-								pageFileId: pageId,
-							});
-				if (cancelled) return;
-
-				if (!sceneResult) {
-					if (!cancelled) {
-						setLoading(false);
-						setFailed(true);
-					}
-					return;
-				}
-
-				if (!sceneJson) {
-					cacheSceneOnNode(sceneResult.driveFileId, sceneResult.sceneJson);
-				}
-
 				const svgFileName = getSvgFileName(fileName);
 				let svgDriveId = await resolveExcalidrawDriveFileId(
 					svgFileName,
 					pageId,
-					allFilesRef.current,
+					currentFiles,
 				);
+				if (cancelled) return;
 
 				if (!svgDriveId) {
+					const initialSceneJson = sceneJsonRef.current;
+					const initialDriveFileId = driveFileIdRef.current;
+					const sceneResult =
+						initialSceneJson != null
+							? {
+									driveFileId: initialDriveFileId ?? "",
+									sceneJson: initialSceneJson,
+								}
+							: await resolveAndDownloadExcalidrawScene({
+									driveFileId: initialDriveFileId,
+									fileName,
+									files: allFilesRef.current,
+									pageFileId: pageId,
+								});
+					if (cancelled) return;
+
+					if (!sceneResult) {
+						setLoading(false);
+						setFailed(true);
+						return;
+					}
+
+					if (!initialSceneJson) {
+						cacheSceneOnNode(sceneResult.driveFileId, sceneResult.sceneJson);
+					}
+
 					const svgString = await sceneJsonToSvgString(sceneResult.sceneJson);
 					if (cancelled) return;
 
@@ -189,6 +216,10 @@ export default function ExcalidrawComponent({
 					});
 					svgDriveId = svgDriveFileId;
 
+					seedDriveBlobUrl(
+						svgDriveFileId,
+						new Blob([svgString], { type: "image/svg+xml" }),
+					);
 					upsertFilesInTree(queryClient, [svgFile]);
 				}
 
@@ -200,9 +231,15 @@ export default function ExcalidrawComponent({
 					return;
 				}
 
-				const blob = await downloadFileBlob(svgDriveId);
-				if (cancelled) return;
-				objectUrl = URL.createObjectURL(blob);
+				const objectUrl = await acquireDriveBlobUrl(
+					svgDriveId,
+					downloadFileBlob,
+				);
+				if (cancelled) {
+					releaseDriveBlobUrl(objectUrl);
+					return;
+				}
+				acquiredUrl = objectUrl;
 				setDisplaySrc(objectUrl);
 				setLoading(false);
 			} catch {
@@ -216,7 +253,9 @@ export default function ExcalidrawComponent({
 		void loadPreview();
 		return () => {
 			cancelled = true;
-			if (objectUrl) URL.revokeObjectURL(objectUrl);
+			if (acquiredUrl) {
+				releaseDriveBlobUrl(acquiredUrl);
+			}
 		};
 	}, [cacheSceneOnNode, fileId, fileName, previewVersion]);
 

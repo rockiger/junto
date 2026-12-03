@@ -130,12 +130,14 @@ export function useFileListActions(): FileListActions {
 		for (const child of children) {
 			patchFileCaches(queryClient, { parents: [newParentFolderId] }, child.id);
 		}
-		for (const child of children) {
-			const currentParentFolder = child.parents?.[0] ?? null;
-			if (currentParentFolder) {
-				await moveFile(child.id, currentParentFolder, newParentFolderId);
-			}
-		}
+		await Promise.all(
+			children.map((child) => {
+				const currentParentFolder = child.parents?.[0] ?? null;
+				return currentParentFolder
+					? moveFile(child.id, currentParentFolder, newParentFolderId)
+					: Promise.resolve();
+			}),
+		);
 
 		await archivePageWithoutChildren(archiveFile);
 	}

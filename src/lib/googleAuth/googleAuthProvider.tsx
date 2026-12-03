@@ -7,6 +7,7 @@ import {
 	useState,
 	type ReactNode,
 } from "react";
+import { clearDriveBlobCache } from "lib/driveBlobCache";
 import { clearPageContentCache } from "lib/pageContentStore";
 import { queryClient } from "lib/query/query-client";
 import { resetAppStore } from "store/app-store";
@@ -139,6 +140,7 @@ export function GoogleAuthProvider({ children }: GoogleAuthProviderProps) {
 		setIsSigningIn(false);
 		setUserId("");
 		clearPageContentCache();
+		clearDriveBlobCache();
 		queryClient.clear();
 		resetAppStore();
 	}, []);

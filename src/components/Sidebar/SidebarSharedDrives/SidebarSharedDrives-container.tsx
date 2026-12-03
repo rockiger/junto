@@ -45,17 +45,25 @@ export function SidebarSharedDrives() {
 
 		for (const file of sharedDriveWikiItems) {
 			const wikiRootFolderId = file.parents[0];
-			if (isPageUnderWikiRoot(currentPageId, wikiRootFolderId, initialFiles)) {
+			if (
+				isPageUnderWikiRoot(
+					currentPageId,
+					wikiRootFolderId,
+					initialFiles,
+					treeIndexes.filesById,
+				)
+			) {
 				return getExpandedAncestorPageIds(
 					currentPageId,
 					initialFiles,
 					wikiRootFolderId,
+					treeIndexes.filesById,
 				);
 			}
 		}
 
 		return new Set<string>();
-	}, [currentPageId, initialFiles, sharedDriveWikiItems]);
+	}, [currentPageId, initialFiles, sharedDriveWikiItems, treeIndexes]);
 
 	if (sharedDriveRoots.length === 0) {
 		return null;
