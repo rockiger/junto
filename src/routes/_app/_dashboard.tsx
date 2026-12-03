@@ -1,7 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 
-import DashboardLayout from "components/layouts/DashboardLayout";
-
+/**
+ * Dashboard route group wrapper; the persistent header/sidebar shell lives in `/_app`.
+ */
 export const Route = createFileRoute("/_app/_dashboard")({
-	component: DashboardLayout,
+	component: DashboardRouteOutlet,
 });
+
+function DashboardRouteOutlet() {
+	return <Outlet />;
+}

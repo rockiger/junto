@@ -47,7 +47,6 @@ export default defineConfig(() => {
 			tanstackRouter({
 				target: "react",
 				autoCodeSplitting: true,
-				defaultPreload: "intent",
 			}),
 			tailwindcss(),
 			react(),

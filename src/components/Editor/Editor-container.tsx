@@ -53,6 +53,7 @@ const isSaveHotkey = isHotkey("mod+Enter")
 const EditorLogic = React.forwardRef(
 	(
 		{
+			beforeEnterEdit,
 			canEdit,
 			checkRemoteUpdate,
 			contentReloadKey = 0,
@@ -143,6 +144,9 @@ const EditorLogic = React.forwardRef(
 				) {
 					ev.stopPropagation()
 					ev.preventDefault()
+					if (shortcut.beforeEnterEdit) {
+						await shortcut.beforeEnterEdit()
+					}
 					setReadOnly(false)
 					Event("Editor", "Activate Editor", "Keyboard Shortcut")
 				} else if (isSaveHotkey(ev) && shortcut.readOnly === false) {
@@ -221,6 +225,9 @@ const EditorLogic = React.forwardRef(
 			ev.preventDefault()
 			ev.stopPropagation()
 			if (readOnly === true) {
+				if (beforeEnterEdit) {
+					await beforeEnterEdit()
+				}
 				setReadOnly(false)
 				Event("Editor", "Activate Editor", "Button")
 			} else if (readOnly === false) {
@@ -403,6 +410,7 @@ const EditorLogic = React.forwardRef(
 		}
 
 		pageShortcutRef.current = {
+			beforeEnterEdit,
 			canEdit,
 			fileId,
 			fileName,

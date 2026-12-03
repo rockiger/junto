@@ -1,7 +1,6 @@
-/* global gapi */
-
 import {
 	Navigate,
+	useLocation,
 	useNavigate,
 	useParams,
 	useRouter,
@@ -23,14 +22,27 @@ import { useGoogleAuth } from "lib/googleAuth";
 import { getFileNameFromTitle, getTitleFromFile } from "lib/helper";
 import { useIsDesktop } from "lib/hooks/useMediaQuery";
 import { getPageById, putPage } from "lib/localDB";
-import { patchFileCaches } from "lib/query/files-cache";
+import {
+	downloadAndCachePageContent,
+	getCachedPageContent,
+	hasDriveFilesClient,
+	isPageCacheFresh,
+	setCachedPageContent,
+} from "lib/pageContentCache";
+import { getFileTree, patchFileCaches } from "lib/query/files-cache";
 import { useFileTree } from "lib/query/files-queries";
 import { queryClient } from "lib/query/query-client";
 import { resolveRemoteUpdate } from "lib/remotePageUpdate";
 import ArrowLeftIcon from "mdi-react/ArrowLeftIcon";
 import LockOutlineIcon from "mdi-react/LockOutlineIcon";
 import type { ChangeEvent, KeyboardEvent } from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+	startTransition,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import { setAppState } from "store/app-store";
 import type { IFile } from "types/app-state";
 
@@ -44,6 +56,45 @@ type PageProps = {
 	setGoToNewFile: (v: boolean) => void;
 };
 
+type LoadedPageState = {
+	canEdit: boolean;
+	content: string;
+	fileId: string;
+	fileName: string;
+	pageHead: string;
+};
+
+type PendingRemoteUpdate = {
+	content: string;
+	fileId: string;
+	modifiedTime: string;
+};
+
+/**
+ * Checks whether the current URL search string requests immediate edit mode (`?edit`).
+ */
+function hasEditQueryParam(searchStr: string): boolean {
+	return (
+		searchStr === "?edit" ||
+		(searchStr.startsWith("?") &&
+			new URLSearchParams(searchStr.slice(1)).has("edit"))
+	);
+}
+
+/**
+ * Wiki page view combining immediate header/breadcrumb rendering, RAM/`localDB`
+ * caching with stale-while-revalidate refresh, and Lexical editor hosting.
+ *
+ * What: Loads metadata and Markdown content for `/page/$id`, tracks remote
+ * updates on tab refocus, and coordinates title renaming and `viewedByMeTime`.
+ * Why: Renders cached or prefetched pages in 0 ms without waiting for the full
+ * Google Drive file tree, eliminates duplicate parallel downloads on navigation,
+ * and shows title/breadcrumbs immediately while fresh content downloads.
+ * How: Reads synchronous RAM cache + `useFileTree()` metadata on render, runs a
+ * single race-safe `useEffect` per `(isSignedIn, fileId)` with deduplicated
+ * downloads via `pageContentCache`, and gates entering edit mode on any
+ * in-flight background revalidation so stale content is never edited.
+ */
 export default function Page({
 	isCreatingNewFile,
 	setGoToNewFile: _setGoToNewFile,
@@ -52,27 +103,65 @@ export default function Page({
 	const navigate = useNavigate();
 	const router = useRouter();
 	const params = useParams({ from: "/_app/page/$id" });
+	const { searchStr } = useLocation();
 	const { data: initialFiles = [] } = useFileTree();
 
-	const [canEdit, setCanEdit] = useState(false);
+	const fileId = params.id;
+	const wantsEditMode = hasEditQueryParam(searchStr);
+
 	const [, setEditorDeltaState] = useState<Record<string, unknown>>({});
-	const [fileId, setFileId] = useState(() => params.id);
-	const [fileName, setFileName] = useState(UNTITLEDFILE);
-	const [pageHead, setPageHead] = useState(UNTITLEDNAME);
-	const [fileLoaded, setFileLoaded] = useState(false);
-	const [fileLoading, setFileLoading] = useState(false);
-	const [initialContent, setInitialContent] = useState<string | undefined>(
-		undefined,
-	);
+	const [loadedPage, setLoadedPage] = useState<LoadedPageState | null>(null);
+	const [titleDraft, setTitleDraft] = useState<{
+		fileId: string;
+		value: string;
+	} | null>(null);
 	const [contentReloadKey, setContentReloadKey] = useState(0);
+	const [revalidatingFileId, setRevalidatingFileId] = useState<string | null>(
+		null,
+	);
+	const [reloadTrigger, setReloadTrigger] = useState(0);
 
 	const knownRemoteModifiedTimeRef = useRef("");
+	const pendingRemoteUpdateRef = useRef<PendingRemoteUpdate | null>(null);
+	const pendingRefreshRef = useRef<{
+		fileId: string;
+		promise: Promise<void>;
+	} | null>(null);
+	const lastMarkedViewedIdRef = useRef<string | null>(null);
+	const prevScrolledFileIdRef = useRef<string | null>(null);
 
 	const editorRef = useRef<{ focus?: () => boolean } | null>(null);
 	const inputRef = useRef<HTMLInputElement | null>(null);
-	const prevParamsIdRef = useRef<string | null>(null);
 
 	const isMobile = !useIsDesktop();
+
+	const fileMetaFromTree = initialFiles.find((el: IFile) => el.id === fileId);
+	const cachedInRam = getCachedPageContent(fileId);
+	const hasSyncRamContent = Boolean(
+		fileMetaFromTree &&
+			cachedInRam &&
+			(isPageCacheFresh(cachedInRam, fileMetaFromTree.modifiedTime ?? "") ||
+				!wantsEditMode),
+	);
+
+	const activeLoadedPage =
+		loadedPage?.fileId === fileId ? loadedPage : null;
+
+	const fileLoaded = activeLoadedPage !== null || hasSyncRamContent;
+	const hasHeaderMetadata = fileLoaded || Boolean(fileMetaFromTree);
+	const canEdit =
+		activeLoadedPage?.canEdit ??
+		Boolean(fileMetaFromTree?.capabilities?.canEdit);
+	const fileName =
+		activeLoadedPage?.fileName ?? fileMetaFromTree?.name ?? UNTITLEDFILE;
+	const basePageHead =
+		activeLoadedPage?.pageHead ??
+		(fileMetaFromTree ? getTitleFromFile(fileMetaFromTree) : UNTITLEDNAME);
+	const pageHead =
+		titleDraft?.fileId === fileId ? titleDraft.value : basePageHead;
+	const initialContent =
+		activeLoadedPage?.content ??
+		(hasSyncRamContent ? cachedInRam?.content : undefined);
 
 	const onBack = () => {
 		if (router.history.canGoBack()) {
@@ -86,15 +175,15 @@ export default function Page({
 		setEditorDeltaState(delta);
 	}, []);
 
-	const loadEditorContentRef = useRef<
-		(explicitFileId?: string) => Promise<void>
-	>(async () => {});
-
+	/**
+	 * Downloads a file from Google Drive and preserves existing session-refresh
+	 * and not-found error handling.
+	 */
 	const downloadFileContent = useCallback(
 		async (driveFileId: string) => {
 			try {
 				const fileContent = await downloadFile(driveFileId);
-				return fileContent;
+				return fileContent as string | undefined;
 			} catch (err: unknown) {
 				console.log({ err });
 				const rawBody =
@@ -104,14 +193,19 @@ export default function Page({
 					typeof (err as { body: string }).body === "string"
 						? (err as { body: string }).body
 						: "{}";
-				const body = JSON.parse(rawBody) as {
-					error?: { message?: string };
-				};
-				const { error = {} } = body;
+				let error: { message?: string } = {};
+				try {
+					const body = JSON.parse(rawBody) as {
+						error?: { message?: string };
+					};
+					error = body.error ?? {};
+				} catch {
+					error = {};
+				}
 				if (error.message === "Invalid Credentials") {
 					try {
 						await refreshSession();
-						void loadEditorContentRef.current();
+						setReloadTrigger((count) => count + 1);
 					} catch (e) {
 						alert(`Couldn't refresh session:`);
 						console.log({ err: e });
@@ -127,63 +221,19 @@ export default function Page({
 		[navigate],
 	);
 
-	const loadEditorContent = useCallback(
-		async (explicitFileId?: string) => {
-			const id = explicitFileId ?? fileId;
-			if (!id) {
-				void navigate({ to: "/home" });
-				return;
-			}
-
-			let fileContent: string | undefined;
-			let fileDescription: IFile | undefined = initialFiles.find(
-				(el: IFile) => el.id === id,
-			);
-
-			if (!fileDescription) {
-				fileDescription = (await getFileDescription(id)) as IFile;
-			}
-
-			if (!fileDescription) {
-				void navigate({ to: "/home" });
-				return;
-			}
-
-			const nextPageHead = getTitleFromFile(fileDescription);
-
-			const page = await getPageById(id);
-			console.log(page);
-			const remoteModified = fileDescription.modifiedTime ?? "";
-			if (page && page.editedTime >= remoteModified) {
-				console.log(page.editedTime);
-				fileContent = page.content;
-			} else {
-				console.log("Need to look for file in server");
-				fileContent = await downloadFileContent(id);
-				const contentToStore = fileContent ?? "";
-				await putPage({
-					id,
-					content: contentToStore,
-					editedTime: remoteModified,
-					modifiedTime: remoteModified,
-				});
-			}
-			knownRemoteModifiedTimeRef.current = remoteModified;
-
-			setCanEdit(Boolean(fileDescription.capabilities?.canEdit));
-			setInitialContent(fileContent ? fileContent : "");
-			setFileLoaded(true);
-			setFileLoading(false);
-			setFileName(fileDescription.name);
-			setPageHead(nextPageHead);
-		},
-		[downloadFileContent, fileId, initialFiles, navigate],
-	);
-
-	loadEditorContentRef.current = loadEditorContent;
+	/**
+	 * Awaits an in-flight stale-while-revalidate download before allowing the user
+	 * to enter edit mode on a cached read-only preview.
+	 */
+	const ensureFreshBeforeEdit = useCallback(async () => {
+		const pending = pendingRefreshRef.current;
+		if (pending && pending.fileId === fileId) {
+			await pending.promise;
+		}
+	}, [fileId]);
 
 	const checkRemoteUpdate = useCallback(async () => {
-		if (!fileId) return false;
+		if (!fileId || !hasDriveFilesClient()) return false;
 
 		const fileDescription = (await getFileDescription(fileId)) as
 			| IFile
@@ -212,27 +262,64 @@ export default function Page({
 			remoteContent,
 		});
 		knownRemoteModifiedTimeRef.current = result.knownModifiedTime;
+
+		if (result.hasUpdate) {
+			pendingRemoteUpdateRef.current = {
+				fileId,
+				content: remoteContent,
+				modifiedTime: remoteModified,
+			};
+		} else {
+			pendingRemoteUpdateRef.current = null;
+			// Persist the bumped Drive modifiedTime when content is unchanged (e.g.
+			// after a viewedByMeTime write) so future revisits remain a fresh cache hit.
+			const unchangedPage = {
+				id: fileId,
+				content: remoteContent,
+				editedTime: remoteModified,
+				modifiedTime: remoteModified,
+			};
+			setCachedPageContent(unchangedPage);
+			await putPage(unchangedPage);
+		}
+
 		return result.hasUpdate;
 	}, [fileId]);
 
 	const reloadFromRemote = useCallback(async () => {
 		if (!fileId) return false;
 
-		const fileContent = await downloadFileContent(fileId);
-		if (fileContent === undefined) return false;
+		let fileContent: string | undefined;
+		let remoteModified = "";
 
-		const fileDescription = (await getFileDescription(fileId)) as IFile;
-		const remoteModified = fileDescription?.modifiedTime ?? "";
+		const pending = pendingRemoteUpdateRef.current;
+		if (pending && pending.fileId === fileId) {
+			pendingRemoteUpdateRef.current = null;
+			fileContent = pending.content;
+			remoteModified = pending.modifiedTime;
+		} else {
+			fileContent = await downloadFileContent(fileId);
+			if (fileContent === undefined) return false;
 
-		await putPage({
+			const fileDescription = (await getFileDescription(fileId)) as IFile;
+			remoteModified = fileDescription?.modifiedTime ?? "";
+		}
+
+		const nextPage = {
 			id: fileId,
 			content: fileContent,
 			editedTime: remoteModified,
 			modifiedTime: remoteModified,
-		});
+		};
+		setCachedPageContent(nextPage);
+		await putPage(nextPage);
 
 		knownRemoteModifiedTimeRef.current = remoteModified;
-		setInitialContent(fileContent);
+		setLoadedPage((prev) =>
+			prev && prev.fileId === fileId
+				? { ...prev, content: fileContent ?? "" }
+				: prev,
+		);
 		setContentReloadKey((key) => key + 1);
 
 		return true;
@@ -240,65 +327,238 @@ export default function Page({
 
 	useEffect(() => {
 		setAppState({ goToNewFile: false });
-	}, []);
+	}, [fileId]);
 
 	useEffect(() => {
 		document.title = `${pageHead} – Fulcrum.wiki`;
 	}, [pageHead]);
 
+	// Single race-safe page loader: resolves RAM -> localDB -> Drive without waiting
+	// for the full file tree and deduplicates concurrent hover-prefetch downloads.
 	useEffect(() => {
-		if (initialFiles.length === 0) return;
-
-		if (prevParamsIdRef.current === null) {
-			prevParamsIdRef.current = params.id;
+		if (!isSignedIn || !fileId) {
 			return;
 		}
 
-		if (prevParamsIdRef.current === params.id) return;
-
-		prevParamsIdRef.current = params.id;
-		setAppState({ goToNewFile: false });
-		setFileId(params.id);
+		let cancelled = false;
+		pendingRemoteUpdateRef.current = null;
 		setContentReloadKey(0);
-		knownRemoteModifiedTimeRef.current = "";
-		setFileLoaded(false);
-		document.getElementById("main-content")?.scrollTo({ top: 0 });
-		window.scrollTo({ top: 0 });
-		void loadEditorContent(params.id);
-	}, [params.id, initialFiles.length, loadEditorContent]);
 
+		if (
+			prevScrolledFileIdRef.current !== null &&
+			prevScrolledFileIdRef.current !== fileId
+		) {
+			document.getElementById("main-content")?.scrollTo({ top: 0 });
+			window.scrollTo({ top: 0 });
+		}
+		prevScrolledFileIdRef.current = fileId;
+
+		const loadPage = async () => {
+			const treeFiles = getFileTree(queryClient);
+			let fileDescription = treeFiles.find((el: IFile) => el.id === fileId);
+
+			// Guard test / cold-boot environments before gapi.client.drive is ready.
+			if (!fileDescription && !hasDriveFilesClient()) {
+				return;
+			}
+
+			// Fast path: already warm & fresh in RAM (e.g. hover prefetch or recent page).
+			const ramEntry = getCachedPageContent(fileId);
+			if (
+				fileDescription &&
+				isPageCacheFresh(ramEntry, fileDescription.modifiedTime ?? "")
+			) {
+				const remoteModified = fileDescription.modifiedTime ?? "";
+				knownRemoteModifiedTimeRef.current = remoteModified;
+				setLoadedPage({
+					fileId,
+					content: ramEntry.content,
+					fileName: fileDescription.name,
+					pageHead: getTitleFromFile(fileDescription),
+					canEdit: Boolean(fileDescription.capabilities?.canEdit),
+				});
+				return;
+			}
+
+			// Read localDB in parallel with single-file Drive metadata lookup (if not in tree).
+			const localPagePromise = getPageById(fileId);
+			const descriptionPromise = fileDescription
+				? Promise.resolve(fileDescription)
+				: (getFileDescription(fileId) as Promise<IFile | undefined>);
+
+			const [localPage, resolvedDescription] = await Promise.all([
+				localPagePromise,
+				descriptionPromise,
+			]);
+			if (cancelled) return;
+
+			fileDescription = resolvedDescription;
+			if (!fileDescription || !fileDescription.id) {
+				void navigate({ to: "/home" });
+				return;
+			}
+
+			const nextPageHead = getTitleFromFile(fileDescription);
+			const nextCanEdit = Boolean(fileDescription.capabilities?.canEdit);
+			const nextFileName = fileDescription.name;
+			const remoteModified = fileDescription.modifiedTime ?? "";
+
+			const bestCached =
+				ramEntry && (!localPage || ramEntry.editedTime >= localPage.editedTime)
+					? ramEntry
+					: localPage;
+
+			if (bestCached && bestCached.editedTime >= remoteModified) {
+				setCachedPageContent(bestCached);
+				knownRemoteModifiedTimeRef.current = remoteModified;
+				setLoadedPage({
+					fileId,
+					content: bestCached.content,
+					fileName: nextFileName,
+					pageHead: nextPageHead,
+					canEdit: nextCanEdit,
+				});
+				return;
+			}
+
+			// Stale-while-revalidate: render cached read-only content immediately and
+			// refresh from Google Drive in the background.
+			if (bestCached && !wantsEditMode) {
+				setCachedPageContent(bestCached);
+				knownRemoteModifiedTimeRef.current = bestCached.editedTime;
+				setLoadedPage({
+					fileId,
+					content: bestCached.content,
+					fileName: nextFileName,
+					pageHead: nextPageHead,
+					canEdit: nextCanEdit,
+				});
+				setRevalidatingFileId(fileId);
+
+				const refreshPromise = (async () => {
+					const freshContent = await downloadAndCachePageContent(
+						fileId,
+						remoteModified,
+						{ fetcher: downloadFileContent },
+					);
+					if (cancelled) return;
+
+					knownRemoteModifiedTimeRef.current = remoteModified;
+					if (
+						freshContent !== undefined &&
+						freshContent !== bestCached.content
+					) {
+						setLoadedPage({
+							fileId,
+							content: freshContent,
+							fileName: nextFileName,
+							pageHead: nextPageHead,
+							canEdit: nextCanEdit,
+						});
+						setContentReloadKey((key) => key + 1);
+					}
+				})().finally(() => {
+					if (pendingRefreshRef.current?.promise === refreshPromise) {
+						pendingRefreshRef.current = null;
+					}
+					if (!cancelled) {
+						setRevalidatingFileId((current) =>
+							current === fileId ? null : current,
+						);
+					}
+				});
+
+				pendingRefreshRef.current = { fileId, promise: refreshPromise };
+				await refreshPromise;
+				return;
+			}
+
+			// Cache miss (or ?edit with stale cache): download before mounting editor.
+			const downloadedContent = await downloadAndCachePageContent(
+				fileId,
+				remoteModified,
+				{ fetcher: downloadFileContent },
+			);
+			if (cancelled) return;
+
+			if (downloadedContent === undefined) {
+				return;
+			}
+
+			knownRemoteModifiedTimeRef.current = remoteModified;
+			setLoadedPage({
+				fileId,
+				content: downloadedContent,
+				fileName: nextFileName,
+				pageHead: nextPageHead,
+				canEdit: nextCanEdit,
+			});
+		};
+
+		void loadPage();
+
+		return () => {
+			cancelled = true;
+		};
+	}, [
+		downloadFileContent,
+		fileId,
+		isSignedIn,
+		navigate,
+		reloadTrigger,
+		wantsEditMode,
+	]);
+
+	// Defer viewedByMeTime cache patching until after the initial page paint so
+	// tree/sidebar re-renders do not compete with mounting Lexical.
 	useEffect(() => {
-		if (!isSignedIn || fileLoaded || fileLoading || initialFiles.length === 0) {
+		if (!isSignedIn || !fileId || !hasDriveFilesClient()) {
+			return;
+		}
+		if (lastMarkedViewedIdRef.current === fileId) {
 			return;
 		}
 
-		setFileLoading(true);
-		void loadEditorContent();
-		gapi.load("picker", () => {
-			console.log("Picker loaded");
-		});
+		const timer = setTimeout(() => {
+			lastMarkedViewedIdRef.current = fileId;
+			const now = new Date().toISOString();
+			const change = {
+				viewedByMe: true,
+				viewedByMeTime: now,
+			};
+			startTransition(() => {
+				patchFileCaches(queryClient, change, fileId);
+			});
+			void Promise.resolve(
+				updateMetadata(fileId, { viewedByMeTime: now }),
+			).catch(() => {
+				// Non-critical metadata update; ignore background failures.
+			});
+		}, 0);
 
-		const now = new Date().toISOString();
-		const change = {
-			viewedByMe: true,
-			viewedByMeTime: now,
+		return () => {
+			clearTimeout(timer);
 		};
-		patchFileCaches(queryClient, change, fileId);
-		updateMetadata(fileId, { viewedByMeTime: now });
-	}, [
-		isSignedIn,
-		fileLoaded,
-		fileLoading,
-		initialFiles.length,
-		loadEditorContent,
-		fileId,
-	]);
+	}, [fileId, isSignedIn]);
+
+	const renameFile = async (id: string, name: string) => {
+		const change = { name };
+
+		setLoadedPage((prev) =>
+			prev && prev.fileId === id
+				? { ...prev, fileName: name, pageHead: getTitleFromFile({ name }) }
+				: prev,
+		);
+		setTitleDraft(null);
+		patchFileCaches(queryClient, change, id);
+		await renameFileInGdrive(id, name);
+	};
 
 	const onBlurInput = async () => {
 		let nextHead = pageHead;
 		if (!nextHead) {
 			nextHead = "Untitled page";
-			setPageHead(nextHead);
+			setTitleDraft({ fileId, value: nextHead });
 		}
 
 		const nextFileName = getFileNameFromTitle(nextHead);
@@ -308,7 +568,7 @@ export default function Page({
 	};
 
 	const onChangeInput = (ev: ChangeEvent<HTMLInputElement>) => {
-		setPageHead(ev.target.value);
+		setTitleDraft({ fileId, value: ev.target.value });
 	};
 
 	/**
@@ -342,16 +602,11 @@ export default function Page({
 		ev.stopPropagation();
 	};
 
-	const renameFile = async (id: string, name: string) => {
-		const change = { name };
-
-		setFileName(name);
-		patchFileCaches(queryClient, change, id);
-		await renameFileInGdrive(fileId, name);
-	};
-
 	const editor = (
 		<EditorWithFileProps
+			beforeEnterEdit={
+				revalidatingFileId === fileId ? ensureFreshBeforeEdit : undefined
+			}
 			canEdit={canEdit}
 			checkRemoteUpdate={checkRemoteUpdate}
 			contentReloadKey={contentReloadKey}
@@ -360,6 +615,7 @@ export default function Page({
 			fileName={fileName}
 			initialValue={initialContent ?? ""}
 			inputRef={inputRef}
+			key={fileId}
 			knownRemoteModifiedTimeRef={knownRemoteModifiedTimeRef}
 			onReloadFromRemote={reloadFromRemote}
 			ref={editorRef}
@@ -368,11 +624,6 @@ export default function Page({
 	);
 
 	if (isSignedIn && params.id && !isCreatingNewFile) {
-		console.log({
-			"this.state.fileLoaded": fileLoaded,
-			"this.state.fileName": fileName,
-			"this.state.canEdit": canEdit,
-		});
 		return (
 			<>
 				<header
@@ -387,7 +638,7 @@ export default function Page({
 					>
 						<ArrowLeftIcon aria-hidden />
 					</IconButton>
-					{fileLoaded && (
+					{hasHeaderMetadata && (
 						<h1 className="flex min-w-0 flex-1 items-center text-2xl font-semibold">
 							{canEdit &&
 								(fileName === OVERVIEW_NAME ? (

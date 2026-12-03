@@ -1,12 +1,49 @@
 /* global google */
 
+import { ensureGapi, getGapi } from "lib/gdrive/ensureGapi";
 import { getAccessToken } from "lib/googleAuth";
+
+let pickerLoadPromise = null;
+
+/**
+ * Loads the Google Picker `gapi` module lazily on first use.
+ *
+ * What: Resolves once `window.google.picker` is ready.
+ * Why: Avoids downloading Google Picker scripts on every read-only wiki page view.
+ * How: Reuses a singleton Promise wrapped around `ensureGapi()` + `gapi.load("picker")`.
+ */
+function ensureGooglePicker() {
+	if (typeof window !== "undefined" && window.google?.picker) {
+		return Promise.resolve();
+	}
+	if (!pickerLoadPromise) {
+		pickerLoadPromise = ensureGapi()
+			.then(
+				() =>
+					new Promise((resolve, reject) => {
+						getGapi().load("picker", () => {
+							if (window.google?.picker) {
+								resolve();
+							} else {
+								reject(new Error("Google Picker failed to initialize"));
+							}
+						});
+					}),
+			)
+			.catch((err) => {
+				pickerLoadPromise = null;
+				throw err;
+			});
+	}
+	return pickerLoadPromise;
+}
 
 /**
  * Opens the Google Picker for images and resolves with a direct download URL.
  * (Port of material-editor/Image/gpicker.jsx)
  */
-export function getImage(apiKey) {
+export async function getImage(apiKey) {
+	await ensureGooglePicker();
 	return new Promise((resolve, reject) => {
 		const pickerCallback = (data) => {
 			switch (data.action) {
@@ -71,7 +108,8 @@ export function getImage(apiKey) {
  * Opens the Google Picker for any Drive document and resolves with its metadata.
  * (Port of material-editor/Drive/gpicker.jsx)
  */
-export function getDocument(apiKey) {
+export async function getDocument(apiKey) {
+	await ensureGooglePicker();
 	return new Promise((resolve, reject) => {
 		const pickerCallback = (data) => {
 			switch (data.action) {

@@ -105,6 +105,10 @@
 /* Desktop search bar swap: toggled synchronously via #dashboard-layout[data-main-scrolled] */
 @media (min-width: 1024px) {
 	#dashboard-layout {
+		--dashboard-scroll-fade-duration: 0ms;
+	}
+
+	#dashboard-layout[data-scroll-animate="true"] {
 		--dashboard-scroll-fade-duration: 200ms;
 	}
 

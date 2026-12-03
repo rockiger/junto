@@ -7,6 +7,7 @@ import {
 	useState,
 	type ReactNode,
 } from "react";
+import { clearPageContentCache } from "lib/pageContentStore";
 import { queryClient } from "lib/query/query-client";
 import { resetAppStore } from "store/app-store";
 
@@ -137,6 +138,7 @@ export function GoogleAuthProvider({ children }: GoogleAuthProviderProps) {
 		setIsSignedIn(false);
 		setIsSigningIn(false);
 		setUserId("");
+		clearPageContentCache();
 		queryClient.clear();
 		resetAppStore();
 	}, []);

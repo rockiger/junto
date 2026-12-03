@@ -6,6 +6,7 @@ import {
 	useNavigate,
 } from "@tanstack/react-router"
 import GoogleLogin from "components/googleLogin.tsx"
+import AppLayout from "components/layouts/AppLayout"
 import { useGoogleAuth } from "lib/googleAuth"
 import { useGoToShortcut } from "lib/shortcuts/goToShortcut"
 import { useCreatePageShortcut } from "lib/shortcuts/useCreatePageShortcut"
@@ -50,7 +51,9 @@ function AppShell() {
 					<GoogleLogin buttonText="Sign in" />
 				</div>
 			) : null}
-			<Outlet />
+			<AppLayout isPageEditor={Boolean(isPageEditor)}>
+				<Outlet />
+			</AppLayout>
 		</>
 	)
 }

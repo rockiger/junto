@@ -6,6 +6,7 @@ import FileTreeIcon from "mdi-react/FileTreeIcon";
 
 import { ButtonMenu } from "components/ButtonMenu";
 import { getTitleFromFile } from "lib/helper";
+import { triggerPageContentPrefetch } from "lib/pageContentStore";
 
 import type { IProps } from "./Breadcrumbs.d";
 import { useBreadcrumbs } from "./breadcrumbs-hooks";
@@ -42,6 +43,11 @@ export const BreadcrumbsBar = (props: IProps) => {
 								<>
 									<ButtonMenu
 										buttonType="LinkButton"
+										onOpenChange={(open) => {
+											if (open) {
+												triggerPageContentPrefetch(el.file.id);
+											}
+										}}
 										items={_.concat(
 											[
 												{

@@ -6,6 +6,7 @@ import { routeTree } from "./routeTree.gen";
 
 export const router = createRouter({
 	routeTree,
+	defaultPreload: "intent",
 	trailingSlash: "preserve",
 	context: {
 		auth: undefined! as AuthContext,

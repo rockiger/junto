@@ -1,5 +1,10 @@
+import { useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
+import {
+	cancelPageIntentPrefetch,
+	schedulePageIntentPrefetch,
+} from "lib/pageContentStore";
 import CircleSmallIcon from "mdi-react/CircleSmallIcon";
 import MenuDownIcon from "mdi-react/MenuDownIcon";
 import MenuRightIcon from "mdi-react/MenuRightIcon";
@@ -30,10 +35,24 @@ export function WikiTreeItemContent({
 	showAdd = true,
 	fullWidth = false,
 }: WikiTreeItemContentProps) {
+	const router = useRouter();
 	const contentRef = useRef<HTMLDivElement>(null);
 	const [showActions, setShowActions] = useState(false);
 	const highlighted = isActive || isSelected;
 	const onAddChild = useWikiTreeAddChild();
+
+	const handlePrefetchStart = () => {
+		if (!showAdd || isActive) return;
+		schedulePageIntentPrefetch(node.id, () => {
+			void router
+				.preloadRoute({ to: "/page/$id", params: { id: node.id } })
+				.catch(() => {});
+		});
+	};
+
+	const handlePrefetchCancel = () => {
+		cancelPageIntentPrefetch(node.id);
+	};
 
 	useEffect(() => {
 		if ((isActive || isSelected) && contentRef.current) {
@@ -54,8 +73,16 @@ export function WikiTreeItemContent({
 						!highlighted && "hover:bg-black/4",
 						isMoving && "ring-2 ring-accent ring-inset",
 					)}
-					onMouseEnter={() => setShowActions(true)}
-					onMouseLeave={() => setShowActions(false)}
+					onMouseEnter={() => {
+						setShowActions(true);
+						handlePrefetchStart();
+					}}
+					onMouseLeave={() => {
+						setShowActions(false);
+						handlePrefetchCancel();
+					}}
+					onFocus={handlePrefetchStart}
+					onBlur={handlePrefetchCancel}
 				>
 					{hasChildItems ? (
 						<Button

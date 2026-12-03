@@ -1,10 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-
-import FocusLayout from "components/layouts/FocusLayout";
 import Page from "components/Page";
+import { triggerPageContentPrefetch } from "lib/pageContentStore";
 import { useAppStore } from "store/app-store";
 
 export const Route = createFileRoute("/_app/page/$id")({
+	loader: ({ params, context }) => {
+		if (context.auth.isSignedIn) {
+			triggerPageContentPrefetch(params.id);
+		}
+	},
 	component: PageRoute,
 });
 
@@ -14,11 +18,9 @@ function PageRoute() {
 		useAppStore.setState({ goToNewFile });
 
 	return (
-		<FocusLayout>
-			<Page
-				isCreatingNewFile={isCreatingNewFile}
-				setGoToNewFile={setGoToNewFile}
-			/>
-		</FocusLayout>
+		<Page
+			isCreatingNewFile={isCreatingNewFile}
+			setGoToNewFile={setGoToNewFile}
+		/>
 	);
 }

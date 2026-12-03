@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router"
+import { Link, useNavigate, useRouter } from "@tanstack/react-router"
 import { ButtonMenu } from "components/ButtonMenu"
 import { Spacer, Spinner } from "components/gsuite-components"
 import { IconButton } from "components/gsuite-components/icon-button"
@@ -11,6 +11,10 @@ import {
 	sortByDate,
 } from "lib/helper"
 import { useIsDesktop } from "lib/hooks/useMediaQuery"
+import {
+	cancelPageIntentPrefetch,
+	schedulePageIntentPrefetch,
+} from "lib/pageContentStore"
 import type { MdiReactIconComponentType } from "mdi-react"
 import AccountMultipleOutlineIcon from "mdi-react/AccountMultipleOutlineIcon"
 import AccountPlusOutlineIcon from "mdi-react/AccountPlusOutlineIcon"
@@ -381,6 +385,7 @@ function FileListDesktopView({
 	title,
 }: FileListDesktopViewProps) {
 	const navigate = useNavigate()
+	const router = useRouter()
 	const middleColumnLabel =
 		tableMiddleColumn === "reason-suggested"
 			? "Reason suggested"
@@ -443,6 +448,19 @@ function FileListDesktopView({
 										to: "/page/$id",
 										params: { id: file.id },
 									})
+								}}
+								onHoverStart={() => {
+									schedulePageIntentPrefetch(file.id, () => {
+										void router
+											.preloadRoute({
+												to: "/page/$id",
+												params: { id: file.id },
+											})
+											.catch(() => {})
+									})
+								}}
+								onHoverEnd={() => {
+									cancelPageIntentPrefetch(file.id)
 								}}
 								textValue={getTitleFromFile(file)}
 							>

@@ -6,6 +6,7 @@ import { getExtFromFileName, getTitleFromFile } from "lib/helper";
 
 import { EXT } from "lib/constants";
 import { putPage } from "lib/localDB";
+import { setCachedPageContent } from "lib/pageContentCache";
 
 /**
  *
@@ -62,22 +63,26 @@ export async function save(fileId, initialValue) {
 
 	try {
 		const fileDescription = await updateFile(fileId, newValue);
-		await putPage({
+		const savedPage = {
 			id: fileId,
 			content: newValue,
 			editedTime: String(fileDescription.modifiedTime),
 			modifiedTime: String(fileDescription.modifiedTime),
-		});
+		};
+		setCachedPageContent(savedPage);
+		await putPage(savedPage);
 		console.log("save:", fileId);
 		return fileDescription;
 	} catch (err) {
 		const date = new Date().toISOString();
-		await putPage({
+		const fallbackPage = {
 			id: fileId,
 			content: newValue,
 			editedTime: date,
 			modifiedTime: date,
-		});
+		};
+		setCachedPageContent(fallbackPage);
+		await putPage(fallbackPage);
 		alert(
 			`Couldn't save to Google Drive after refreshing your session.\nYour changes are stored locally in this browser. Try saving again in a moment, or reload the page if the problem continues.`,
 		);
