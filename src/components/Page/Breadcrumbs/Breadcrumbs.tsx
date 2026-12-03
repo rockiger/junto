@@ -21,11 +21,14 @@ export const BreadcrumbsBar = (props: IProps) => {
 
 	if (parentPages.length === 0) return null;
 	return (
-		<span id="breadcrumbsBar" className="relative text-xl font-normal">
+		<span
+			id="breadcrumbsBar"
+			className="relative block min-w-0 flex-1 text-xl font-normal"
+		>
 			<Breadcrumbs
 				aria-label="breadcrumb"
 				id="breadcrumbs"
-				className="m-0 flex h-10 flex-wrap items-center list-none p-0"
+				className="m-0 flex h-10 min-w-0 max-w-full flex-nowrap items-center overflow-hidden list-none p-0"
 			>
 				{parentPages.map((el) => {
 					const title = getTitleFromFile(el.file);
@@ -33,7 +36,7 @@ export const BreadcrumbsBar = (props: IProps) => {
 					return (
 						<Breadcrumb
 							key={el.file.id}
-							className="flex select-none items-center"
+							className="flex shrink-0 select-none items-center"
 						>
 							{({ isCurrent }) => (
 								<>
@@ -77,25 +80,27 @@ export const BreadcrumbsBar = (props: IProps) => {
 						</Breadcrumb>
 					);
 				})}
-				<Breadcrumb className="flex select-none items-center">
-					<div className="flex items-center">
-						<span className="inline-flex min-h-8 items-center py-1 [&>div]:flex [&>div]:items-center [&_input]:translate-y-0">
+				<Breadcrumb className="flex min-w-0 flex-1 select-none items-center">
+					<div className="flex min-w-0 max-w-full items-center">
+						<span className="inline-flex min-h-8 min-w-0 max-w-full items-center py-1 [&>div]:flex [&>div]:min-w-0 [&>div]:max-w-full [&>div]:items-center [&_input]:translate-y-0">
 							{children}
 						</span>
 						{!_.isEmpty(childPages) ? (
-							<ButtonMenu
-								items={childPages.map((child) => ({
-									key: child.id,
-									name: getTitleFromFile(child),
-									handler: () =>
-										void navigate({
-											to: "/page/$id",
-											params: { id: child.id },
-										}),
-								}))}
-							>
-								<FileTreeIcon />
-							</ButtonMenu>
+							<span className="shrink-0">
+								<ButtonMenu
+									items={childPages.map((child) => ({
+										key: child.id,
+										name: getTitleFromFile(child),
+										handler: () =>
+											void navigate({
+												to: "/page/$id",
+												params: { id: child.id },
+											}),
+									}))}
+								>
+									<FileTreeIcon />
+								</ButtonMenu>
+							</span>
 						) : null}
 					</div>
 				</Breadcrumb>

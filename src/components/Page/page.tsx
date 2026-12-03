@@ -375,12 +375,20 @@ export default function Page({
 		});
 		return (
 			<>
-				<header className="flex h-14 shrink-0 items-center gap-2 bg-surface-container px-2 md:px-3 lg:bg-white lg:sticky lg:top-0 lg:z-10">
-					<IconButton className="lg:hidden!" ariaLabel="Back" onClick={onBack}>
+				<header
+					className={`flex h-14 min-w-0 shrink-0 items-center gap-2 bg-surface-container pl-2 md:pl-3 lg:bg-white lg:sticky lg:top-0 lg:z-10 ${
+						canEdit ? "pr-[136px] lg:pr-[160px]" : "pr-14 lg:pr-[72px]"
+					}`}
+				>
+					<IconButton
+						className="shrink-0 lg:hidden!"
+						ariaLabel="Back"
+						onClick={onBack}
+					>
 						<ArrowLeftIcon aria-hidden />
 					</IconButton>
 					{fileLoaded && (
-						<h1 className="flex items-center text-2xl font-semibold text-ellipsis max-w-[calc(100vw-200px)]">
+						<h1 className="flex min-w-0 flex-1 items-center text-2xl font-semibold">
 							{canEdit &&
 								(fileName === OVERVIEW_NAME ? (
 									<div className="flex font-normal items-baseline px-1.5 py-4 text-xl leading-none text-text-muted">
