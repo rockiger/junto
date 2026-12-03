@@ -1,0 +1,498 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T15:58:00+01:00",
+  "title": "Design System: Fulcrum",
+  "extensions": {
+    "colorMeta": {
+      "workspace-blue": {
+        "role": "primary",
+        "displayName": "Workspace Blue",
+        "canonical": "hsl(214.2029, 82%, 51%)",
+        "tonalRamp": [
+          "oklch(24% 0.08 256)",
+          "oklch(34% 0.12 256)",
+          "oklch(45% 0.16 256)",
+          "oklch(55% 0.19 256)",
+          "oklch(65% 0.17 256)",
+          "oklch(77% 0.11 256)",
+          "oklch(89% 0.05 256)",
+          "oklch(96% 0.02 256)"
+        ]
+      },
+      "workspace-blue-dark": {
+        "role": "primary",
+        "displayName": "Workspace Blue Dark",
+        "canonical": "hsl(214.2029, 82%, 43%)",
+        "tonalRamp": [
+          "oklch(20% 0.08 256)",
+          "oklch(30% 0.12 256)",
+          "oklch(40% 0.16 256)",
+          "oklch(49% 0.18 256)",
+          "oklch(60% 0.16 256)",
+          "oklch(74% 0.10 256)",
+          "oklch(87% 0.05 256)",
+          "oklch(95% 0.02 256)"
+        ]
+      },
+      "workspace-blue-light": {
+        "role": "primary",
+        "displayName": "Workspace Blue Light",
+        "canonical": "hsl(214.2029, 82%, 90%)",
+        "tonalRamp": [
+          "oklch(28% 0.06 256)",
+          "oklch(40% 0.08 256)",
+          "oklch(52% 0.10 256)",
+          "oklch(65% 0.10 256)",
+          "oklch(78% 0.08 256)",
+          "oklch(86% 0.06 256)",
+          "oklch(92% 0.04 256)",
+          "oklch(97% 0.015 256)"
+        ]
+      },
+      "workspace-blue-lighter": {
+        "role": "primary",
+        "displayName": "Workspace Blue Lighter",
+        "canonical": "hsl(214.2029, 82%, 95%)",
+        "tonalRamp": [
+          "oklch(30% 0.05 256)",
+          "oklch(42% 0.07 256)",
+          "oklch(56% 0.08 256)",
+          "oklch(70% 0.07 256)",
+          "oklch(82% 0.05 256)",
+          "oklch(90% 0.035 256)",
+          "oklch(95% 0.02 256)",
+          "oklch(98% 0.01 256)"
+        ]
+      },
+      "workspace-blue-tint": {
+        "role": "primary",
+        "displayName": "Workspace Blue Tint",
+        "canonical": "#e8f0fe",
+        "tonalRamp": [
+          "oklch(28% 0.06 258)",
+          "oklch(40% 0.08 258)",
+          "oklch(54% 0.09 258)",
+          "oklch(68% 0.08 258)",
+          "oklch(80% 0.06 258)",
+          "oklch(89% 0.04 258)",
+          "oklch(95% 0.024 258)",
+          "oklch(98% 0.01 258)"
+        ]
+      },
+      "star-gold": {
+        "role": "secondary",
+        "displayName": "Star Gold",
+        "canonical": "#fbbc05",
+        "tonalRamp": [
+          "oklch(28% 0.07 84)",
+          "oklch(40% 0.10 84)",
+          "oklch(54% 0.13 84)",
+          "oklch(68% 0.15 84)",
+          "oklch(81% 0.17 84)",
+          "oklch(88% 0.12 84)",
+          "oklch(94% 0.06 84)",
+          "oklch(98% 0.02 84)"
+        ]
+      },
+      "danger-red": {
+        "role": "secondary",
+        "displayName": "Danger Red",
+        "canonical": "#f44336",
+        "tonalRamp": [
+          "oklch(25% 0.09 27)",
+          "oklch(36% 0.14 27)",
+          "oklch(48% 0.18 27)",
+          "oklch(61% 0.21 27)",
+          "oklch(71% 0.16 27)",
+          "oklch(81% 0.10 27)",
+          "oklch(91% 0.05 27)",
+          "oklch(97% 0.02 27)"
+        ]
+      },
+      "danger-red-dark": {
+        "role": "secondary",
+        "displayName": "Danger Red Dark",
+        "canonical": "#d32f2f",
+        "tonalRamp": [
+          "oklch(22% 0.09 27)",
+          "oklch(32% 0.14 27)",
+          "oklch(44% 0.18 27)",
+          "oklch(54% 0.19 27)",
+          "oklch(66% 0.15 27)",
+          "oklch(78% 0.09 27)",
+          "oklch(89% 0.04 27)",
+          "oklch(96% 0.015 27)"
+        ]
+      },
+      "drive-mist": {
+        "role": "neutral",
+        "displayName": "Drive Mist",
+        "canonical": "hsl(216, 56%, 98%)",
+        "tonalRamp": [
+          "oklch(20% 0.012 252)",
+          "oklch(32% 0.014 252)",
+          "oklch(46% 0.014 252)",
+          "oklch(60% 0.013 252)",
+          "oklch(74% 0.012 252)",
+          "oklch(86% 0.010 252)",
+          "oklch(94% 0.008 252)",
+          "oklch(98.5% 0.006 252)"
+        ]
+      },
+      "drive-mist-mobile": {
+        "role": "neutral",
+        "displayName": "Drive Mist (Mobile)",
+        "canonical": "hsl(250, 33%, 96%)",
+        "tonalRamp": [
+          "oklch(20% 0.014 282)",
+          "oklch(32% 0.016 282)",
+          "oklch(46% 0.016 282)",
+          "oklch(60% 0.015 282)",
+          "oklch(74% 0.014 282)",
+          "oklch(86% 0.012 282)",
+          "oklch(94% 0.010 282)",
+          "oklch(97.5% 0.008 282)"
+        ]
+      },
+      "paper-white": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(20% 0 0)",
+          "oklch(34% 0 0)",
+          "oklch(48% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(76% 0 0)",
+          "oklch(88% 0 0)",
+          "oklch(95% 0 0)",
+          "oklch(100% 0 0)"
+        ]
+      },
+      "surface-alt": {
+        "role": "neutral",
+        "displayName": "Surface Alt",
+        "canonical": "#f1f3f4",
+        "tonalRamp": [
+          "oklch(20% 0.004 240)",
+          "oklch(33% 0.004 240)",
+          "oklch(47% 0.004 240)",
+          "oklch(61% 0.004 240)",
+          "oklch(75% 0.004 240)",
+          "oklch(86% 0.004 240)",
+          "oklch(95% 0.003 240)",
+          "oklch(98% 0.002 240)"
+        ]
+      },
+      "search-pill": {
+        "role": "neutral",
+        "displayName": "Search Pill",
+        "canonical": "hsl(216.92308, 42%, 94%)",
+        "tonalRamp": [
+          "oklch(20% 0.014 254)",
+          "oklch(32% 0.016 254)",
+          "oklch(46% 0.016 254)",
+          "oklch(60% 0.016 254)",
+          "oklch(74% 0.015 254)",
+          "oklch(86% 0.014 254)",
+          "oklch(94% 0.012 254)",
+          "oklch(98% 0.006 254)"
+        ]
+      },
+      "icon-surface": {
+        "role": "neutral",
+        "displayName": "Icon Surface",
+        "canonical": "hsl(252, 16%, 94%)",
+        "tonalRamp": [
+          "oklch(20% 0.010 284)",
+          "oklch(33% 0.011 284)",
+          "oklch(47% 0.011 284)",
+          "oklch(61% 0.011 284)",
+          "oklch(75% 0.010 284)",
+          "oklch(86% 0.009 284)",
+          "oklch(94% 0.008 284)",
+          "oklch(98% 0.004 284)"
+        ]
+      },
+      "graphite-ink": {
+        "role": "neutral",
+        "displayName": "Graphite Ink",
+        "canonical": "#202124",
+        "tonalRamp": [
+          "oklch(16% 0.005 260)",
+          "oklch(25% 0.006 260)",
+          "oklch(38% 0.006 260)",
+          "oklch(52% 0.006 260)",
+          "oklch(66% 0.005 260)",
+          "oklch(79% 0.004 260)",
+          "oklch(90% 0.003 260)",
+          "oklch(97% 0.002 260)"
+        ]
+      },
+      "body-ink": {
+        "role": "neutral",
+        "displayName": "Body Ink",
+        "canonical": "#3c4043",
+        "tonalRamp": [
+          "oklch(18% 0.006 248)",
+          "oklch(28% 0.007 248)",
+          "oklch(37% 0.007 248)",
+          "oklch(51% 0.007 248)",
+          "oklch(65% 0.006 248)",
+          "oklch(78% 0.005 248)",
+          "oklch(90% 0.003 248)",
+          "oklch(97% 0.002 248)"
+        ]
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "hsl(240, 7%, 29%)",
+        "tonalRamp": [
+          "oklch(18% 0.008 280)",
+          "oklch(28% 0.010 280)",
+          "oklch(41% 0.010 280)",
+          "oklch(55% 0.009 280)",
+          "oklch(68% 0.008 280)",
+          "oklch(81% 0.006 280)",
+          "oklch(91% 0.004 280)",
+          "oklch(97% 0.002 280)"
+        ]
+      },
+      "secondary-ink": {
+        "role": "neutral",
+        "displayName": "Secondary Ink",
+        "canonical": "rgb(0 0 0 / 0.54)",
+        "tonalRamp": [
+          "oklch(18% 0 0)",
+          "oklch(30% 0 0)",
+          "oklch(44% 0 0)",
+          "oklch(56% 0 0)",
+          "oklch(69% 0 0)",
+          "oklch(81% 0 0)",
+          "oklch(91% 0 0)",
+          "oklch(97% 0 0)"
+        ]
+      },
+      "disabled-ink": {
+        "role": "neutral",
+        "displayName": "Disabled Ink",
+        "canonical": "rgb(0 0 0 / 0.38)",
+        "tonalRamp": [
+          "oklch(22% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(73% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(92% 0 0)",
+          "oklch(98% 0 0)"
+        ]
+      },
+      "subtle-edge": {
+        "role": "neutral",
+        "displayName": "Subtle Edge",
+        "canonical": "rgb(0 0 0 / 0.12)",
+        "tonalRamp": [
+          "oklch(22% 0 0)",
+          "oklch(36% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(64% 0 0)",
+          "oklch(78% 0 0)",
+          "oklch(88% 0 0)",
+          "oklch(94% 0 0)",
+          "oklch(98% 0 0)"
+        ]
+      },
+      "strong-edge": {
+        "role": "neutral",
+        "displayName": "Strong Edge",
+        "canonical": "#d5d5d5",
+        "tonalRamp": [
+          "oklch(22% 0 0)",
+          "oklch(35% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(63% 0 0)",
+          "oklch(76% 0 0)",
+          "oklch(87% 0 0)",
+          "oklch(93% 0 0)",
+          "oklch(98% 0 0)"
+        ]
+      },
+      "hover-scrim": {
+        "role": "neutral",
+        "displayName": "Hover Scrim",
+        "canonical": "rgb(0 0 0 / 0.08)",
+        "tonalRamp": [
+          "oklch(22% 0 0)",
+          "oklch(36% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(64% 0 0)",
+          "oklch(78% 0 0)",
+          "oklch(89% 0 0)",
+          "oklch(95% 0 0)",
+          "oklch(99% 0 0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Public marketing hero headlines only." },
+      "headline": { "displayName": "Headline", "purpose": "Authenticated dashboard view titles (Home, Starred, Archive, Search)." },
+      "title": { "displayName": "Title", "purpose": "Page header breadcrumbs, editable page title, and modal headings." },
+      "body": { "displayName": "Body", "purpose": "Default app copy and long-form wiki reading prose." },
+      "label": { "displayName": "Label", "purpose": "Buttons, navigation tabs, dropdown menu items, tooltips, and desktop file tables." },
+      "code": { "displayName": "Code", "purpose": "Editor code blocks, inline code, and Mermaid source." }
+    },
+    "shadows": [
+      {
+        "name": "focus",
+        "value": "0 0 0 2px rgb(66 133 244 / 0.35)",
+        "purpose": "Keyboard focus ring for buttons, icon buttons, inputs, cards, and list rows."
+      },
+      {
+        "name": "interactive-lift",
+        "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+        "purpose": "Desktop New button, active expanded search bar and autocomplete dropdown, and fixed public header."
+      },
+      {
+        "name": "floating-surface",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "DialogModal, ButtonMenu popovers, Hint popovers, editor toolbar menus, and mobile create FAB."
+      },
+      {
+        "name": "legacy-modal",
+        "value": "0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 2px 6px 2px rgba(60, 64, 67, 0.15)",
+        "purpose": "Legacy react-modal dialogs retained until migrated to DialogModal."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-transition",
+        "value": "200ms ease",
+        "purpose": "Color, background, and subtle 0.98 press scale on buttons and icon buttons."
+      },
+      {
+        "name": "scroll-fade",
+        "value": "200ms ease",
+        "purpose": "Dashboard scroll-responsive header and FAB visibility fade."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "600px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-emphasis pill CTA for primary actions such as Save, Share, or Create.",
+      "html": "<button class=\"ds-btn-primary\">Save page</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: 9999px; background: var(--color-icon-blue, hsl(214.2029, 82%, 51%)); color: var(--color-on-accent, #ffffff); font-family: Metropolis, Roboto, \"Open Sans\", ui-sans-serif, system-ui, sans-serif; font-size: 0.9296875rem; font-weight: 500; cursor: pointer; transition: color 200ms ease, background-color 200ms ease, transform 200ms ease; } .ds-btn-primary:hover { background: var(--color-accent-dark, hsl(214.2029, 82%, 43%)); } .ds-btn-primary:active { transform: scale(0.98); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 2px rgb(66 133 244 / 0.35); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Medium-emphasis pill action paired alongside a Primary Button in dialogs and toolbars.",
+      "html": "<button class=\"ds-btn-secondary\">Cancel</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: 9999px; background: transparent; color: var(--color-accent-dark, hsl(214.2029, 82%, 43%)); font-family: Metropolis, Roboto, \"Open Sans\", ui-sans-serif, system-ui, sans-serif; font-size: 0.9296875rem; font-weight: 500; cursor: pointer; transition: color 200ms ease, background-color 200ms ease, transform 200ms ease; } .ds-btn-secondary:hover { background: var(--color-icon-blue-lighter, hsl(214.2029, 82%, 95%)); } .ds-btn-secondary:active { transform: scale(0.98); } .ds-btn-secondary:focus-visible { outline: none; box-shadow: 0 0 0 2px rgb(66 133 244 / 0.35); }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Low-emphasis neutral action for secondary dialog or toolbar commands.",
+      "html": "<button class=\"ds-btn-quiet\">Archive</button>",
+      "css": ".ds-btn-quiet { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; border: 1px solid transparent; border-radius: 0.25rem; background: transparent; color: var(--color-grey-700, #616161); font-family: Metropolis, Roboto, \"Open Sans\", ui-sans-serif, system-ui, sans-serif; font-size: 0.9296875rem; font-weight: 500; cursor: pointer; transition: color 200ms ease, background-color 200ms ease, transform 200ms ease; } .ds-btn-quiet:hover { background: var(--color-surface-hover, rgb(0 0 0 / 0.08)); } .ds-btn-quiet:active { transform: scale(0.98); } .ds-btn-quiet:focus-visible { outline: none; box-shadow: 0 0 0 2px rgb(66 133 244 / 0.35); }"
+    },
+    {
+      "name": "Icon Button",
+      "kind": "button",
+      "refersTo": "icon-button",
+      "description": "Circular 40px icon trigger used in headers, page actions, and file-list rows.",
+      "html": "<button class=\"ds-icon-btn\" aria-label=\"Star page\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z\"/></svg></button>",
+      "css": ".ds-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 2px; border: 1px solid transparent; border-radius: 9999px; background: transparent; color: var(--color-grey-700, #616161); cursor: pointer; transition: color 200ms ease, background-color 200ms ease, transform 200ms ease; } .ds-icon-btn:hover { background: var(--color-surface-alt, #f1f3f4); color: var(--color-fg-default, #3c4043); } .ds-icon-btn:active { background: #e8f0fe; color: var(--color-accent, hsl(214.2029, 82%, 51%)); } .ds-icon-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px rgb(66 133 244 / 0.35); }"
+    },
+    {
+      "name": "Global Search Bar",
+      "kind": "input",
+      "refersTo": "search-bar",
+      "description": "Tonal pill search field in the app header that expands into a white elevated panel on focus.",
+      "html": "<div class=\"ds-search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z\"/></svg><input class=\"ds-search-input\" type=\"search\" placeholder=\"Search in Fulcrum\" /></div>",
+      "css": ".ds-search { display: flex; align-items: center; gap: 10px; height: 48px; width: 100%; max-width: 420px; padding: 0 16px; border: 1px solid transparent; border-radius: 9999px; background: var(--color-search-bg, hsl(216.92308, 42%, 94%)); color: var(--color-search-placeholder, hsl(223.84615, 13%, 39%)); transition: background-color 200ms ease, box-shadow 200ms ease, border-color 200ms ease; } .ds-search:focus-within { background: var(--color-surface-paper, #ffffff); border-color: var(--color-edge-strong, #d5d5d5); box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); } .ds-search-input { flex: 1; border: none; background: transparent; color: var(--color-fg-default, #3c4043); font-family: Metropolis, Roboto, \"Open Sans\", ui-sans-serif, system-ui, sans-serif; font-size: 1rem; outline: none; } .ds-search-input::placeholder { color: var(--color-search-placeholder, hsl(223.84615, 13%, 39%)); }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Crisp white form field used inside modals such as LinkModal and settings dialogs.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"https://www.fulcrum.wiki/page/...\" />",
+      "css": ".ds-input { width: 100%; max-width: 320px; padding: 8px 12px; border: 1px solid var(--color-edge-strong, #d5d5d5); border-radius: 0.375rem; background: var(--color-surface-paper, #ffffff); color: var(--color-fg-default, #3c4043); font-family: Metropolis, Roboto, \"Open Sans\", ui-sans-serif, system-ui, sans-serif; font-size: 0.9296875rem; outline: none; transition: box-shadow 150ms ease, border-color 150ms ease; } .ds-input::placeholder { color: var(--color-search-placeholder, hsl(223.84615, 13%, 39%)); } .ds-input:focus-visible { box-shadow: 0 0 0 2px rgb(66 133 244 / 0.35); }"
+    },
+    {
+      "name": "Sidebar Navigation Item",
+      "kind": "nav",
+      "refersTo": "sidebar-item",
+      "description": "Pill navigation row for dashboard sections and hierarchical wiki page trees.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item ds-nav-item-active\" href=\"#\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z\"/></svg><span>Home</span></a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z\"/></svg><span>Starred</span></a></nav>",
+      "css": ".ds-nav { display: flex; flex-direction: column; gap: 4px; width: 226px; font-family: Metropolis, Roboto, \"Open Sans\", ui-sans-serif, system-ui, sans-serif; } .ds-nav-item { display: flex; align-items: center; gap: 10px; height: 32px; padding: 4px 12px; border-radius: 9999px; color: var(--color-fg-default, #3c4043); font-size: 0.9296875rem; text-decoration: none; transition: background-color 150ms ease, color 150ms ease; } .ds-nav-item:hover { background: rgb(0 0 0 / 0.04); } .ds-nav-item:focus-visible { outline: none; box-shadow: 0 0 0 2px rgb(66 133 244 / 0.35); } .ds-nav-item-active, .ds-nav-item-active:hover { background: #e8f0fe; color: var(--color-accent, hsl(214.2029, 82%, 51%)); font-weight: 500; }"
+    },
+    {
+      "name": "Wiki Card",
+      "kind": "card",
+      "refersTo": "wiki-card",
+      "description": "Flat tonal card representing a personal or Shared Drive wiki on the dashboard.",
+      "html": "<a class=\"ds-wiki-card\" href=\"#\"><div class=\"ds-wiki-icon\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm4 18H6V4h7v5h5v11z\"/></svg></div><div class=\"ds-wiki-meta\"><div class=\"ds-wiki-title\">Engineering Handbook</div><div class=\"ds-wiki-sub\">Shared Drive · Updated today</div></div></a>",
+      "css": ".ds-wiki-card { display: flex; align-items: center; gap: 12px; max-width: 280px; padding: 12px; border-radius: 0.75rem; background: var(--color-surface-container, hsl(216, 56%, 98%)); color: var(--color-fg-default, #3c4043); text-decoration: none; font-family: Metropolis, Roboto, \"Open Sans\", ui-sans-serif, system-ui, sans-serif; transition: background-color 150ms ease; } .ds-wiki-card:hover { background: var(--color-surface-alt, #f1f3f4); } .ds-wiki-card:focus-visible { outline: none; box-shadow: 0 0 0 2px rgb(66 133 244 / 0.35); } .ds-wiki-icon { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 0.5rem; background: var(--color-icon-blue-lighter, hsl(214.2029, 82%, 95%)); color: var(--color-icon-blue, hsl(214.2029, 82%, 51%)); flex-shrink: 0; } .ds-wiki-title { font-size: 0.9296875rem; font-weight: 500; color: var(--color-heading, #202124); } .ds-wiki-sub { font-size: 0.796875rem; color: var(--color-fg-muted, rgb(0 0 0 / 0.54)); margin-top: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Familiar Workspace",
+    "overview": "Fulcrum feels like the knowledge base Google Drive always should have had: calm, immediately legible, and structurally quiet so the user's documentation leads the screen. Rather than demanding a new mental model, the interface borrows the tonal restraint and spatial clarity of Google Workspace—a soft, cool-tinted workspace chrome framing a crisp white paper sheet where reading and writing happen without distraction.\n\nThe design system is refined and restrained. Interactive controls rely on soft pill silhouettes, subtle tonal fills, and a disciplined Workspace Blue accent to communicate state without visual noise. This document establishes the authenticated app as Fulcrum's primary visual standard; public marketing pages (`src/styles/public-theme.css`) extend the same clean Workspace neutral base with a dedicated luminous accent layer strictly for marketing surfaces.\n\nFulcrum deliberately rejects both bloated enterprise wiki chrome (dense multi-bar toolkits, heavy borders, competing widget grids) and playful consumer-app aesthetics (cartoonish stickers, decorative gradients inside the app shell, or gimmicky micro-interactions).",
+    "keyCharacteristics": [
+      "Google Workspace familiarity: Immediate recognition through tonal chrome, rounded paper sheets, and pill-shaped navigation and search.",
+      "Paper-first reading surface: High-contrast white document canvas (#ffffff) set inside a soft cool-tinted workspace frame.",
+      "Refined and restrained controls: Pill buttons, subtle hover scrims, and soft blue active tints replace heavy outlines and decorative shadows.",
+      "Tonal separation over lines: Background shifts carry the primary layout hierarchy; shadows are reserved strictly for elevation and active overlays."
+    ],
+    "rules": [
+      {
+        "name": "The One Blue Voice Rule",
+        "body": "Workspace Blue is the sole interactive brand accent in the app. Use it to signal primary actions and current selection—never as decorative fill on static containers.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quiet Chrome Rule",
+        "body": "Keep sidebar, header, and toolbar surfaces on Drive Mist and neutral inks so the Paper White document sheet and user content always carry the highest contrast.",
+        "section": "colors"
+      },
+      {
+        "name": "The Reading-First Scale Rule",
+        "body": "Preserve the 17px base unit and comfortable prose line length (640px readable / 960px wide) in the page view; never compress document copy down to dense 13px admin-table sizing.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tonal-At-Rest Rule",
+        "body": "Never add drop shadows to static cards, sidebars, or document containers. Use Drive Mist vs. Paper White tonal contrast at rest; reserve shadows strictly for floating overlays and primary create triggers.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do separate major workspace regions using Drive Mist (hsl(216, 56%, 98%)) against Paper White (#ffffff) rather than heavy borders or drop shadows.",
+      "Do use Workspace Blue (hsl(214.2029, 82%, 51%)) and Workspace Blue Tint (#e8f0fe) consistently for primary actions and active selection states.",
+      "Do keep buttons, sidebar items, search bars, and desktop toolbars in their established pill (9999px) silhouettes.",
+      "Do preserve keyboard focus visibility using the 2px blue Focus Ring (0 0 0 2px rgb(66 133 244 / 0.35)) on all interactive controls.",
+      "Do use React Aria primitives (DialogModal, Button, ButtonMenu, Tooltip) for new interactive UI rather than adding new react-modal or legacy SCSS components."
+    ],
+    "donts": [
+      "Don't add drop shadows to static cards, sidebars, or document sheets—shadows are strictly for floating overlays, active search, and primary create triggers.",
+      "Don't introduce the Public marketing theme's luminous aurora glows or dark purple/cyan gradients into the authenticated app shell.",
+      "Don't crowd the editor or dashboard with extra chrome, secondary accent hues, or dense enterprise widget grids that compete with reading.",
+      "Don't shrink document reading copy below the 17px base unit or drop the 640px/960px reading-width constraints.",
+      "Don't mix hard-coded legacy hex colors (#4285f4, #eee) into new Tailwind v4 components when @theme tokens (accent, icon-blue, surface-hover, edge) already exist."
+    ]
+  }
+}
