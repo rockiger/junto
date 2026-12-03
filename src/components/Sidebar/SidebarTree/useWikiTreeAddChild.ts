@@ -27,6 +27,10 @@ export function useWikiTreeAddChild() {
 						parentId: resolvedParentFolderId,
 						isWikiRoot: false,
 					});
+					if (!parentFolderIdOfNewFile) {
+						useAppStore.setState({ isCreatingNewFile: false });
+						return;
+					}
 				}
 
 				const newFileId = await createFile(
@@ -34,6 +38,9 @@ export function useWikiTreeAddChild() {
 					parentFolderIdOfNewFile,
 					EMPTYVALUE,
 				);
+				if (!newFileId) {
+					return;
+				}
 				navigate({ href: `/page/${newFileId}?edit` });
 			} catch (err) {
 				useAppStore.setState({ isCreatingNewFile: false });

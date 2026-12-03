@@ -1,20 +1,19 @@
-import { queryClient } from "lib/query/query-client";
+import { EMPTYVALUE, UNTITLEDFILE } from "lib/constants";
+import {
+	createMarkdownFile,
+	createNewWiki as createNewWikiBase,
+	listFilesChunked,
+	updateMetadata as updateMetadataBase,
+} from "lib/gdrive";
+import { setCachedPageContent } from "lib/pageContentStore";
 import {
 	appendToTree,
 	patchFileCaches,
 	setFileTree,
 } from "lib/query/files-cache";
-import type { IFile, SimpleMap } from "types/app-state";
+import { queryClient } from "lib/query/query-client";
 import { setAppState } from "store/app-store";
-
-import { EMPTYVALUE, UNTITLEDFILE } from "lib/constants";
-import {
-	createFile as createFileBase,
-	createNewWiki as createNewWikiBase,
-	listFilesChunked,
-	updateFile as updateFileBase,
-	updateMetadata as updateMetadataBase,
-} from "lib/gdrive";
+import type { IFile, SimpleMap } from "types/app-state";
 
 /**
  * Silently update the the files metadata for the current state.
@@ -35,37 +34,69 @@ export const backgroundUpdateFiles = async () => {
 };
 
 /**
- * Creates a new file with the given file name and the givent parent,
- * with the given content.
- * Updates the query cache.
- * @param fileName
- * @param fileParentId
- * @param fileContent a stringifyd JSON object object
- * @return {Promise<string|void>
+ * Creates a new wiki Markdown file in a single Google Drive request and seeds
+ * both the query tree and page content caches so the target route renders
+ * immediately without downloading the new file back from Drive.
+ *
+ * What: Calls `createMarkdownFile` (empty create or multipart upload), appends
+ * the returned Drive file metadata to TanStack Query, warms `pageContentStore`
+ * synchronously, and persists the page to `localDB` in the background.
+ * Why: Removes the redundant `PATCH ""` / second upload roundtrip and avoids a
+ * cold `downloadFile` spinner right after navigating to the newly created page.
+ * How: Uses `setCachedPageContent` for instant 0 ms RAM availability and
+ * dynamically imports `lib/pagePrefetch` (`persistSeededPage`) so Dexie stays
+ * out of the root `index` chunk.
+ *
+ * @param fileName Target Drive file name (including `.md` extension).
+ * @param fileParentId Parent folder ID in Google Drive.
+ * @param fileContent Initial Markdown body (`""` for blank subpages).
+ * @param pageNameProperty Optional `properties.pageName` for wiki overview pages.
+ * @returns The created Google Drive file ID, or `undefined` on failure.
  */
 export const createFile = async (
 	fileName: string = UNTITLEDFILE,
 	fileParentId: string = "",
-	fileContent: any = EMPTYVALUE,
+	fileContent: string = EMPTYVALUE,
 	pageNameProperty: string = "",
-) => {
+): Promise<string | undefined> => {
 	try {
-		const newFileId = await createFileBase({
+		const content = typeof fileContent === "string" ? fileContent : "";
+		const result = (await createMarkdownFile({
 			name: fileName,
 			parentId: fileParentId,
+			content,
 			pageName: pageNameProperty,
-		});
-		const result = await updateFileBase(newFileId, fileContent);
+		})) as IFile | undefined;
+		if (!result?.id) {
+			setAppState({ isCreatingNewFile: false });
+			return undefined;
+		}
 		console.log({ result });
-		appendToTree(queryClient, result as IFile);
+
+		const modifiedTime = result.modifiedTime ?? new Date().toISOString();
+		const seededPage = {
+			id: result.id,
+			content,
+			editedTime: modifiedTime,
+			modifiedTime,
+		};
+		setCachedPageContent(seededPage);
+		void import("lib/pagePrefetch")
+			.then(({ persistSeededPage }) => persistSeededPage(seededPage))
+			.catch(() => {
+				// Background persistence is best-effort; RAM cache already holds the page.
+			});
+
+		appendToTree(queryClient, result);
 		setAppState({
 			backgroundUpdate: true,
 			isCreatingNewFile: false,
 		});
-		return newFileId;
+		return result.id;
 	} catch (err) {
 		setAppState({ isCreatingNewFile: false });
 		console.log(err);
+		return undefined;
 	}
 };
 

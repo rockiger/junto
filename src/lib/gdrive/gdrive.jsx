@@ -273,12 +273,118 @@ export function listRevisions(fileId) {
 }
 
 /**
+ * Creates domain-wide `fileOrganizer` permission on newly created Shared Drive
+ * items when `teamDriveId` is present.
+ *
+ * @param {{ id?: string, teamDriveId?: string } | undefined} file
+ * @param {boolean} supportsAllDrives
+ */
+async function ensureSharedDriveDomainPermission(file, supportsAllDrives) {
+	if (!file?.teamDriveId || !supportsAllDrives) {
+		return;
+	}
+	const domain = getDomainOfCurrentUser();
+	await getGapi().client.drive.permissions.create({
+		fields: "*",
+		fileId: file.id,
+		resource: {
+			allowFileDiscovery: true,
+			domain,
+			role: "fileOrganizer",
+			type: "domain",
+		},
+		supportsAllDrives,
+	});
+}
+
+/**
+ * Creates a Markdown wiki page on Google Drive in a single HTTP request and
+ * returns the full Drive file metadata (`fileFields`).
+ *
+ * What: Creates either an empty `.md` file via `drive.files.create` or a
+ * populated `.md` file via `POST /upload/drive/v3/files?uploadType=multipart`.
+ * Why: Eliminates the redundant second `PATCH` roundtrip when creating empty
+ * subpages or pre-filled overview pages, cutting creation latency in half.
+ * How: Branches on `content.length > 0`, runs under `withAuthRetry`, applies
+ * Shared Drive domain permissions when needed, and returns the created file
+ * description directly.
+ *
+ * @method createMarkdownFile
+ * @param {{ name: string, parentId: string, content?: string, supportsAllDrives?: boolean, pageName?: string }} params
+ * @return {Promise<object | undefined>} Created Drive file metadata.
+ */
+export async function createMarkdownFile({
+	name,
+	parentId,
+	content = "",
+	supportsAllDrives = true,
+	pageName = "",
+}) {
+	const fileMetadata = {
+		name,
+		mimeType: "text/markdown",
+	};
+	if (parentId) fileMetadata.parents = [parentId];
+	if (pageName) fileMetadata.properties = { pageName };
+
+	try {
+		const response = await withAuthRetry(() => {
+			if (content) {
+				const boundary = "-batch-31415926579323846boundatydnfj111";
+				const delimiter = `\r\n--${boundary}\r\n`;
+				const closeDelim = `\r\n--${boundary}--`;
+				const multipartRequestBody =
+					delimiter +
+					"Content-Type: application/json; charset=UTF-8\r\n\r\n" +
+					JSON.stringify(fileMetadata) +
+					delimiter +
+					"Content-Type: text/markdown; charset=UTF-8\r\n\r\n" +
+					content +
+					closeDelim;
+
+				return getGapi().client.request({
+					path: driveUploadPath,
+					method: "POST",
+					params: {
+						uploadType: "multipart",
+						fields: fileFields,
+						useContentAsIndexableText: true,
+						supportsAllDrives,
+					},
+					headers: {
+						"Content-Type": `multipart/related; boundary="${boundary}"`,
+					},
+					body: multipartRequestBody,
+				});
+			}
+
+			return getGapi().client.drive.files.create({
+				fields: fileFields,
+				resource: fileMetadata,
+				supportsAllDrives,
+			});
+		});
+
+		let rawFile = response?.result;
+		if (!rawFile && typeof response?.body === "string" && response.body) {
+			rawFile = JSON.parse(response.body);
+		}
+		const file = formatFileDescription(rawFile);
+		await ensureSharedDriveDomainPermission(file, supportsAllDrives);
+		return file;
+	} catch (err) {
+		alert(`Couldn't create new file. Please reload the page and try again.`);
+		console.log(err);
+		return undefined;
+	}
+}
+
+/**
  * Creates file with name and a parentId.
  *
  * @method createFile
  * @param {{ name: string, parentId: string, supportsAllDrives?: boolean, pageName?: string }} params
- * @return {Promise<string>} An id of the created file
- * a file description: {driveId, driveVersion, name, ifid}
+ * @return {Promise<string | undefined>} An id of the created file
  */
 export async function createFile({
 	name,
@@ -286,47 +392,14 @@ export async function createFile({
 	supportsAllDrives = true,
 	pageName = "",
 }) {
-	const fileMetadata = {
-		name: name,
-		mimeType: "text/markdown",
-		parents: [parentId],
-		useContentAsIndexableText: true,
-	};
-	if (pageName) fileMetadata.properties = { pageName };
-
-	try {
-		const response = await getGapi().client.drive.files.create({
-			fields: fileFields,
-			resource: fileMetadata,
-			supportsAllDrives,
-		});
-		console.log(response);
-
-		const file = JSON.parse(response.body);
-		if (file.teamDriveId && supportsAllDrives) {
-			// create permission
-			const domain = getDomainOfCurrentUser();
-			// eslint-disable-next-line
-			const _permissionResult = await getGapi().client.drive.permissions.create(
-				{
-					fields: "*",
-					fileId: file.id,
-					resource: {
-						allowFileDiscovery: true,
-						domain,
-						role: "fileOrganizer",
-						type: "domain",
-					},
-					supportsAllDrives,
-				},
-			);
-		}
-
-		return response.result.id;
-	} catch (err) {
-		alert(`Couldn't create new file. Please reload the page and try again.`);
-		console.log(err);
-	}
+	const file = await createMarkdownFile({
+		name,
+		parentId,
+		content: "",
+		supportsAllDrives,
+		pageName,
+	});
+	return file?.id;
 }
 
 /**
