@@ -5,12 +5,12 @@ import {
 	type SearchSlot,
 	useSearchUIActions,
 } from "components/app/header/search-ui-context"
+import { NewButton } from "components/app/new-button"
 import Sidebar from "components/app/sidebar"
 import { Hint } from "components/gsuite-components/hint"
 import { DashboardMobileDock } from "components/Home/dashboard-mobile"
 import { useGoogleAuth } from "lib/googleAuth"
 import { useIsDesktop } from "lib/hooks/useMediaQuery"
-import PlusIcon from "mdi-react/PlusIcon"
 import { type ReactNode, startTransition, useLayoutEffect, useRef } from "react"
 import logo from "../../static/logo_48.svg"
 
@@ -178,18 +178,7 @@ export default function AppLayout({ children, isPageEditor }: AppLayoutProps) {
 				style={{ gridArea: "newbutton" }}
 			>
 				<Hint id="new_page" scope="dashboard">
-					<Link
-						className={clsx(
-							"bg-surface-paper inline-flex items-center font-medium gap-3 justify-center rounded-2xl shadow-md/50 outline-none px-4 py-4 focus-visible:ring-4 focus-visible:ring-accent-light hover:bg-surface-hover",
-							isPageEditor && "text-sm",
-						)}
-						aria-label="New wiki or page (c)"
-						title="New (c)"
-						to="/new"
-					>
-						<PlusIcon size={24} />
-						<span className={isPageEditor ? "leading-0" : undefined}>New</span>
-					</Link>
+					<NewButton />
 				</Hint>
 			</div>
 			{!isPageEditor ? (
