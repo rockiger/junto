@@ -12,8 +12,12 @@ export const Footer = () => {
 				</strong>
 			</div>
 			<div>
+				<FooterLink to="/faq">FAQ</FooterLink>
+				<FooterLink to="mailto:rockiger@gmail.com" title="Contact support">
+					Support
+				</FooterLink>
 				<FooterLink to="/privacy-policy">Privacy</FooterLink>
-				<FooterLink to="/terms-of-service">Terms Of Service</FooterLink>
+				<FooterLink to="/terms-of-service">Terms of Service</FooterLink>
 			</div>
 		</section>
 	);

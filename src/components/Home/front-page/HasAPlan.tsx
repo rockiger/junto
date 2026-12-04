@@ -27,28 +27,25 @@ function Step({
 
 export function HasAPlan() {
 	return (
-		<div className="py-20">
+		<div className="py-20 px-6 sm:px-[6%]">
 			<div className="text-center">
 				<h2 className="frontpage-header mx-auto my-8 text-center text-[42px] leading-tight font-medium max-sm:text-3xl">
-					3 Steps to being effortlessly organized in your Google Drive.
+					Three steps to get organized in Google Drive
 				</h2>
-				<div
-					style={{ marginLeft: "auto", marginRight: "auto" }}
-					className="mx-auto flex max-w-7xl flex-col lg:-mx-6 lg:-mt-6 lg:flex-row"
-				>
-					<Step headline="Sign in with your Google Account" position="1">
-						Simply sign up with your Google Account. Click &quot;Sign in with
-						Google&quot;, accept the permissions and we will create your
-						personal wiki. No further registration steps are necessary.
+				<div className="mx-auto flex max-w-7xl flex-col lg:-mt-6 lg:flex-row">
+					<Step headline="Sign in with your Google account" position="1">
+						Click Sign in, accept the Google Drive permissions, and Fulcrum
+						creates your personal wiki right away. No separate registration is
+						needed.
 					</Step>
 					<Step headline="Capture your knowledge" position="2">
-						Create notes, link to files in your Google Drive, author memos. Do
-						what you want. It is your personal wiki.
+						Write notes, add diagrams or tables, and link to files in your
+						Google Drive. Everything is saved as Markdown in your personal wiki.
 					</Step>
-					<Step headline="Add more wikis in your Google Drive" position="3">
-						Do your notes outgrow your personal wiki? Do you need to collaborate
-						with others? Create more wikis where you need them from Google Drive
-						- Shared Drives included.
+					<Step headline="Add more wikis as you grow" position="3">
+						Need a separate space for a project or a team? Create additional
+						wikis right inside Fulcrum or from Google Drive, including Shared
+						Drives.
 					</Step>
 				</div>
 			</div>

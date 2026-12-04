@@ -12,10 +12,12 @@ export function GoogleButton({
 	onClick = () => {},
 	signIn = true,
 }: GoogleButtonProps) {
-	console.log(signIn, signIn ? "#F2F2F2" : "#131314");
 	return (
 		<Button
-			className={clsx("px-6 py-3", className)}
+			className={clsx(
+				"cursor-pointer bg-pub-primary px-6 py-3 text-pub-on-primary hover:bg-accent-dark data-hovered:bg-accent-dark data-pressed:bg-accent-dark",
+				className,
+			)}
 			variant="primary"
 			onPress={onClick}
 		>

@@ -25,7 +25,7 @@ export default function PublicLayout() {
 	const { isSignedIn } = useGoogleAuth();
 
 	return (
-		<div className="pub-theme">
+		<div className="pub-theme overflow-x-clip">
 			<header className="bg-surface-paper fixed flex h-header items-center shadow-md top-0 w-full z-10">
 				<Link
 					id="logo"
@@ -49,7 +49,7 @@ export default function PublicLayout() {
 						<div className="px-2 lg:pl-0" style={{ gridArea: "navigation" }}>
 							<div className="navbar flex h-header w-full">
 								<div className="flex flex-1 items-center" />
-								<div className="flex items-center pl-2 md:pr-2">
+								<div className="flex items-center gap-2 pl-2 md:pr-4">
 									<FooterLink to="/faq" title="Fulcrum FAQ">
 										FAQ
 									</FooterLink>

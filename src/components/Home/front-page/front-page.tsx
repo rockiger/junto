@@ -30,7 +30,7 @@ export default function FrontPage() {
 	useEffect(() => {
 		const prevTitle = document.title;
 		document.title =
-			"Fulcrum.wiki - A knowledge base for you and your AI-agents";
+			"Fulcrum Wiki: A knowledge base for you and your AI agents";
 
 		const body = document.body;
 		const prevOverflow = body.style.overflow;
@@ -74,33 +74,32 @@ export default function FrontPage() {
 							</div>
 						</div>
 						<h1 className="frontpage-header text-4xl mb-6 mt-4 leading-tight font-semibold mx-auto text-center lg:text-left">
-							Knowledge base for you and AI-agents, On{" "}
+							A knowledge base for you and your AI agents, on{" "}
 							<img
 								alt="Google Drive"
 								className="bottom-px h-[40px] inline relative"
 								src={GoogleDriveLogo}
 							/>
-							.
 						</h1>
 						<p>
-							<b>Capture</b> knowledge. <b>Find and remember</b> information
-							faster. <b>Update</b> your ideas automatically.
+							Write personal notes, research, and team docs as plain Markdown
+							files in your own Google Drive. Connect Claude, ChatGPT, or Cursor
+							through the built-in MCP server so your AI tools can search and
+							update your wiki with you.
 						</p>
-						<p>
-							Personal notes, research, business knowledge - everything{" "}
-							<b>saved in your Google Drive</b>.
-						</p>
-						<div className="flex items-center justify-center mb-16 lg:justify-start">
+						<div className="flex flex-wrap items-center justify-center gap-3 mb-16 lg:justify-start">
 							<GoogleButton
 								signIn={false}
 								onClick={() => handleFrontpageSignIn("First")}
 							/>
-							<strong className="ml-1.5">- it&apos;s free!</strong>
+							<span className="text-sm font-medium text-pub-muted">
+								Free with your Google account
+							</span>
 						</div>
 					</div>
 					<div className="col mx-auto flex flex-1 flex-col justify-center lg:px-6 lg:py-6">
 						<img
-							alt="Fulcrum Page"
+							alt="Fulcrum Wiki page view"
 							className={imgShadow}
 							decoding="async"
 							src={page01}
@@ -108,16 +107,10 @@ export default function FrontPage() {
 					</div>
 				</div>
 			</div>
-			<div className="fixed right-5 bottom-5 max-sm:hidden">
-				<GoogleButton onClick={() => handleFrontpageSignIn("Floating")} />
-			</div>
 			<HasAProblem />
 			<AndEndsInSuccess />
 			<div className="my-12 px-[6%] sm:my-32">
-				<div
-					style={{ marginLeft: "auto", marginRight: "auto" }}
-					className="mx-auto flex max-w-7xl flex-col lg:-mx-6 lg:-mt-6 lg:flex-row"
-				>
+				<div className="mx-auto flex max-w-7xl flex-col lg:-mt-6 lg:flex-row">
 					<div className="col mx-auto flex flex-1 flex-col justify-center px-6 py-6 lg:px-6">
 						<img
 							alt=""
@@ -129,39 +122,37 @@ export default function FrontPage() {
 					</div>
 					<div className="col mx-auto flex flex-1 flex-col justify-center px-6 py-6 space-y-4 lg:px-6">
 						<h2 className="frontpage-header max-w-[45rem] text-[42px] leading-tight font-medium max-sm:text-3xl">
-							Build great looking pages - all saved in your Google Drive
+							Build structured pages, saved in your Google Drive
 						</h2>
 						<p>
-							Create pages with <strong>all content formats</strong> you need.
-							Tables, Images, Lists - you name it. Write a new marketing plan,
-							document your workflow for employee onboarding or write a memo for
-							your co-workers.
+							Type <code>/</code> anywhere in the editor to insert tables,
+							interactive checklists, code blocks, collapsible sections, or
+							multi-column layouts. You can also add Mermaid diagrams,
+							Excalidraw drawings, images, Google Drive file links, and embeds
+							from YouTube, Figma, or Loom.
 						</p>
 						<p>
-							The best is: <strong>Everything stays on your Drives</strong>.
-							Unlike other tools, we don&apos;t introduce a new SaaS
-							infrastructure to your business. All the content you create is
-							saved on your Drives.{" "}
-							<strong>Nothing is saved on our servers.</strong>
+							Every page is saved as a plain Markdown file in your own Google
+							Drive, with nothing stored on Fulcrum servers. You keep full
+							ownership of your files and can open or back them up anywhere.
 						</p>
 					</div>
 				</div>
 			</div>
 			<div className="my-12 px-[6%] sm:my-32">
-				<div className="mx-auto flex flex-col lg:-mx-6 lg:-mt-6 lg:flex-row lg:max-w-full">
+				<div className="mx-auto flex max-w-7xl flex-col lg:-mt-6 lg:flex-row">
 					<div className="col mx-auto flex flex-1 flex-col justify-center px-6 py-6 space-y-4 lg:px-6">
 						<h2 className="frontpage-header max-w-180 text-3xl leading-tight font-medium max-sm:text-3xl">
-							Easily find & navigate your work
+							Find and organize your pages quickly
 						</h2>
 						<p>
-							Always stay on top of your work. Organize your{" "}
-							<strong>work in different Drives</strong> and create sub-pages of
-							your work. Access your most recent and important work instantly.
+							Organize wikis across personal and Shared Drives, nest sub-pages
+							in a clear hierarchy, and jump back to starred or recent pages
+							from the dashboard.
 						</p>
 						<p>
-							<strong>Don&apos;t waste your time</strong> searching. Find what
-							you are looking for with a powerful search - just like you expect
-							from any other Google product.
+							Use instant search to jump straight to any page by title or
+							content, or move pages between sections right inside Fulcrum.
 						</p>
 						<img
 							alt="Search"
@@ -173,19 +164,17 @@ export default function FrontPage() {
 					</div>
 					<div className="col mx-auto flex flex-1 flex-col justify-start px-6 py-6 space-y-4 lg:px-6">
 						<h2 className="frontpage-header max-w-180 text-3xl leading-tight font-medium max-sm:text-3xl">
-							Work seamlessly with your G Suite
+							Works with Google Workspace
 						</h2>
 						<p>
-							Fulcrum allows you to <strong>connect</strong> your{" "}
-							<strong>pages with other G Suite applications</strong>. Insert
-							your photos into your pages. Open documents, presentation and
-							spreadsheets directly from your pages. Share them with your
-							co-workers.
+							Connect your wiki pages to the rest of Google Workspace. Add
+							images from Drive, link directly to Google Docs, Sheets, and
+							Slides, and share wikis with your team through Shared Drives.
 						</p>
 						<p>
-							Everything is tightly integrated. We even stick to Google&apos;s
-							design guidelines that you and your team-mates are{" "}
-							<strong>productive instantly</strong>.
+							Fulcrum uses Google&apos;s familiar Drive interface patterns, so
+							teammates can start reading and editing without learning a
+							separate tool.
 						</p>
 
 						<img

@@ -27,45 +27,41 @@ function Reason({
 export function AndEndsInSuccess() {
 	return (
 		<div className="bg-pub-surface max-lg:px-4">
-			<div className="mx-auto max-w-7xl py-12 px-8 sm:py-20 sm:px-[6%] lg:px-0">
+			<div className="mx-auto max-w-7xl py-12 px-8 sm:py-20 sm:px-[6%]">
 				<div className="flex flex-col items-center">
-					<h2 className="frontpage-header mx-auto mb-8 mt-0 max-w-180 text-center text-[42px] leading-tight font-medium  max-sm:text-3xl">
-						Manage your knowledge.
-						<br />
-						Have your records always ready.
+					<h2 className="frontpage-header mx-auto mb-8 mt-0 max-w-180 text-center text-[42px] leading-tight font-medium max-sm:text-3xl">
+						Connect your AI tools directly to your wiki
 					</h2>
 					<p className="mx-auto mb-8 max-w-3xl text-center">
-						Fulcrum pages are{" "}
-						<strong>Markdown with a clear meta section</strong> — the format AI
-						tools understand best. Instead of re-reading your files from scratch
-						every time, your AI can{" "}
-						<strong>build and maintain a living wiki</strong> that gets richer
-						with every source you add and every question you ask.
+						Fulcrum includes a remote MCP server at{" "}
+						<code className="rounded bg-black/5 px-1.5 py-0.5 text-sm">
+							https://mcp.fulcrum.wiki/mcp
+						</code>
+						. Connect Claude, ChatGPT, Cursor, or any MCP-compatible assistant
+						to search and edit your Markdown pages directly in Google Drive.
 					</p>
 				</div>
-				<div className="mx-auto flex max-w-7xl flex-col lg:-mx-6 lg:-mt-6 lg:flex-row">
-					<Reason headline="Capture Knowledge" icon={BookPlusMultipleIcon}>
-						Drop in an article, meeting notes, or a report. Your AI{" "}
-						<strong>reads it, pulls out what matters</strong>, and weaves it
-						into your wiki, updating related pages as it goes -{" "}
-						<strong>all in your Google Drive</strong>.
+				<div className="mx-auto flex max-w-7xl flex-col lg:-mt-6 lg:flex-row">
+					<Reason headline="Works with your AI clients" icon={BookPlusMultipleIcon}>
+						Paste the MCP server URL into your AI client and sign in with
+						Google. Your assistant can search your wiki and write updates
+						directly to your Markdown files.
 					</Reason>
 					<Reason
-						headline="Ask questions that stick"
+						headline="You choose the access level"
 						icon={MessageQuestionIcon}
 					>
-						Ask against your wiki and get{" "}
-						<strong>clear answers with sources</strong>. Save useful insights as
-						new pages — so every exploration makes your knowledge base richer.
+						Pick Read only or Read &amp; Write access before signing in. Your
+						pages stay in Google Drive, and the MCP server stores neither your
+						content nor your Google tokens.
 					</Reason>
 					<Reason
-						headline="Keep your knowledge sharp"
+						headline="Safe edits with version history"
 						icon={ClipboardCheckIcon}
 					>
-						Ask your AI to check for{" "}
-						<strong>outdated facts, missing links, or contradictions</strong>.
-						Your knowledge base stays reliable as it grows — without the
-						bookkeeping burden on you.
+						Permanent deletion is disabled for AI clients. Google Drive keeps
+						full version history for every edit, so you can inspect changes or
+						restore an earlier version at any time.
 					</Reason>
 				</div>
 			</div>

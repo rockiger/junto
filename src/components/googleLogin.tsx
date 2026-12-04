@@ -1,15 +1,11 @@
-import ButtonUntyped from "components/gsuite-components/button";
+import { Button } from "components/gsuite-components/button";
 import IconButton from "components/gsuite-components/icon-button";
 import { useGoogleAuth } from "lib/googleAuth";
 import LogoutIcon from "mdi-react/LogoutIcon";
 import PropTypes from "prop-types";
-import type { ComponentType, MouseEvent } from "react";
+import type { MouseEvent } from "react";
 
 import { Event } from "./Tracking";
-
-const Button = ButtonUntyped as unknown as ComponentType<
-	Record<string, unknown>
->;
 
 type GoogleLoginProps = {
 	buttonText?: string;
@@ -18,7 +14,7 @@ type GoogleLoginProps = {
 export default function GoogleLogin({
 	buttonText = "Login with Google",
 }: GoogleLoginProps) {
-	const { isSignedIn, signIn, signOut, isReady } = useGoogleAuth();
+	const { isSignedIn, signIn, signOut } = useGoogleAuth();
 
 	const handleAuthClick = () => {
 		signIn();
@@ -46,13 +42,10 @@ export default function GoogleLogin({
 	return (
 		<span>
 			<Button
-				color="primary"
-				edge="end"
 				id="authorize_button"
-				className="action"
-				primary
-				disabled={!isReady}
-				onClick={handleAuthClick}
+				variant="primary"
+				className="cursor-pointer bg-pub-primary px-5 text-pub-on-primary hover:bg-accent-dark data-hovered:bg-accent-dark data-pressed:bg-accent-dark"
+				onPress={handleAuthClick}
 			>
 				{buttonText ?? "Login with Google"}
 			</Button>

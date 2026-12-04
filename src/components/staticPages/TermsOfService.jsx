@@ -1,12 +1,12 @@
 export function TermsOfService() {
-	document.title = "Terms Of Service - Fulcrum.wiki";
+	document.title = "Terms of Service - Fulcrum.wiki";
 
 	return (
 		<>
 			<div className="container container__max1280">
 				<h1>Terms of Service</h1>
 				<h2>1. Terms</h2>
-				By using the Tablao add-on, you are agreeing to be bound by these terms
+				By using Fulcrum Wiki, you are agreeing to be bound by these terms
 				of service, all applicable laws and regulations, and agree that you are
 				responsible for compliance with any applicable local laws. If you do not
 				agree with any of these terms, you are prohibited from using or
@@ -14,7 +14,7 @@ export function TermsOfService() {
 				protected by applicable copyright and trademark law.
 				<h2>2. Use License</h2>
 				<ol type="a">
-					<li>Permission is granted to use Tablao free of charge.</li>
+					<li>Permission is granted to use Fulcrum Wiki free of charge.</li>
 					<li>
 						This license shall automatically terminate if you violate any of
 						these restrictions and may be terminated by Fulcrum.wiki at any
