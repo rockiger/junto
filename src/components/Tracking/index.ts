@@ -19,7 +19,20 @@ export function pageView(path: string) {
 }
 
 /**
- * Track a custom event (keeps the legacy `Event` API used across the app).
+ * Sends a custom Google Analytics 4 event through `window.gtag`.
+ *
+ * What: Emits an event with `action` as the GA4 event name plus `event_category`
+ * and optional `event_label` parameters (including `"Activation"` funnel events
+ * such as `"First Wiki Created"`, `"Wiki Created"`, `"Page Created"`,
+ * `"Page Saved"`, `"Connect AI Opened"`, `"MCP URL Copied"`, and
+ * `"Cursor Config Copied"`, plus `"Feedback"` prompt events `"Shown"`,
+ * `"Positive"`, `"Improve"`, `"Marketplace Clicked"`, `"Email Clicked"`,
+ * `"Form Clicked"`, `"Snoozed"`, and `"Dismissed"`).
+ * Why: Keeps funnel and feature tracking lightweight and consistent with the
+ * existing `Event(category, action, label?)` API used across the app without
+ * adding external analytics libraries.
+ * How: No-ops during local Vite dev (`import.meta.env.DEV`) or when `gtag` is
+ * unavailable; otherwise forwards directly to `window.gtag("event", ...)`.
  */
 export function Event(category: string, action: string, label?: string) {
 	if (!isTrackingEnabled()) return;

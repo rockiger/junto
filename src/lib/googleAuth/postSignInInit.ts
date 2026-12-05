@@ -3,6 +3,7 @@ import {
 	mergeHintData,
 	parseHintAppConfig,
 } from "components/gsuite-components/hint";
+import { Event } from "components/Tracking";
 import { createFile, createNewWiki } from "db";
 import { OVERVIEW_NAME, OVERVIEW_VALUE } from "lib/constants";
 import { hints } from "lib/constants/hints";
@@ -79,6 +80,7 @@ async function initFiles() {
 		throw new Error("Failed to create root wiki folder");
 	}
 	await createFile(OVERVIEW_NAME, newRootFolderId, OVERVIEW_VALUE);
+	Event("Activation", "First Wiki Created");
 	await initFiles();
 }
 

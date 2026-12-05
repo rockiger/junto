@@ -1,8 +1,10 @@
 /**
  * Default onboarding hint definitions shown to new Fulcrum users.
  *
- * Grouped by UI scope (`dashboard`, `wiki_page`) and ordered by `rank` so only
- * the highest-priority unread hint per scope is highlighted at any time.
+ * Grouped by UI scope (`dashboard`, `wiki_page`, `editor`) and ordered by `rank`
+ * so only the highest-priority unread hint per scope is highlighted at any time.
+ * Desktop-only or header hints like `connect_ai` sit at the end of the `dashboard`
+ * scope so they never block earlier onboarding hints on narrower viewports.
  */
 
 import type { HintMap } from "components/gsuite-components/hint";
@@ -12,16 +14,23 @@ export const hints: HintMap = {
 		dashboard: {
 			unread: true,
 			message:
-				"Your dashboard shows an overview of your wikis and your last opened or edited pages.",
+				"Open My Wiki below to read and edit your welcome page, or jump back into pages you opened recently. Every page is saved as a Markdown file in Google Drive.",
 			rank: 10,
-			title: "Fulcrum Dashboard",
+			title: "Fulcrum dashboard",
 		},
 		new_page: {
 			unread: true,
 			message:
-				'Click on the "New" button or press (c) to create a new wiki or page.',
+				'Click "+ New" or press c to create a new wiki from Home, or a new subpage while viewing a page.',
 			rank: 20,
-			title: "Create new wiki or page",
+			title: "Create a wiki or page",
+		},
+		connect_ai: {
+			unread: true,
+			message:
+				"Link Claude, ChatGPT, or Cursor to your wiki via MCP. You choose read-only or read-and-write access, and your pages stay in Google Drive.",
+			rank: 30,
+			title: "Connect AI",
 		},
 	},
 	wiki_page: {

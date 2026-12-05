@@ -257,6 +257,37 @@ describe("hintMap2HintMapAppConfig", () => {
 	});
 });
 
+describe("default dashboard hints order", () => {
+	test("shows dashboard, then new_page, then connect_ai within the session limit", () => {
+		let state = mergeHintData(defaultHints, {});
+		expect(showHint("dashboard", state.dashboard, 0)).toBe(true);
+		expect(showHint("new_page", state.dashboard, 0)).toBe(false);
+		expect(showHint("connect_ai", state.dashboard, 0)).toBe(false);
+
+		state = makeHintRead(state, "dashboard", "dashboard");
+		expect(showHint("dashboard", state.dashboard, 1)).toBe(false);
+		expect(showHint("new_page", state.dashboard, 1)).toBe(true);
+		expect(showHint("connect_ai", state.dashboard, 1)).toBe(false);
+
+		state = makeHintRead(state, "new_page", "dashboard");
+		expect(showHint("new_page", state.dashboard, 2)).toBe(false);
+		expect(showHint("connect_ai", state.dashboard, 2)).toBe(true);
+	});
+
+	test("returning users who dismissed earlier dashboard hints see connect_ai next", () => {
+		const returningUserConfig = {
+			dashboard: {
+				dashboard: { unread: false },
+				new_page: { unread: false },
+			},
+		};
+		const merged = mergeHintData(defaultHints, returningUserConfig);
+		expect(showHint("dashboard", merged.dashboard, 0)).toBe(false);
+		expect(showHint("new_page", merged.dashboard, 0)).toBe(false);
+		expect(showHint("connect_ai", merged.dashboard, 0)).toBe(true);
+	});
+});
+
 describe("default editor hints order", () => {
 	test("shows toolbar first, then slash_command, before specialized editor hints", () => {
 		let state = mergeHintData(defaultHints, {});

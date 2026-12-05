@@ -1,4 +1,5 @@
 import { createRoot, hydrateRoot } from "react-dom/client";
+import { registerDevFeedbackPromptHelpers } from "./lib/feedbackPrompt";
 import { registerLocalhostHintConsoleHelper } from "./lib/hints/resetHints";
 import "./lib/helper/globals";
 import "./store/app-store";
@@ -8,6 +9,8 @@ import * as serviceWorker from "./serviceWorker";
 
 // Expose localhost-only console helper (`window.resetHints()`) for testing onboarding hints.
 registerLocalhostHintConsoleHelper();
+// Expose DEV-only console helpers (`window.showFeedbackPrompt()`, `window.resetFeedbackPrompt()`).
+registerDevFeedbackPromptHelpers();
 
 // Remove console from production builds (import.meta.env.DEV is reliable under Vite)
 if (!import.meta.env.DEV) {

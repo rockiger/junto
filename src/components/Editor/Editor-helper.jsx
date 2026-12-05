@@ -45,20 +45,28 @@ export function initStorage(initialValue, localStorageId) {
 }
 
 /**
+ * Saves the page content from `localStorage` to Google Drive and localDB when
+ * it differs from `initialValue`.
  *
- * Saves the content of the file if neccessary
+ * What: Uploads changed Markdown via `updateFile`, updates the RAM and Dexie
+ * page caches, and returns `{ modifiedTime, savedToDrive }` so callers can
+ * distinguish real Google Drive writes from skipped or offline-fallback saves.
+ * Why: Prevents unchanged unmounts or failed offline saves from being reported
+ * as completed Google Drive saves in activation analytics.
+ * How: Compares `localStorage.getItem(fileId)` against `initialValue`, sets
+ * `savedToDrive: true` only when `updateFile` resolves, and falls back to
+ * local caching with `savedToDrive: false` on error.
  *
  * @param {string} fileId
  * @param {string} initialValue
- *
- * @return a filedescription with the minium of id and modifiedTime
+ * @return {Promise<{ id?: string, modifiedTime: string | undefined, savedToDrive: boolean }>}
  */
 export async function save(fileId, initialValue) {
 	console.log("save()");
 	const newValue = localStorage.getItem(fileId) || "";
 	if (initialValue === newValue) {
 		console.log("SAME SAME");
-		return Promise.resolve({ modifiedTime: undefined });
+		return Promise.resolve({ modifiedTime: undefined, savedToDrive: false });
 	}
 
 	try {
@@ -72,7 +80,7 @@ export async function save(fileId, initialValue) {
 		setCachedPageContent(savedPage);
 		await putPage(savedPage);
 		console.log("save:", fileId);
-		return fileDescription;
+		return { ...fileDescription, savedToDrive: true };
 	} catch (err) {
 		const date = new Date().toISOString();
 		const fallbackPage = {
@@ -88,7 +96,7 @@ export async function save(fileId, initialValue) {
 		);
 		console.log("save: Couldn't save file with id:", fileId);
 		console.log("Error:", err);
-		return { id: fileId, modifiedTime: date };
+		return { id: fileId, modifiedTime: date, savedToDrive: false };
 	}
 }
 

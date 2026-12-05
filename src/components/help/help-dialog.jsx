@@ -20,6 +20,7 @@ import {
 	TabPanels,
 	Tabs,
 } from "components/gsuite-components";
+import { Event } from "components/Tracking";
 import { useMediaQuery } from "lib/hooks/useMediaQuery";
 import { SelectionIndicator } from "react-aria-components";
 
@@ -47,6 +48,11 @@ export default function HelpDialogContent() {
 	return (
 		<Tabs
 			orientation={isMediumUp ? "vertical" : "horizontal"}
+			onSelectionChange={(key) => {
+				if (key === "connect-ai") {
+					Event("Activation", "Connect AI Opened", "help");
+				}
+			}}
 			className="flex min-h-0 w-full flex-1 flex-col gap-0 md:flex-row"
 		>
 			<TabList

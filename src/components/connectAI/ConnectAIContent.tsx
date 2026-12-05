@@ -11,6 +11,7 @@
  *      per Clipboard-API und stapelt URL-/Code-Blöcke auf schmalen Viewports.
  */
 
+import { Event } from "components/Tracking";
 import { MCP_SERVER_URL } from "lib/constants";
 import CheckIcon from "mdi-react/CheckIcon";
 import ContentCopyIcon from "mdi-react/ContentCopyIcon";
@@ -31,18 +32,22 @@ const clientTabClassName =
 /**
  * Kopier-Button mit kurzem "Copied"-Zustand für URL und Konfigurations-Snippets.
  *
- * WAS: Kopiert `value` in die Zwischenablage und zeigt für 2 Sekunden "Copied".
- * WARUM: Gibt Nutzern direktes visuelles Feedback nach dem 1-Klick-Kopieren.
+ * WAS: Kopiert `value` in die Zwischenablage, zeigt für 2 Sekunden "Copied"
+ *      und ruft optional `onCopied` nach erfolgreichem Kopieren auf.
+ * WARUM: Gibt Nutzern direktes visuelles Feedback nach dem 1-Klick-Kopieren
+ *        und erlaubt sauberes Activation-Tracking pro Ziel-Snippet.
  * WIE: Nutzt `navigator.clipboard.writeText` und räumt den Timer beim Unmount auf.
  */
 function CopyButton({
 	value,
 	label = "Copy",
 	className = "",
+	onCopied,
 }: {
 	value: string;
 	label?: string;
 	className?: string;
+	onCopied?: () => void;
 }) {
 	const [copied, setCopied] = useState(false);
 	const timeoutRef = useRef<number | null>(null);
@@ -59,6 +64,7 @@ function CopyButton({
 		try {
 			await navigator.clipboard.writeText(value);
 			setCopied(true);
+			onCopied?.();
 			if (timeoutRef.current !== null) {
 				window.clearTimeout(timeoutRef.current);
 			}
@@ -129,6 +135,7 @@ export function ConnectAIContent() {
 						value={MCP_SERVER_URL}
 						label="Copy URL"
 						className="w-full sm:w-auto"
+						onCopied={() => Event("Activation", "MCP URL Copied")}
 					/>
 				</div>
 			</div>
@@ -216,7 +223,11 @@ export function ConnectAIContent() {
 						<div className="overflow-hidden rounded-md border border-edge-strong bg-surface-paper">
 							<div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
 								<code className="text-xs text-fg-muted">.cursor/mcp.json</code>
-								<CopyButton value={ideSnippet} label="Copy JSON" />
+								<CopyButton
+									value={ideSnippet}
+									label="Copy JSON"
+									onCopied={() => Event("Activation", "Cursor Config Copied")}
+								/>
 							</div>
 							<pre className="m-0 overflow-x-auto p-3 text-xs leading-relaxed text-fg-default">
 								<code>{ideSnippet}</code>

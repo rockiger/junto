@@ -24,6 +24,7 @@ import {
 	DisclosureHeader,
 	DisclosurePanel,
 } from "components/gsuite-components/disclosure";
+import FeedbackPromptCard from "./FeedbackPromptCard";
 import FileList from "./FileList";
 
 const localStorageKey = `${LOCALSTORAGE_NAME}-sortBy`;
@@ -91,12 +92,13 @@ function Home({ isCreatingNewFile }: { isCreatingNewFile: boolean }) {
 								</div>
 							</Tab>
 						</TabList>
+						<FeedbackPromptCard className="mx-2 my-4" />
 						<TabPanels>
 							<TabPanel id="pages" className="flex items-center justify-center">
 								<FileList
 									emptyIcon={FileDocumentIcon}
-									emptyMessage="Your archive is empty."
-									emptySubline="The archive will show pages you archived"
+									emptyMessage="No pages here yet."
+									emptySubline="Open My Wiki in the Wikis tab to start writing, or tap + to create a wiki."
 									files={notArchivedFiles}
 									sortBy={sortBy as SortBy}
 									setSortBy={setSortByAndLocalStorage}
@@ -110,6 +112,7 @@ function Home({ isCreatingNewFile }: { isCreatingNewFile: boolean }) {
 				)}
 				{isDesktop && (
 					<div className="flex flex-col gap-4 pb-4 px-6 pt-20">
+						<FeedbackPromptCard className="pb-4 -translate-y-6" />
 						<Disclosure className="grow" defaultExpanded>
 							<DisclosureHeader>Wikis</DisclosureHeader>
 							<DisclosurePanel>
@@ -121,8 +124,8 @@ function Home({ isCreatingNewFile }: { isCreatingNewFile: boolean }) {
 							<DisclosurePanel>
 								<FileList
 									emptyIcon={FileDocumentIcon}
-									emptyMessage="Your archive is empty."
-									emptySubline="The archive will show pages you archived"
+									emptyMessage="No pages here yet."
+									emptySubline="Open My Wiki above to start writing, or click + New to create a wiki."
 									files={notArchivedFiles}
 									sortBy={"viewedByMeTime" as SortBy}
 								/>

@@ -13,6 +13,7 @@ import { useWikiTreeAddChild } from "components/Sidebar/SidebarTree/useWikiTreeA
 import { Event } from "components/Tracking"
 import { isHotkey } from "is-hotkey"
 import { API_KEY, OVERVIEW_NAME } from "lib/constants"
+import { recordFeedbackEngagement } from "lib/feedbackPrompt"
 import { updateMetadata } from "lib/gdrive"
 import { getMetaById } from "lib/helper"
 import {
@@ -99,6 +100,7 @@ const EditorLogic = React.forwardRef(
 		const readOnlyRef = useRef(readOnly)
 		const pageShortcutRef = useRef(null)
 		const localEditorRef = useRef(null)
+		const lastTrackedSavedContentRef = useRef(initialValue)
 
 		/**
 		 * Attaches the Lexical imperative handle to both the local ref and the
@@ -210,10 +212,34 @@ const EditorLogic = React.forwardRef(
 			// eslint-disable-next-line
 		}, [])
 
+		/**
+		 * Flushes pending Markdown drafts and persists real page changes to Google
+		 * Drive and local caches.
+		 *
+		 * What: Calls `save(fileId, initialValue)`, emits `"Page Saved"` once per
+		 * distinct content snapshot written to Drive, and updates TanStack Query
+		 * modified timestamps.
+		 * Why: Tracks genuine user edits saved to Google Drive without firing on
+		 * 300 ms localStorage debounces, failed offline saves, or redundant unmount
+		 * saves after an explicit save.
+		 * How: Compares the saved `localStorage` snapshot against
+		 * `lastTrackedSavedContentRef.current` whenever `savedToDrive` is `true`.
+		 */
 		async function saveToDriveAndLocalDB(fileId, initialValue) {
 			console.log("saveToDriveAndLocalDB")
 			onChangeMarkdown.flush()
-			const { modifiedTime = undefined } = await save(fileId, initialValue)
+			const { modifiedTime = undefined, savedToDrive = false } = await save(
+				fileId,
+				initialValue,
+			)
+			if (savedToDrive) {
+				const savedContent = localStorage.getItem(fileId) || ""
+				if (savedContent !== lastTrackedSavedContentRef.current) {
+					lastTrackedSavedContentRef.current = savedContent
+					Event("Activation", "Page Saved")
+					recordFeedbackEngagement()
+				}
+			}
 			if (modifiedTime) {
 				if (knownRemoteModifiedTimeRef) {
 					knownRemoteModifiedTimeRef.current = modifiedTime
@@ -282,6 +308,7 @@ const EditorLogic = React.forwardRef(
 		useEffect(() => {
 			if (contentReloadKey === 0) return
 			initStorage(initialValue, fileId)
+			lastTrackedSavedContentRef.current = initialValue
 			onChangeMarkdown.cancel()
 			saveChecklistChanges.cancel()
 		}, [

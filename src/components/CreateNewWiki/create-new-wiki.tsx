@@ -1,8 +1,10 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { DialogModal } from "components/gsuite-components/modal/dialog-modal";
 import Spinner from "components/gsuite-components/spinner";
+import { Event } from "components/Tracking";
 import { createFile, createNewWiki } from "db";
 import { OVERVIEW_NAME, OVERVIEW_VALUE } from "lib/constants";
+import { recordFeedbackEngagement } from "lib/feedbackPrompt";
 import { useGoogleAuth } from "lib/googleAuth";
 import { type FormEvent, useEffect, useState } from "react";
 import {
@@ -180,6 +182,8 @@ export function CreateNewWiki() {
 			);
 			if (!newFileId) return;
 
+			Event("Activation", "Wiki Created", folderId ? "drive" : "in-app");
+			recordFeedbackEngagement();
 			navigate({
 				to: "/page/$id",
 				params: { id: newFileId },
