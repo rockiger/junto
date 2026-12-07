@@ -14,6 +14,7 @@ import { Route as PublicRouteImport } from './routes/_public'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as PublicTermsOfServiceRouteImport } from './routes/_public/terms-of-service'
+import { Route as PublicSupportRouteImport } from './routes/_public/support'
 import { Route as PublicPrivacyPolicyRouteImport } from './routes/_public/privacy-policy'
 import { Route as PublicFaqRouteImport } from './routes/_public/faq'
 import { Route as AppDashboardRouteImport } from './routes/_app/_dashboard'
@@ -46,6 +47,11 @@ const PublicIndexRoute = PublicIndexRouteImport.update({
 const PublicTermsOfServiceRoute = PublicTermsOfServiceRouteImport.update({
   id: '/terms-of-service',
   path: '/terms-of-service',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicSupportRoute = PublicSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => PublicRoute,
 } as any)
 const PublicPrivacyPolicyRoute = PublicPrivacyPolicyRouteImport.update({
@@ -104,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/drive': typeof DriveRoute
   '/faq': typeof PublicFaqRoute
   '/privacy-policy': typeof PublicPrivacyPolicyRoute
+  '/support': typeof PublicSupportRoute
   '/terms-of-service': typeof PublicTermsOfServiceRoute
   '/archive': typeof AppDashboardArchiveRoute
   '/home': typeof AppDashboardHomeRoute
@@ -118,6 +125,7 @@ export interface FileRoutesByTo {
   '/drive': typeof DriveRoute
   '/faq': typeof PublicFaqRoute
   '/privacy-policy': typeof PublicPrivacyPolicyRoute
+  '/support': typeof PublicSupportRoute
   '/terms-of-service': typeof PublicTermsOfServiceRoute
   '/archive': typeof AppDashboardArchiveRoute
   '/home': typeof AppDashboardHomeRoute
@@ -135,6 +143,7 @@ export interface FileRoutesById {
   '/_app/_dashboard': typeof AppDashboardRouteWithChildren
   '/_public/faq': typeof PublicFaqRoute
   '/_public/privacy-policy': typeof PublicPrivacyPolicyRoute
+  '/_public/support': typeof PublicSupportRoute
   '/_public/terms-of-service': typeof PublicTermsOfServiceRoute
   '/_public/': typeof PublicIndexRoute
   '/_app/_dashboard/archive': typeof AppDashboardArchiveRoute
@@ -152,6 +161,7 @@ export interface FileRouteTypes {
     | '/drive'
     | '/faq'
     | '/privacy-policy'
+    | '/support'
     | '/terms-of-service'
     | '/archive'
     | '/home'
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
     | '/drive'
     | '/faq'
     | '/privacy-policy'
+    | '/support'
     | '/terms-of-service'
     | '/archive'
     | '/home'
@@ -182,6 +193,7 @@ export interface FileRouteTypes {
     | '/_app/_dashboard'
     | '/_public/faq'
     | '/_public/privacy-policy'
+    | '/_public/support'
     | '/_public/terms-of-service'
     | '/_public/'
     | '/_app/_dashboard/archive'
@@ -234,6 +246,13 @@ declare module '@tanstack/react-router' {
       path: '/terms-of-service'
       fullPath: '/terms-of-service'
       preLoaderRoute: typeof PublicTermsOfServiceRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/support': {
+      id: '/_public/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof PublicSupportRouteImport
       parentRoute: typeof PublicRoute
     }
     '/_public/privacy-policy': {
@@ -346,6 +365,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 interface PublicRouteChildren {
   PublicFaqRoute: typeof PublicFaqRoute
   PublicPrivacyPolicyRoute: typeof PublicPrivacyPolicyRoute
+  PublicSupportRoute: typeof PublicSupportRoute
   PublicTermsOfServiceRoute: typeof PublicTermsOfServiceRoute
   PublicIndexRoute: typeof PublicIndexRoute
 }
@@ -353,6 +373,7 @@ interface PublicRouteChildren {
 const PublicRouteChildren: PublicRouteChildren = {
   PublicFaqRoute: PublicFaqRoute,
   PublicPrivacyPolicyRoute: PublicPrivacyPolicyRoute,
+  PublicSupportRoute: PublicSupportRoute,
   PublicTermsOfServiceRoute: PublicTermsOfServiceRoute,
   PublicIndexRoute: PublicIndexRoute,
 }

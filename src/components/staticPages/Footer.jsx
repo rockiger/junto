@@ -13,7 +13,7 @@ export const Footer = () => {
 			</div>
 			<div>
 				<FooterLink to="/faq">FAQ</FooterLink>
-				<FooterLink to="mailto:rockiger@gmail.com" title="Contact support">
+				<FooterLink to="/support" title="Support and feedback">
 					Support
 				</FooterLink>
 				<FooterLink to="/privacy-policy">Privacy</FooterLink>
@@ -28,7 +28,7 @@ export const Footer = () => {
  *
  * What: Uses TanStack Router `<Link>` for internal paths and `<a>` for external URLs.
  * Why: Prevents full-page reloads and Google API re-initialization when moving
- * between `/`, `/faq`, `/privacy-policy`, and `/terms-of-service`.
+ * between `/`, `/faq`, `/support`, `/privacy-policy`, and `/terms-of-service`.
  * How: Checks whether `to` starts with `"/"` and renders `<Link>` accordingly.
  */
 export const FooterLink = ({ children, title, to, className = "" }) => {

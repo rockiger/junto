@@ -26,8 +26,8 @@ export function pageView(path: string) {
  * such as `"First Wiki Created"`, `"Wiki Created"`, `"Page Created"`,
  * `"Page Saved"`, `"Connect AI Opened"`, `"MCP URL Copied"`, and
  * `"Cursor Config Copied"`, plus `"Feedback"` prompt events `"Shown"`,
- * `"Positive"`, `"Improve"`, `"Marketplace Clicked"`, `"Email Clicked"`,
- * `"Form Clicked"`, `"Snoozed"`, and `"Dismissed"`).
+ * `"Positive"`, `"Improve"`, `"Marketplace Clicked"`, `"Form Clicked"`,
+ * `"Snoozed"`, and `"Dismissed"`).
  * Why: Keeps funnel and feature tracking lightweight and consistent with the
  * existing `Event(category, action, label?)` API used across the app without
  * adding external analytics libraries.

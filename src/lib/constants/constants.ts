@@ -41,3 +41,11 @@ export const EMPTYVALUE = "";
 // Public endpoint of the Fulcrum Remote MCP server shown in the "Connect AI" dialog.
 export const MCP_SERVER_URL =
 	import.meta.env.VITE_MCP_SERVER_URL || "https://mcp.fulcrum.wiki/mcp";
+
+// Public Google Form for user feedback, bug reports, and support requests.
+export const FEEDBACK_FORM_URL =
+	"https://docs.google.com/forms/d/e/1FAIpQLSea4Ok2gfEcR34fljtn_e7EFyB2D1q5l1v79uFEoOrsXoNwaw/viewform?usp=dialog";
+
+// Embedded Google Form URL rendered inside the `/support` page iframe.
+export const FEEDBACK_FORM_EMBED_URL =
+	"https://docs.google.com/forms/d/e/1FAIpQLSea4Ok2gfEcR34fljtn_e7EFyB2D1q5l1v79uFEoOrsXoNwaw/viewform?embedded=true";

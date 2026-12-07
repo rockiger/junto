@@ -2,6 +2,7 @@ import clsx from "clsx";
 import { Button } from "components/gsuite-components/button";
 import { IconButtonTrigger } from "components/gsuite-components/icon-button";
 import { Event } from "components/Tracking";
+import { FEEDBACK_FORM_URL } from "lib/constants";
 import {
 	completeFeedbackPrompt,
 	dismissFeedbackPrompt,
@@ -15,10 +16,6 @@ import { useEffect, useRef, useState } from "react";
 
 const MARKETPLACE_REVIEW_URL =
 	"https://workspace.google.com/marketplace/app/fulcrum_wiki/464179900942";
-const FEEDBACK_EMAIL_HREF =
-	"mailto:rockiger@gmail.com?subject=Fulcrum%20Wiki%20Feedback";
-const FEEDBACK_FORM_URL =
-	"https://docs.google.com/forms/d/e/1FAIpQLSegjllDihzlzhT88DgPjWemFQOWcoKb0acroD8NN1li31GuOA/viewform?usp=sf_link";
 
 type PromptStep = "ask" | "positive" | "improve";
 
@@ -107,12 +104,6 @@ export function FeedbackPromptCard({ className }: FeedbackPromptCardProps) {
 		setIsVisible(false);
 	};
 
-	const handleEmailClick = () => {
-		Event("Feedback", "Email Clicked");
-		completeFeedbackPrompt();
-		setIsVisible(false);
-	};
-
 	const handleFormClick = () => {
 		Event("Feedback", "Form Clicked");
 		window.open(FEEDBACK_FORM_URL, "_blank", "noopener,noreferrer");
@@ -178,15 +169,8 @@ export function FeedbackPromptCard({ className }: FeedbackPromptCardProps) {
 								into it.
 							</p>
 							<div className="flex shrink-0 flex-wrap items-center gap-2">
-								<a
-									href={FEEDBACK_EMAIL_HREF}
-									onClick={handleEmailClick}
-									className="inline-flex min-h-10 items-center justify-center rounded-full bg-icon-blue px-4 font-sans text-sm font-medium text-on-accent no-underline outline-none transition-[color,background,transform] duration-200 hover:bg-accent-dark focus-visible:shadow-focus active:scale-[0.98]"
-								>
-									Send email
-								</a>
-								<Button variant="secondary" onPress={handleFormClick}>
-									Open feedback form
+								<Button variant="primary" onPress={handleFormClick}>
+									Send feedback
 								</Button>
 								<Button variant="quiet" onPress={handleDismiss}>
 									Dismiss

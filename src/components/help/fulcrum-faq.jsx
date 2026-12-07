@@ -1,4 +1,5 @@
 import { Button } from "components/gsuite-components";
+import { FEEDBACK_FORM_URL } from "lib/constants";
 
 import CreateNewWiki1 from "./CreateNewWiki1.png";
 import CreateNewWiki2 from "./CreateNewWiki2.png";
@@ -134,10 +135,7 @@ function FulcrumFaq() {
 				You can get answers to your question here.{" "}
 				<Button
 					onPress={() =>
-						window.open(
-							"https://docs.google.com/forms/d/e/1FAIpQLSegjllDihzlzhT88DgPjWemFQOWcoKb0acroD8NN1li31GuOA/viewform?usp=sf_link",
-							"_blank",
-						)
+						window.open(FEEDBACK_FORM_URL, "_blank", "noopener,noreferrer")
 					}
 					variant="primary"
 					style={{ display: "inline" }}
