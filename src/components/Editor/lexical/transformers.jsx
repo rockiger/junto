@@ -99,10 +99,17 @@ function parseImageMarkdownTarget(rawTarget) {
 	return { src, width, height };
 }
 
+/**
+ * Formatiert explizite Node-Maße als `=WxH`-Markdown-Suffix (z. B. ` =620x410`).
+ *
+ * Was: Erzeugt den optionalen Größen-Suffix für `IMAGE`- und `EXCALIDRAW`-Transformer.
+ * Warum: Einheitliche, menschenlesbare Größenpersistenz im Markdown ohne Nachkommastellen.
+ * Wie: Gibt `""` zurück, wenn beide Maße `"inherit"` sind; numerische Werte werden mit `Math.round` gerundet.
+ */
 function formatImageMarkdownSize(width, height) {
 	if (width === "inherit" && height === "inherit") return "";
-	const w = width === "inherit" ? "" : String(width);
-	const h = height === "inherit" ? "" : String(height);
+	const w = width === "inherit" ? "" : String(Math.round(width));
+	const h = height === "inherit" ? "" : String(Math.round(height));
 	return ` =${w}x${h}`;
 }
 
@@ -413,22 +420,34 @@ export const LAYOUT = {
 	type: "multiline-element",
 };
 
-/* -------- Excalidraw (::: excalidraw filename.excalidraw.json :::) -------- */
+/* -------- Excalidraw (::: excalidraw filename.excalidraw.json [=WxH] :::) -------- */
 
 const EXCALIDRAW_START_REG_EXP = /^::: excalidraw (.+?)\s*$/;
 const EXCALIDRAW_END_REG_EXP = /^:::\s*$/;
 
+/**
+ * Markdown-Transformer für Excalidraw-Zeichnungen.
+ *
+ * Was: Serialisiert und parst `::: excalidraw <fileName> [=WxH]`-Blöcke.
+ * Warum: Bewahrt manuell geänderte Größen über das Speichern und Neuladen hinweg.
+ * Wie: Nutzt dieselbe `=WxH`-Konvention wie `IMAGE` (`formatImageMarkdownSize` / `parseImageMarkdownTarget`).
+ */
 export const EXCALIDRAW = {
 	dependencies: [ExcalidrawNode],
 	export: (node) => {
 		if (!$isExcalidrawNode(node)) return null;
-		return `::: excalidraw ${node.getFileName()}\n:::`;
+		const size = formatImageMarkdownSize(node.getWidth(), node.getHeight());
+		return `::: excalidraw ${node.getFileName()}${size}\n:::`;
 	},
 	regExpEnd: EXCALIDRAW_END_REG_EXP,
 	regExpStart: EXCALIDRAW_START_REG_EXP,
 	replace: (rootNode, _children, startMatch) => {
-		const fileName = startMatch[1].trim();
-		rootNode.append($createExcalidrawNode({ fileName }));
+		const {
+			src: fileName,
+			width,
+			height,
+		} = parseImageMarkdownTarget(startMatch[1].trim());
+		rootNode.append($createExcalidrawNode({ fileName, height, width }));
 	},
 	type: "multiline-element",
 };

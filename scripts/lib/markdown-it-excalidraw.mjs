@@ -1,11 +1,12 @@
 /**
  * Recognizes wiki Excalidraw references in markdown:
  *
- * ::: excalidraw zeichnung-a1b2c3d4.excalidraw.json
+ * ::: excalidraw zeichnung-a1b2c3d4.excalidraw.json [=620x410]
  * :::
  */
 const EXCALIDRAW_START = /^::: excalidraw (.+?)\s*$/;
 const EXCALIDRAW_END = /^:::\s*$/;
+const EXCALIDRAW_SIZE_SUFFIX = /\s+=(\d*)x(\d*)$/;
 
 export function markdownItExcalidraw(md) {
 	md.block.ruler.before(
@@ -30,7 +31,11 @@ export function markdownItExcalidraw(md) {
 			if (nextLine >= endLine) return false;
 			if (silent) return true;
 
-			const fileName = openMatch[1].trim();
+			const rawTarget = openMatch[1].trim();
+			const sizeMatch = rawTarget.match(EXCALIDRAW_SIZE_SUFFIX);
+			const fileName = sizeMatch
+				? rawTarget.slice(0, sizeMatch.index).trimEnd()
+				: rawTarget;
 			const token = state.push("wiki_excalidraw", "div", 0);
 			token.block = true;
 			token.map = [startLine, nextLine + 1];

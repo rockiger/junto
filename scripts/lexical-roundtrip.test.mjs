@@ -189,7 +189,10 @@ describe("Markdown -> Lexical -> Markdown round trip", () => {
 			"",
 			"Before",
 			"",
-			"::: excalidraw my-page-deadbeef.excalidraw.json",
+			"::: excalidraw my-page-deadbeef.excalidraw.json =620x410",
+			":::",
+			"",
+			"::: excalidraw partial-width-12345678.excalidraw.json =620x",
 			":::",
 			"",
 		].join("\n");
@@ -326,6 +329,62 @@ describe("Markdown -> Lexical -> Markdown round trip", () => {
 		expect(out).toBe(
 			"::: excalidraw meeting-notes-a1b2c3d4.excalidraw.json\n:::\n\n",
 		);
+	});
+
+	it("resized excalidraw node persists rounded dimensions in markdown", async () => {
+		const { $createExcalidrawNode, $isExcalidrawNode } = await import(
+			"../src/components/Editor/lexical/nodes/ExcalidrawNode.tsx"
+		);
+		const { $insertNodeToNearestRoot } = await import("@lexical/utils");
+		const { $getRoot } = await import("lexical");
+		const editor = createHeadlessEditor({
+			nodes: WIKI_NODES,
+			onError: (err) => {
+				throw err;
+			},
+		});
+		editor.update(
+			() => {
+				const node = $createExcalidrawNode({
+					fileName: "meeting-notes-a1b2c3d4.excalidraw.json",
+				});
+				$insertNodeToNearestRoot(node);
+				node.setWidthAndHeight(620.4, 410.6);
+			},
+			{ discrete: true },
+		);
+		let out = "";
+		editor.read(() => {
+			out = $exportWikiMarkdown();
+		});
+		expect(out).toBe(
+			"::: excalidraw meeting-notes-a1b2c3d4.excalidraw.json =620x411\n:::\n\n",
+		);
+
+		// Re-import und prüfen, ob width/height wiederhergestellt werden
+		const reloaded = createHeadlessEditor({
+			nodes: WIKI_NODES,
+			onError: (err) => {
+				throw err;
+			},
+		});
+		reloaded.update(
+			() => {
+				$importWikiMarkdown(out);
+			},
+			{ discrete: true },
+		);
+		let width;
+		let height;
+		reloaded.read(() => {
+			const first = $getRoot().getFirstChild();
+			if ($isExcalidrawNode(first)) {
+				width = first.getWidth();
+				height = first.getHeight();
+			}
+		});
+		expect(width).toBe(620);
+		expect(height).toBe(411);
 	});
 
 	it("all converted slate_samples are byte-idempotent", async () => {

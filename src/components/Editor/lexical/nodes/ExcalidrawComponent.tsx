@@ -338,6 +338,14 @@ export default function ExcalidrawComponent({
 		);
 	}, [editor, onClick]);
 
+	/**
+	 * Übernimmt die neue Größe nach dem Resizen in den ExcalidrawNode.
+	 *
+	 * Was: Rundet numerische Pixelwerte auf ganze Zahlen und speichert sie im Node.
+	 * Warum: `ImageResizer` liefert Fließkommawerte aus `getBoundingClientRect()` und
+	 * Seitenverhältnis-Division; ganze Pixel verhindern Nachkommastellen im `=WxH`-Markdown.
+	 * Wie: Prüft auf `number` und rundet mit `Math.round`, `"inherit"` bleibt unverändert.
+	 */
 	const onResizeEnd = (
 		nextWidth: "inherit" | number,
 		nextHeight: "inherit" | number,
@@ -346,10 +354,15 @@ export default function ExcalidrawComponent({
 			setIsResizing(false);
 		}, 200);
 
+		const roundedWidth =
+			typeof nextWidth === "number" ? Math.round(nextWidth) : nextWidth;
+		const roundedHeight =
+			typeof nextHeight === "number" ? Math.round(nextHeight) : nextHeight;
+
 		editor.update(() => {
 			const node = $getNodeByKey(nodeKey);
 			if ($isExcalidrawNode(node)) {
-				node.setWidthAndHeight(nextWidth, nextHeight);
+				node.setWidthAndHeight(roundedWidth, roundedHeight);
 			}
 		});
 	};

@@ -53,9 +53,9 @@ export class ExcalidrawNode extends DecoratorNode<JSX.Element> {
 		return $createExcalidrawNode({
 			driveFileId: driveFileId ?? null,
 			fileName,
-			height: height ?? DEFAULT_EXCALIDRAW_HEIGHT,
+			height: height ?? "inherit",
 			sceneJson: sceneJson ?? null,
-			width: width ?? DEFAULT_EXCALIDRAW_WIDTH,
+			width: width ?? "inherit",
 		}).updateFromJSON(serializedNode);
 	}
 
@@ -63,8 +63,8 @@ export class ExcalidrawNode extends DecoratorNode<JSX.Element> {
 		fileName: string,
 		driveFileId: string | null = null,
 		sceneJson: string | null = null,
-		width: "inherit" | number = DEFAULT_EXCALIDRAW_WIDTH,
-		height: "inherit" | number = DEFAULT_EXCALIDRAW_HEIGHT,
+		width: "inherit" | number = "inherit",
+		height: "inherit" | number = "inherit",
 		key?: NodeKey,
 	) {
 		super(key);
@@ -183,10 +183,10 @@ export class ExcalidrawNode extends DecoratorNode<JSX.Element> {
 export function $createExcalidrawNode({
 	driveFileId = null,
 	fileName,
-	height = DEFAULT_EXCALIDRAW_HEIGHT,
+	height = "inherit",
 	key,
 	sceneJson = null,
-	width = DEFAULT_EXCALIDRAW_WIDTH,
+	width = "inherit",
 }: {
 	driveFileId?: string | null;
 	fileName: string;
