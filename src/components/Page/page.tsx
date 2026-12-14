@@ -9,6 +9,7 @@ import Editor from "components/Editor";
 import { FlexInput } from "components/FlexInput";
 import IconButton from "components/gsuite-components/icon-button";
 import Spinner from "components/gsuite-components/spinner";
+import { Tooltip } from "components/gsuite-components/tooltip";
 import { BreadcrumbsBar } from "components/Page/Breadcrumbs";
 import { OVERVIEW_NAME, UNTITLEDFILE, UNTITLEDNAME } from "lib/constants";
 import {
@@ -30,10 +31,11 @@ import {
 	setCachedPageContent,
 } from "lib/pageContentCache";
 import { getFileTree, patchFileCaches } from "lib/query/files-cache";
-import { useFileTree } from "lib/query/files-queries";
+import { useFileTree, useRootFolderId } from "lib/query/files-queries";
 import { queryClient } from "lib/query/query-client";
 import { resolveRemoteUpdate } from "lib/remotePageUpdate";
 import ArrowLeftIcon from "mdi-react/ArrowLeftIcon";
+import InformationOutlineIcon from "mdi-react/InformationOutlineIcon";
 import LockOutlineIcon from "mdi-react/LockOutlineIcon";
 import type { ChangeEvent, KeyboardEvent } from "react";
 import {
@@ -43,6 +45,7 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { Button as AriaButton } from "react-aria-components";
 import { setAppState } from "store/app-store";
 import type { IFile } from "types/app-state";
 
@@ -105,6 +108,7 @@ export default function Page({
 	const params = useParams({ from: "/_app/page/$id" });
 	const { searchStr } = useLocation();
 	const { data: initialFiles = [] } = useFileTree();
+	const rootFolderId = useRootFolderId();
 
 	const fileId = params.id;
 	const wantsEditMode = hasEditQueryParam(searchStr);
@@ -139,9 +143,9 @@ export default function Page({
 	const cachedInRam = getCachedPageContent(fileId);
 	const hasSyncRamContent = Boolean(
 		fileMetaFromTree &&
-			cachedInRam &&
-			(isPageCacheFresh(cachedInRam, fileMetaFromTree.modifiedTime ?? "") ||
-				!wantsEditMode),
+		cachedInRam &&
+		(isPageCacheFresh(cachedInRam, fileMetaFromTree.modifiedTime ?? "") ||
+			!wantsEditMode),
 	);
 
 	const activeLoadedPage =
@@ -154,11 +158,17 @@ export default function Page({
 		Boolean(fileMetaFromTree?.capabilities?.canEdit);
 	const fileName =
 		activeLoadedPage?.fileName ?? fileMetaFromTree?.name ?? UNTITLEDFILE;
-	const basePageHead =
-		activeLoadedPage?.pageHead ??
-		(fileMetaFromTree ? getTitleFromFile(fileMetaFromTree) : UNTITLEDNAME);
+	const basePageHead = fileMetaFromTree
+		? getTitleFromFile(fileMetaFromTree)
+		: (activeLoadedPage?.pageHead ?? UNTITLEDNAME);
 	const pageHead =
 		titleDraft?.fileId === fileId ? titleDraft.value : basePageHead;
+	const isMyWiki =
+		fileName === OVERVIEW_NAME &&
+		Boolean(
+			(rootFolderId && fileMetaFromTree?.parents?.includes(rootFolderId)) ||
+			!fileMetaFromTree?.properties?.pageName,
+		);
 	const initialContent =
 		activeLoadedPage?.content ??
 		(hasSyncRamContent ? cachedInRam?.content : undefined);
@@ -188,9 +198,9 @@ export default function Page({
 				console.log({ err });
 				const rawBody =
 					err &&
-					typeof err === "object" &&
-					"body" in err &&
-					typeof (err as { body: string }).body === "string"
+						typeof err === "object" &&
+						"body" in err &&
+						typeof (err as { body: string }).body === "string"
 						? (err as { body: string }).body
 						: "{}";
 				let error: { message?: string } = {};
@@ -423,7 +433,12 @@ export default function Page({
 
 			// Stale-while-revalidate: render cached read-only content immediately and
 			// refresh from Google Drive in the background.
-			if (bestCached && !wantsEditMode) {
+			// Read `?edit` from the router snapshot instead of closing over
+			// `wantsEditMode` so clearing `?edit` on save does not re-trigger loadPage.
+			const initialWantsEditMode = hasEditQueryParam(
+				router.state.location.searchStr,
+			);
+			if (bestCached && !initialWantsEditMode) {
 				setCachedPageContent(bestCached);
 				knownRemoteModifiedTimeRef.current = bestCached.editedTime;
 				setLoadedPage({
@@ -506,7 +521,7 @@ export default function Page({
 		isSignedIn,
 		navigate,
 		reloadTrigger,
-		wantsEditMode,
+		router,
 	]);
 
 	// Defer viewedByMeTime cache patching until after the initial page paint so
@@ -627,9 +642,8 @@ export default function Page({
 		return (
 			<>
 				<header
-					className={`flex h-14 min-w-0 shrink-0 items-center gap-2 bg-surface-container pl-2 md:pl-3 lg:bg-white lg:sticky lg:top-0 lg:z-10 ${
-						canEdit ? "pr-[136px] lg:pr-[160px]" : "pr-14 lg:pr-[72px]"
-					}`}
+					className={`flex h-14 min-w-0 shrink-0 items-center gap-2 bg-surface-container pl-2 md:pl-3 lg:bg-white lg:sticky lg:top-0 lg:z-10 ${canEdit ? "pr-[136px] lg:pr-[160px]" : "pr-14 lg:pr-[72px]"
+						}`}
 				>
 					<IconButton
 						className="shrink-0 lg:hidden!"
@@ -642,9 +656,31 @@ export default function Page({
 						<h1 className="flex min-w-0 flex-1 items-center text-2xl font-semibold">
 							{canEdit &&
 								(fileName === OVERVIEW_NAME ? (
-									<div className="flex font-normal items-baseline px-1.5 py-4 text-xl leading-none text-text-muted">
-										{pageHead}
-										<LockOutlineIcon size=".75em" />
+									<div className="flex items-center gap-1.5 px-1.5 py-4 font-normal text-xl leading-none text-text-muted">
+										<span>{pageHead}</span>
+										<Tooltip
+											content={
+												isMyWiki
+													? "My Wiki is a special wiki that is unigque to every user. It cannot be renamed."
+													: "To rename this wiki, open the page menu (⋮) and select Rename wiki."
+											}
+											delay={200}
+										>
+											<AriaButton
+												aria-label={
+													isMyWiki
+														? "Protected wiki info"
+														: "How to rename this wiki"
+												}
+												className="inline-flex cursor-help items-center justify-center rounded-full p-0.5 text-text-muted outline-none transition-colors hover:text-fg-default data-focus-visible:shadow-focus"
+											>
+												{isMyWiki ? (
+													<LockOutlineIcon aria-hidden size=".75em" />
+												) : (
+													<InformationOutlineIcon aria-hidden size=".75em" />
+												)}
+											</AriaButton>
+										</Tooltip>
 									</div>
 								) : isMobile ? (
 									<FlexInputField

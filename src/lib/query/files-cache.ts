@@ -48,16 +48,23 @@ function patchFileInList(
 		if (item.id !== id) {
 			return item;
 		}
+		const mergedProperties = change.properties
+			? {
+					...item.properties,
+					...change.properties,
+				}
+			: item.properties;
+		const nextItem: IFile = {
+			...item,
+			...change,
+			...(mergedProperties ? { properties: mergedProperties } : {}),
+		};
 		if (preserveModifiedTime) {
-			return {
-				...item,
-				...change,
-			};
+			return nextItem;
 		}
 		const now = new Date().toISOString();
 		return {
-			...item,
-			...change,
+			...nextItem,
 			modifiedByMeTime: change.modifiedByMeTime ?? now,
 			modifiedTime: change.modifiedTime ?? now,
 		};

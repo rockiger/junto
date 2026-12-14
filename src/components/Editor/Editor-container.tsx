@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import { useLocation } from "@tanstack/react-router"
+import { useLocation, useNavigate } from "@tanstack/react-router"
 import { MobileCreateFab } from "components/app/mobile-create-fab"
 import Alert from "components/gsuite-components/alert/alert"
 import { Hint } from "components/gsuite-components/hint"
@@ -80,12 +80,37 @@ const EditorLogic = React.forwardRef(
 		const addChild = useWikiTreeAddChild()
 		const isCreatingNewFile = useAppStore((state) => state.isCreatingNewFile)
 		const { enqueueSnackbar } = useSnackbar()
+		const navigate = useNavigate()
 		const { searchStr } = useLocation()
 		const hasEdit =
 			searchStr === "?edit" ||
 			(searchStr.startsWith("?") &&
 				new URLSearchParams(searchStr.slice(1)).has("edit"))
 		const [readOnly, setReadOnly] = useState(!hasEdit)
+
+		/**
+		 * Removes the `edit` query parameter from the current URL without adding a
+		 * history entry or resetting scroll position.
+		 *
+		 * What: Replaces the current route's search params with a copy omitting `edit`.
+		 * Why: Prevents a subsequent browser reload from re-opening the page in edit
+		 * mode after the user saves or leaves edit mode.
+		 * How: Checks `hasEdit` and calls TanStack Router's `navigate` with
+		 * `replace: true`, `resetScroll: false`, and `hash: true`.
+		 */
+		const clearEditSearchParam = useCallback(() => {
+			if (!hasEdit) return
+			void navigate({
+				to: ".",
+				search: (prev) => {
+					const { edit: _edit, ...rest } = prev ?? {}
+					return rest
+				},
+				hash: true,
+				replace: true,
+				resetScroll: false,
+			})
+		}, [hasEdit, navigate])
 		const [reloadConfirmOpen, setReloadConfirmOpen] = useState(false)
 		const parsedInitial = useMemo(
 			() => parsePageContent(initialValue),
@@ -167,6 +192,7 @@ const EditorLogic = React.forwardRef(
 					ev.stopPropagation()
 					ev.preventDefault()
 					setReadOnly(true)
+					shortcut.clearEditSearchParam()
 					await shortcut.saveToDriveAndLocalDB(
 						shortcut.fileId,
 						shortcut.initialValue,
@@ -262,6 +288,7 @@ const EditorLogic = React.forwardRef(
 				Event("Editor", "Activate Editor", "Button")
 			} else if (readOnly === false) {
 				setReadOnly(true)
+				clearEditSearchParam()
 				Event("Editor", "Deactivate Editor", "Button")
 				await saveToDriveAndLocalDB(fileId, initialValue)
 			}
@@ -375,6 +402,7 @@ const EditorLogic = React.forwardRef(
 			const reloaded = await onReloadFromRemote()
 			if (reloaded) {
 				setReadOnly(true)
+				clearEditSearchParam()
 			}
 			setReloadConfirmOpen(false)
 		}
@@ -423,6 +451,7 @@ const EditorLogic = React.forwardRef(
 					ev.preventDefault()
 					ev.stopPropagation()
 					setReadOnly(true)
+					clearEditSearchParam()
 					void saveToDriveAndLocalDB(fileId, initialValue)
 					Event("Editor", "Deactivate Editor", "Keyboard Shortcut")
 				}
@@ -459,6 +488,7 @@ const EditorLogic = React.forwardRef(
 			pageShortcutRef.current = {
 				beforeEnterEdit,
 				canEdit,
+				clearEditSearchParam,
 				fileId,
 				fileName,
 				initialValue,

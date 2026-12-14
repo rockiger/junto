@@ -52,11 +52,7 @@ function findWikiFile(files: IFile[], folder: IFile) {
 
 function findWikiRootFile(files: IFile[], folder: IFile) {
 	const result = files.find(
-		(el) =>
-			el.name === OVERVIEW_NAME &&
-			el.parents.includes(folder.id) &&
-			el.properties &&
-			el.properties.pageName === folder.name,
+		(el) => el.name === OVERVIEW_NAME && el.parents.includes(folder.id),
 	);
 	return result;
 }

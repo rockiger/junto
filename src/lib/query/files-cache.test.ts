@@ -49,4 +49,18 @@ describe("patchFileCaches", () => {
 		expect(treeFile?.properties?.isArchived).toBe("true");
 		expect(treeFile?.modifiedTime).not.toBe("2026-01-01T10:00:00.000Z");
 	});
+
+	it("merges properties instead of overwriting sibling keys", () => {
+		const qc = new QueryClient();
+		const file = makeFile({
+			properties: { isArchived: "false", pageName: "Old Wiki" },
+		});
+		setFileTree(qc, [file]);
+
+		patchFileCaches(qc, { properties: { pageName: "New Wiki" } }, file.id);
+
+		const [treeFile] = getFileTree(qc);
+		expect(treeFile?.properties?.pageName).toBe("New Wiki");
+		expect(treeFile?.properties?.isArchived).toBe("false");
+	});
 });

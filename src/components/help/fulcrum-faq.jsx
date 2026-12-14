@@ -81,8 +81,10 @@ function FulcrumFaq() {
 			</p>
 			<h2>How can I rename wikis or the root page of a wiki?</h2>
 			<p>
-				Right now, this is not possible. You cannot rename{" "}
-				<strong>My Wiki</strong> or the root name of a wiki from inside Fulcrum.
+				Open the wiki&apos;s root page, open the page menu (three dots in the
+				top right), and select <strong>Rename wiki</strong>. This updates both
+				the wiki name in Fulcrum and its folder name in Google Drive.{" "}
+				<strong>My Wiki</strong> cannot be renamed right now.
 			</p>
 			<h2>How do I create a new (shared) wiki?</h2>
 			<p>

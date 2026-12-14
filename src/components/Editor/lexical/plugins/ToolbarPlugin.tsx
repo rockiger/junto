@@ -205,7 +205,7 @@ type ToolbarButtonProps = Omit<
 };
 
 function ToolbarButton({
-	active,
+	active = false,
 	title,
 	children,
 	...props
@@ -491,9 +491,18 @@ export default function ToolbarPlugin({
 		editor.focus();
 	};
 
+	/**
+	 * Opens the Google Drive file picker and inserts a link to the chosen file.
+	 *
+	 * What: Lazily loads Google Picker via `getDocument(apiKey)` and inserts a
+	 * `WikiLinkNode` for the selected Drive file at the current selection.
+	 * Why: `window.google.picker` is loaded on demand inside `gpicker.jsx`, so
+	 * checking `window.google` beforehand blocked the picker from ever opening.
+	 * How: Delegates loading to `getDocument(apiKey)`, inserts the link inside
+	 * `editor.update()`, logs non-cancel errors, and restores editor focus.
+	 */
 	const onClickDrive = async (event: MouseEvent) => {
 		event.preventDefault();
-		if (!(window.gapi && window.google)) return;
 		try {
 			const doc = await getDocument(apiKey);
 			editor.update(() => {
@@ -506,6 +515,8 @@ export default function ToolbarPlugin({
 		} catch (err) {
 			if (err instanceof Error && err.message === "cancel") {
 				console.log("Picker canceled");
+			} else {
+				console.error("Google Drive picker failed", err);
 			}
 		}
 		editor.focus();

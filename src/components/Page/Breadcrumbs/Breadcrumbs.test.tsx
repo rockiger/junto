@@ -111,6 +111,18 @@ describe("Breadcrumbs", () => {
 		expect(getBreadcrumbName(ifolder4, files)).toEqual(ifile4);
 		expect(getBreadcrumbName(rootFolder, files)).toEqual(overviewFile);
 		expect(getBreadcrumbName(wikiRootFolder, files)).toEqual(wikiRootFolder);
+
+		const taggedWikiRoot: IFile = {
+			...wikiRootFolder,
+			properties: { wikiRoot: "true" },
+		};
+		const driftedOverview: IFile = {
+			...wikiOverviewFile,
+			properties: { pageName: "Renamed Team2" },
+		};
+		expect(
+			getBreadcrumbName(taggedWikiRoot, [taggedWikiRoot, driftedOverview]),
+		).toEqual(driftedOverview);
 	});
 
 	test("getParents", () => {

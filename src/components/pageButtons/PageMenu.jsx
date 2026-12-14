@@ -8,6 +8,7 @@ import { useState } from "react";
 import { PageStats } from "./PageStats";
 import { useShareMenuItem } from "./ShareMenuItem";
 import { useMovePageMenuItem } from "./useMovePageMenuItem";
+import { useRenameWikiMenuItem } from "./useRenameWikiMenuItem";
 
 /**
  * Page overflow menu containing page width controls, page actions, and a
@@ -35,11 +36,13 @@ export function PageMenu({
 	const { HistoryModal } = historyItem;
 	const shareButton = useShareMenuItem({ fileId });
 	const movePage = useMovePageMenuItem(fileId);
+	const renameWiki = useRenameWikiMenuItem(fileId);
 
 	const currentFile = files.find((file) => file.id === fileId);
 
 	const items = canEdit
 		? [
+				renameWiki.item,
 				movePage.item,
 				{
 					key: 1,
@@ -92,6 +95,7 @@ export function PageMenu({
 			{ArchiveAlert && <ArchiveAlert />}
 			{HistoryModal && <HistoryModal />}
 			{canEdit && movePage.dialog}
+			{canEdit && renameWiki.dialog}
 		</>
 	);
 }
