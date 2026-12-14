@@ -40,7 +40,6 @@ import {
 import clsx from "clsx";
 import { Hint } from "components/gsuite-components/hint";
 import { Tooltip } from "components/gsuite-components/tooltip";
-import { getParentFolderId } from "components/Sidebar/Sidebar-helper";
 import {
 	$createParagraphNode,
 	$createTextNode,
@@ -55,11 +54,8 @@ import {
 	type TextFormatType,
 } from "lexical";
 import { OPEN_LINK_DIALOG_COMMAND } from "./editorCommands";
-import { seedDriveBlobUrl } from "lib/driveBlobCache";
-import { driveImageSrc, uploadBinaryFile } from "lib/gdrive";
-import { appendToTree } from "lib/query/files-cache";
+import { driveImageSrc } from "lib/gdrive";
 import { useFileTree } from "lib/query/files-queries";
-import { queryClient } from "lib/query/query-client";
 import ChevronRightBoxOutlineIcon from "mdi-react/ChevronRightBoxOutlineIcon";
 import CodeTagsIcon from "mdi-react/CodeTagsIcon";
 import DrawIcon from "mdi-react/DrawIcon";
@@ -106,7 +102,6 @@ import {
 	ToggleButton,
 	type ToggleButtonRenderProps,
 } from "react-aria-components";
-import type { IFile } from "types/app-state";
 import type { DriveImagePickerModalHandle } from "../drive-image-picker-modal";
 import { DriveImagePickerModal } from "../drive-image-picker-modal";
 import type { EmbedUrlModalHandle } from "../embed-url-modal";
@@ -116,6 +111,7 @@ import type { ImageUrlModalHandle } from "../image-url-modal";
 import { ImageUrlModal } from "../image-url-modal";
 import { LAYOUT_PRESETS } from "../layoutPresets";
 import { HIGHLIGHT_COLORS, TEXT_COLORS } from "../lib/textColors";
+import { uploadImageToDrive } from "../lib/uploadImage";
 import type { LinkItem, LinkModalHandle } from "../link-modal";
 import { LinkModal } from "../link-modal";
 import { $createWikiLinkNode } from "../nodes/WikiLinkNode";
@@ -476,14 +472,12 @@ export default function ToolbarPlugin({
 		}
 
 		try {
-			const parentId = getParentFolderId(fileId, initialFiles);
-			const uploaded = (await uploadBinaryFile({ file, parentId })) as IFile;
-			seedDriveBlobUrl(uploaded.id, file);
-			appendToTree(queryClient, uploaded);
-			editor.dispatchCommand(INSERT_IMAGE_COMMAND, {
-				src: driveImageSrc(uploaded.id),
-				altText: uploaded.name || file.name,
+			const payload = await uploadImageToDrive({
+				file,
+				fileId,
+				files: initialFiles,
 			});
+			editor.dispatchCommand(INSERT_IMAGE_COMMAND, payload);
 		} catch (err) {
 			console.error("Image upload failed", err);
 			alert("Could not upload image. Please try again.");

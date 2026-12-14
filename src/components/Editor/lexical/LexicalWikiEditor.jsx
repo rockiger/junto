@@ -194,7 +194,7 @@ function WikiEditorInner({
 			<BlockExitPlugin />
 			<TitleNavigationPlugin onFocusTitle={onFocusTitle} />
 			<EditorShortcutsPlugin />
-			<ImagesPlugin />
+			<ImagesPlugin fileId={fileId} />
 			<EmbedPlugin />
 			<CollapsiblePlugin
 				canEdit={canEdit}
