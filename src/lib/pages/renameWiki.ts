@@ -48,8 +48,8 @@ export type RenameWikiDeps = {
 };
 
 const defaultDeps: RenameWikiDeps = {
-	renameFolder: (folderId, nextName) => renameFile(folderId, nextName),
-	updateOverviewMetadata: (fileId, metadata) =>
+	renameFolder: async (folderId, nextName) => renameFile(folderId, nextName),
+	updateOverviewMetadata: async (fileId, metadata) =>
 		updateMetadata(fileId, metadata),
 	queryClient: defaultQueryClient,
 };

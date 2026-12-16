@@ -2,20 +2,20 @@
 <!-- Created with Inkscape (http://www.inkscape.org/) -->
 
 <svg
-   xmlns:dc="http://purl.org/dc/elements/1.1/"
-   xmlns:cc="http://creativecommons.org/ns#"
-   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-   xmlns:svg="http://www.w3.org/2000/svg"
-   xmlns="http://www.w3.org/2000/svg"
-   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
-   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    width="210mm"
    height="297mm"
    viewBox="0 0 210 297"
    version="1.1"
    id="svg8"
-   inkscape:version="0.92.4 (5da689c313, 2019-01-14)"
-   sodipodi:docname="business_cards.svg">
+   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
+   sodipodi:docname="business_cards.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/">
   <defs
      id="defs2" />
   <sodipodi:namedview
@@ -26,18 +26,21 @@
      inkscape:pageopacity="0.0"
      inkscape:pageshadow="2"
      inkscape:zoom="2"
-     inkscape:cx="303.97968"
-     inkscape:cy="567.38265"
+     inkscape:cx="303.75"
+     inkscape:cy="567.25"
      inkscape:document-units="mm"
-     inkscape:current-layer="layer1"
+     inkscape:current-layer="g1325"
      showgrid="false"
      showguides="true"
      inkscape:guide-bbox="true"
      inkscape:window-width="1920"
-     inkscape:window-height="1016"
-     inkscape:window-x="1920"
-     inkscape:window-y="27"
-     inkscape:window-maximized="1">
+     inkscape:window-height="1129"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:showpageshadow="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050">
     <sodipodi:guide
        position="172.35714,289.90774"
        orientation="0,1"
@@ -102,7 +105,7 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title></dc:title>
+        <dc:title />
       </cc:Work>
     </rdf:RDF>
   </metadata>
@@ -153,7 +156,7 @@
         </g>
         <text
            xml:space="preserve"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.02405071px;line-height:15.74864388px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.01889838px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:0.54117647;stroke:none;stroke-width:0.26458335px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.0241px;line-height:15.7486px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0188984px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:0.541176;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            x="43.938431"
            y="37.869114"
            id="text900"><tspan
@@ -161,49 +164,47 @@
              id="tspan898"
              x="43.938431"
              y="37.869114"
-             style="fill:#000000;fill-opacity:0.54117647;stroke-width:0.26458335px">Fulcrum</tspan></text>
+             style="fill:#000000;fill-opacity:0.541176;stroke-width:0.264583px">Fulcrum</tspan></text>
         <text
            xml:space="preserve"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            x="58.64357"
            y="43.74614"
            id="text1079"><tspan
              sodipodi:role="line"
              x="58.656799"
              y="43.74614"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              id="tspan1083">Knowledge Base for Google Drive</tspan><tspan
              sodipodi:role="line"
              x="58.64357"
              y="50.360722"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
              id="tspan1081" /></text>
         <text
            id="text1111"
            y="47.221039"
            x="58.709717"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            xml:space="preserve"><tspan
              id="tspan1109"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              y="47.221039"
              x="58.722946"
              sodipodi:role="line">https://www.fulcrum.wiki</tspan></text>
         <text
            xml:space="preserve"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            x="58.764839"
            y="50.67485"
            id="text1121"><tspan
              sodipodi:role="line"
              x="58.778069"
              y="50.67485"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              id="tspan1117">fulcrum@rockiger.com</tspan><tspan
              sodipodi:role="line"
              x="58.764839"
              y="57.289433"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
              id="tspan1119" /></text>
       </g>
     </g>
@@ -253,9 +254,9 @@
            id="text1193"
            y="37.869114"
            x="43.938431"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.02405071px;line-height:15.74864388px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.01889838px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:0.54117647;stroke:none;stroke-width:0.26458335px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.0241px;line-height:15.7486px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0188984px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:0.541176;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            xml:space="preserve"><tspan
-             style="fill:#000000;fill-opacity:0.54117647;stroke-width:0.26458335px"
+             style="fill:#000000;fill-opacity:0.541176;stroke-width:0.264583px"
              y="37.869114"
              x="43.938431"
              id="tspan1191"
@@ -264,42 +265,40 @@
            id="text1199"
            y="43.74614"
            x="58.64357"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            xml:space="preserve"><tspan
              id="tspan1195"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              y="43.74614"
              x="58.656799"
              sodipodi:role="line">Knowledge Base for Google Drive</tspan><tspan
              id="tspan1197"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
              y="50.360722"
              x="58.64357"
              sodipodi:role="line" /></text>
         <text
            xml:space="preserve"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            x="58.709717"
            y="47.221039"
            id="text1203"><tspan
              sodipodi:role="line"
              x="58.722946"
              y="47.221039"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              id="tspan1201">https://www.fulcrum.wiki</tspan></text>
         <text
            id="text1209"
            y="50.67485"
            x="58.764839"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            xml:space="preserve"><tspan
              id="tspan1205"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              y="50.67485"
              x="58.778069"
              sodipodi:role="line">fulcrum@rockiger.com</tspan><tspan
              id="tspan1207"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
              y="57.289433"
              x="58.764839"
              sodipodi:role="line" /></text>
@@ -349,7 +348,7 @@
         </g>
         <text
            xml:space="preserve"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.02405071px;line-height:15.74864388px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.01889838px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:0.54117647;stroke:none;stroke-width:0.26458335px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.0241px;line-height:15.7486px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0188984px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:0.541176;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            x="43.938431"
            y="37.869114"
            id="text1231"><tspan
@@ -357,49 +356,47 @@
              id="tspan1229"
              x="43.938431"
              y="37.869114"
-             style="fill:#000000;fill-opacity:0.54117647;stroke-width:0.26458335px">Fulcrum</tspan></text>
+             style="fill:#000000;fill-opacity:0.541176;stroke-width:0.264583px">Fulcrum</tspan></text>
         <text
            xml:space="preserve"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            x="58.64357"
            y="43.74614"
            id="text1237"><tspan
              sodipodi:role="line"
              x="58.656799"
              y="43.74614"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              id="tspan1233">Knowledge Base for Google Drive</tspan><tspan
              sodipodi:role="line"
              x="58.64357"
              y="50.360722"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
              id="tspan1235" /></text>
         <text
            id="text1241"
            y="47.221039"
            x="58.709717"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            xml:space="preserve"><tspan
              id="tspan1239"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              y="47.221039"
              x="58.722946"
              sodipodi:role="line">https://www.fulcrum.wiki</tspan></text>
         <text
            xml:space="preserve"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            x="58.764839"
            y="50.67485"
            id="text1247"><tspan
              sodipodi:role="line"
              x="58.778069"
              y="50.67485"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              id="tspan1243">fulcrum@rockiger.com</tspan><tspan
              sodipodi:role="line"
              x="58.764839"
              y="57.289433"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
              id="tspan1245" /></text>
       </g>
     </g>
@@ -449,9 +446,9 @@
            id="text1269"
            y="37.869114"
            x="43.938431"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.02405071px;line-height:15.74864388px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.01889838px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:0.54117647;stroke:none;stroke-width:0.26458335px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.0241px;line-height:15.7486px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0188984px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:0.541176;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            xml:space="preserve"><tspan
-             style="fill:#000000;fill-opacity:0.54117647;stroke-width:0.26458335px"
+             style="fill:#000000;fill-opacity:0.541176;stroke-width:0.264583px"
              y="37.869114"
              x="43.938431"
              id="tspan1267"
@@ -460,42 +457,40 @@
            id="text1275"
            y="43.74614"
            x="58.64357"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            xml:space="preserve"><tspan
              id="tspan1271"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              y="43.74614"
              x="58.656799"
              sodipodi:role="line">Knowledge Base for Google Drive</tspan><tspan
              id="tspan1273"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
              y="50.360722"
              x="58.64357"
              sodipodi:role="line" /></text>
         <text
            xml:space="preserve"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            x="58.709717"
            y="47.221039"
            id="text1279"><tspan
              sodipodi:role="line"
              x="58.722946"
              y="47.221039"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              id="tspan1277">https://www.fulcrum.wiki</tspan></text>
         <text
            id="text1285"
            y="50.67485"
            x="58.764839"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            xml:space="preserve"><tspan
              id="tspan1281"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              y="50.67485"
              x="58.778069"
              sodipodi:role="line">fulcrum@rockiger.com</tspan><tspan
              id="tspan1283"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
              y="57.289433"
              x="58.764839"
              sodipodi:role="line" /></text>
@@ -514,38 +509,29 @@
       <g
          id="g1325">
         <g
-           id="g1303"
-           transform="matrix(0.24287363,0,0,0.24287363,15.379699,13.484361)"
-           style="stroke-width:4.11736727">
-          <g
-             id="g1301"
-             transform="matrix(0.96680663,0,0,0.69032131,-31.44062,-20.614603)"
-             style="stroke-width:5.03992653">
-            <path
-               style="fill:#ea4335;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1.33348048px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-               d="m 79.37905,150.9372 50.64757,-33.54233 -15.63526,34.87868 z"
-               id="path1293"
-               inkscape:connector-curvature="0" />
-            <path
-               style="fill:#4285f4;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1.33348048px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-               d="m 105.78338,170.98242 25.31232,18.70886 -1.06907,-72.43004 z"
-               id="path1295"
-               inkscape:connector-curvature="0" />
-            <path
-               style="fill:#34a853;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1.33348048px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-               d="M 131.0957,189.69128 99.88724,166.65075 97.553378,189.69128 Z"
-               id="path1297"
-               inkscape:connector-curvature="0" />
-            <path
-               style="fill:#fbbc05;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1.33348048px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-               d="m 79.37905,150.9372 22.62342,0.84095 -4.449092,37.91313 z"
-               id="path1299"
-               inkscape:connector-curvature="0" />
-          </g>
+           style="stroke-width:1.22407"
+           transform="matrix(0.23481799,0,0,0.16766524,7.7429538,8.4769426)"
+           id="g7479-6">
+          <path
+             id="path7471-6"
+             d="m 79.37905,150.9372 50.64757,-33.54233 -15.63526,34.87868 z"
+             style="fill:#38bdf8;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.323867px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+          <path
+             id="path7473-7"
+             d="m 105.78338,170.98242 25.31232,18.70886 -1.06907,-72.43004 z"
+             style="fill:#2563eb;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.323867px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+          <path
+             id="path7475-5"
+             d="M 131.0957,189.69128 99.88724,166.65075 97.553378,189.69128 Z"
+             style="fill:#0f172a;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.323867px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+          <path
+             id="path7477-3"
+             d="m 79.37905,150.9372 22.62342,0.84095 -4.449092,37.91313 z"
+             style="fill:#1e3a8a;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.323867px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
         </g>
         <text
            xml:space="preserve"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.02405071px;line-height:15.74864388px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.01889838px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:0.54117647;stroke:none;stroke-width:0.26458335px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.0241px;line-height:15.7486px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0188984px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:0.541176;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            x="43.938431"
            y="37.869114"
            id="text1307"><tspan
@@ -553,49 +539,47 @@
              id="tspan1305"
              x="43.938431"
              y="37.869114"
-             style="fill:#000000;fill-opacity:0.54117647;stroke-width:0.26458335px">Fulcrum</tspan></text>
+             style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.0241px;font-family:Metropolis;-inkscape-font-specification:'Metropolis, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;fill-opacity:0.541176;stroke-width:0.264583px">Fulcrum</tspan></text>
         <text
            xml:space="preserve"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            x="58.64357"
            y="43.74614"
            id="text1313"><tspan
              sodipodi:role="line"
-             x="58.656799"
+             x="58.64357"
              y="43.74614"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Sans;-inkscape-font-specification:'Sans, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              id="tspan1309">Knowledge Base for Google Drive</tspan><tspan
              sodipodi:role="line"
              x="58.64357"
              y="50.360722"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
              id="tspan1311" /></text>
         <text
            id="text1317"
            y="47.221039"
            x="58.709717"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            xml:space="preserve"><tspan
              id="tspan1315"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Sans;-inkscape-font-specification:'Sans, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              y="47.221039"
              x="58.722946"
              sodipodi:role="line">https://www.fulcrum.wiki</tspan></text>
         <text
            xml:space="preserve"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            x="58.764839"
            y="50.67485"
            id="text1323"><tspan
              sodipodi:role="line"
-             x="58.778069"
+             x="58.764839"
              y="50.67485"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Sans;-inkscape-font-specification:'Sans, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              id="tspan1319">fulcrum@rockiger.com</tspan><tspan
              sodipodi:role="line"
              x="58.764839"
              y="57.289433"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
              id="tspan1321" /></text>
       </g>
     </g>
@@ -645,9 +629,9 @@
            id="text1345"
            y="37.869114"
            x="43.938431"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.02405071px;line-height:15.74864388px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.01889838px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:0.54117647;stroke:none;stroke-width:0.26458335px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.0241px;line-height:15.7486px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0188984px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:0.541176;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            xml:space="preserve"><tspan
-             style="fill:#000000;fill-opacity:0.54117647;stroke-width:0.26458335px"
+             style="fill:#000000;fill-opacity:0.541176;stroke-width:0.264583px"
              y="37.869114"
              x="43.938431"
              id="tspan1343"
@@ -656,42 +640,40 @@
            id="text1351"
            y="43.74614"
            x="58.64357"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            xml:space="preserve"><tspan
              id="tspan1347"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              y="43.74614"
              x="58.656799"
              sodipodi:role="line">Knowledge Base for Google Drive</tspan><tspan
              id="tspan1349"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
              y="50.360722"
              x="58.64357"
              sodipodi:role="line" /></text>
         <text
            xml:space="preserve"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            x="58.709717"
            y="47.221039"
            id="text1355"><tspan
              sodipodi:role="line"
              x="58.722946"
              y="47.221039"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              id="tspan1353">https://www.fulcrum.wiki</tspan></text>
         <text
            id="text1361"
            y="50.67485"
            x="58.764839"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            xml:space="preserve"><tspan
              id="tspan1357"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              y="50.67485"
              x="58.778069"
              sodipodi:role="line">fulcrum@rockiger.com</tspan><tspan
              id="tspan1359"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
              y="57.289433"
              x="58.764839"
              sodipodi:role="line" /></text>
@@ -741,7 +723,7 @@
         </g>
         <text
            xml:space="preserve"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.02405071px;line-height:15.74864388px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.01889838px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:0.54117647;stroke:none;stroke-width:0.26458335px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.0241px;line-height:15.7486px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0188984px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:0.541176;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            x="43.938431"
            y="37.869114"
            id="text1383"><tspan
@@ -749,49 +731,47 @@
              id="tspan1381"
              x="43.938431"
              y="37.869114"
-             style="fill:#000000;fill-opacity:0.54117647;stroke-width:0.26458335px">Fulcrum</tspan></text>
+             style="fill:#000000;fill-opacity:0.541176;stroke-width:0.264583px">Fulcrum</tspan></text>
         <text
            xml:space="preserve"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            x="58.64357"
            y="43.74614"
            id="text1389"><tspan
              sodipodi:role="line"
              x="58.656799"
              y="43.74614"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              id="tspan1385">Knowledge Base for Google Drive</tspan><tspan
              sodipodi:role="line"
              x="58.64357"
              y="50.360722"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
              id="tspan1387" /></text>
         <text
            id="text1393"
            y="47.221039"
            x="58.709717"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            xml:space="preserve"><tspan
              id="tspan1391"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              y="47.221039"
              x="58.722946"
              sodipodi:role="line">https://www.fulcrum.wiki</tspan></text>
         <text
            xml:space="preserve"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            x="58.764839"
            y="50.67485"
            id="text1399"><tspan
              sodipodi:role="line"
              x="58.778069"
              y="50.67485"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              id="tspan1395">fulcrum@rockiger.com</tspan><tspan
              sodipodi:role="line"
              x="58.764839"
              y="57.289433"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
              id="tspan1397" /></text>
       </g>
     </g>
@@ -841,9 +821,9 @@
            id="text1421"
            y="37.869114"
            x="43.938431"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.02405071px;line-height:15.74864388px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.01889838px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:0.54117647;stroke:none;stroke-width:0.26458335px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.0241px;line-height:15.7486px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0188984px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:0.541176;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            xml:space="preserve"><tspan
-             style="fill:#000000;fill-opacity:0.54117647;stroke-width:0.26458335px"
+             style="fill:#000000;fill-opacity:0.541176;stroke-width:0.264583px"
              y="37.869114"
              x="43.938431"
              id="tspan1419"
@@ -852,42 +832,40 @@
            id="text1427"
            y="43.74614"
            x="58.64357"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            xml:space="preserve"><tspan
              id="tspan1423"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              y="43.74614"
              x="58.656799"
              sodipodi:role="line">Knowledge Base for Google Drive</tspan><tspan
              id="tspan1425"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
              y="50.360722"
              x="58.64357"
              sodipodi:role="line" /></text>
         <text
            xml:space="preserve"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            x="58.709717"
            y="47.221039"
            id="text1431"><tspan
              sodipodi:role="line"
              x="58.722946"
              y="47.221039"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              id="tspan1429">https://www.fulcrum.wiki</tspan></text>
         <text
            id="text1437"
            y="50.67485"
            x="58.764839"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            xml:space="preserve"><tspan
              id="tspan1433"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              y="50.67485"
              x="58.778069"
              sodipodi:role="line">fulcrum@rockiger.com</tspan><tspan
              id="tspan1435"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
              y="57.289433"
              x="58.764839"
              sodipodi:role="line" /></text>
@@ -937,7 +915,7 @@
         </g>
         <text
            xml:space="preserve"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.02405071px;line-height:15.74864388px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.01889838px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:0.54117647;stroke:none;stroke-width:0.26458335px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.0241px;line-height:15.7486px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0188984px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:0.541176;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            x="43.938431"
            y="37.869114"
            id="text1459"><tspan
@@ -945,49 +923,47 @@
              id="tspan1457"
              x="43.938431"
              y="37.869114"
-             style="fill:#000000;fill-opacity:0.54117647;stroke-width:0.26458335px">Fulcrum</tspan></text>
+             style="fill:#000000;fill-opacity:0.541176;stroke-width:0.264583px">Fulcrum</tspan></text>
         <text
            xml:space="preserve"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            x="58.64357"
            y="43.74614"
            id="text1465"><tspan
              sodipodi:role="line"
              x="58.656799"
              y="43.74614"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              id="tspan1461">Knowledge Base for Google Drive</tspan><tspan
              sodipodi:role="line"
              x="58.64357"
              y="50.360722"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
              id="tspan1463" /></text>
         <text
            id="text1469"
            y="47.221039"
            x="58.709717"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            xml:space="preserve"><tspan
              id="tspan1467"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              y="47.221039"
              x="58.722946"
              sodipodi:role="line">https://www.fulcrum.wiki</tspan></text>
         <text
            xml:space="preserve"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            x="58.764839"
            y="50.67485"
            id="text1475"><tspan
              sodipodi:role="line"
              x="58.778069"
              y="50.67485"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              id="tspan1471">fulcrum@rockiger.com</tspan><tspan
              sodipodi:role="line"
              x="58.764839"
              y="57.289433"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
              id="tspan1473" /></text>
       </g>
     </g>
@@ -1037,9 +1013,9 @@
            id="text1497"
            y="37.869114"
            x="43.938431"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.02405071px;line-height:15.74864388px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.01889838px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:0.54117647;stroke:none;stroke-width:0.26458335px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:11.0241px;line-height:15.7486px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0188984px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:0.541176;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            xml:space="preserve"><tspan
-             style="fill:#000000;fill-opacity:0.54117647;stroke-width:0.26458335px"
+             style="fill:#000000;fill-opacity:0.541176;stroke-width:0.264583px"
              y="37.869114"
              x="43.938431"
              id="tspan1495"
@@ -1048,42 +1024,40 @@
            id="text1503"
            y="43.74614"
            x="58.64357"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            xml:space="preserve"><tspan
              id="tspan1499"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              y="43.74614"
              x="58.656799"
              sodipodi:role="line">Knowledge Base for Google Drive</tspan><tspan
              id="tspan1501"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
              y="50.360722"
              x="58.64357"
              sodipodi:role="line" /></text>
         <text
            xml:space="preserve"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            x="58.709717"
            y="47.221039"
            id="text1507"><tspan
              sodipodi:role="line"
              x="58.722946"
              y="47.221039"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              id="tspan1505">https://www.fulcrum.wiki</tspan></text>
         <text
            id="text1513"
            y="50.67485"
            x="58.764839"
-           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63020849px;line-height:6.61458302px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:4.63021px;line-height:6.61458px;font-family:'TeX Gyre Heros';-inkscape-font-specification:'TeX Gyre Heros, Bold';text-align:start;letter-spacing:-0.0079375px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.264583px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
            xml:space="preserve"><tspan
              id="tspan1509"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
+             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.0264583px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.264583px"
              y="50.67485"
              x="58.778069"
              sodipodi:role="line">fulcrum@rockiger.com</tspan><tspan
              id="tspan1511"
-             style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:0px;font-family:Roboto;-inkscape-font-specification:'Roboto, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:center;letter-spacing:0.02645833px;writing-mode:lr-tb;baseline-shift:baseline;text-anchor:middle;stroke-width:0.26458332px"
              y="57.289433"
              x="58.764839"
              sodipodi:role="line" /></text>
