@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-03T15:58:00+01:00",
+  "generatedAt": "2026-12-16T06:26:52+01:00",
   "title": "Design System: Fulcrum",
   "extensions": {
     "colorMeta": {
@@ -142,7 +142,7 @@
       "drive-mist-mobile": {
         "role": "neutral",
         "displayName": "Drive Mist (Mobile)",
-        "canonical": "hsl(250, 33%, 96%)",
+        "canonical": "hsl(249.99998, 33%, 96%)",
         "tonalRamp": [
           "oklch(20% 0.014 282)",
           "oklch(32% 0.016 282)",
@@ -202,7 +202,7 @@
       "icon-surface": {
         "role": "neutral",
         "displayName": "Icon Surface",
-        "canonical": "hsl(252, 16%, 94%)",
+        "canonical": "hsl(251.99998, 16%, 94%)",
         "tonalRamp": [
           "oklch(20% 0.010 284)",
           "oklch(33% 0.011 284)",
@@ -451,7 +451,7 @@
   ],
   "narrative": {
     "northStar": "The Familiar Workspace",
-    "overview": "Fulcrum feels like the knowledge base Google Drive always should have had: calm, immediately legible, and structurally quiet so the user's documentation leads the screen. Rather than demanding a new mental model, the interface borrows the tonal restraint and spatial clarity of Google Workspace—a soft, cool-tinted workspace chrome framing a crisp white paper sheet where reading and writing happen without distraction.\n\nThe design system is refined and restrained. Interactive controls rely on soft pill silhouettes, subtle tonal fills, and a disciplined Workspace Blue accent to communicate state without visual noise. This document establishes the authenticated app as Fulcrum's primary visual standard; public marketing pages (`src/styles/public-theme.css`) extend the same clean Workspace neutral base with a dedicated luminous accent layer strictly for marketing surfaces.\n\nFulcrum deliberately rejects both bloated enterprise wiki chrome (dense multi-bar toolkits, heavy borders, competing widget grids) and playful consumer-app aesthetics (cartoonish stickers, decorative gradients inside the app shell, or gimmicky micro-interactions).",
+    "overview": "Fulcrum feels like the knowledge base Google Drive always should have had: calm, immediately legible, and structurally quiet so the user's documentation leads the screen. Rather than demanding a new mental model, the interface borrows the tonal restraint and spatial clarity of Google Workspace—a soft, cool-tinted workspace chrome framing a crisp white paper sheet where reading and writing happen without distraction.\n\nThe design system is refined and restrained. Interactive controls rely on soft pill silhouettes, subtle tonal fills, and a disciplined Workspace Blue accent to communicate state without visual noise. This document establishes the authenticated app (`src/tailwind.css`) as Fulcrum's primary visual standard; public marketing pages (`src/styles/public-theme.css`) extend the same clean Workspace neutral base with a dedicated luminous accent layer strictly for marketing surfaces.\n\nFulcrum deliberately rejects both bloated enterprise wiki chrome (dense multi-bar toolkits, heavy borders, competing widget grids) and playful consumer-app aesthetics (cartoonish stickers, decorative gradients inside the app shell, or gimmicky micro-interactions).",
     "keyCharacteristics": [
       "Google Workspace familiarity: Immediate recognition through tonal chrome, rounded paper sheets, and pill-shaped navigation and search.",
       "Paper-first reading surface: High-contrast white document canvas (#ffffff) set inside a soft cool-tinted workspace frame.",
