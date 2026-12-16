@@ -8,7 +8,7 @@ import {
 	queryPersistDehydrateOptions,
 	queryPersister,
 } from "lib/query/query-client";
-import { SnackbarProvider } from "notistack";
+import { SnackbarProvider, useSnackbar } from "notistack";
 import { lazy, Suspense, useEffect } from "react";
 import { useAppStore } from "store/app-store";
 
@@ -38,10 +38,19 @@ function MigrationProgressGate() {
 
 function InnerApp() {
 	const auth = useGoogleAuth();
+	const { enqueueSnackbar } = useSnackbar();
 
 	useEffect(() => {
 		void router.invalidate();
-	}, [auth.isSignedIn, auth.isSigningIn]);
+	}, [auth.isSignedIn, auth.isSigningIn, auth.isReady]);
+
+	useEffect(() => {
+		if (auth.sessionExpired) {
+			enqueueSnackbar("Session expired. Please sign in again.", {
+				variant: "info",
+			});
+		}
+	}, [auth.sessionExpired, enqueueSnackbar]);
 
 	return <RouterProvider router={router} context={{ auth }} />;
 }

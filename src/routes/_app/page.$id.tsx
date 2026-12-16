@@ -5,7 +5,7 @@ import { useAppStore } from "store/app-store";
 
 export const Route = createFileRoute("/_app/page/$id")({
 	loader: ({ params, context }) => {
-		if (context.auth.isSignedIn) {
+		if (context.auth.isSignedIn && context.auth.isReady) {
 			triggerPageContentPrefetch(params.id);
 		}
 	},

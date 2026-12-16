@@ -4,6 +4,7 @@ import {
 	useContext,
 	useEffect,
 	useMemo,
+	useRef,
 	useState,
 	type ReactNode,
 } from "react";
@@ -20,6 +21,48 @@ import {
 import { resetPostSignInInit, runPostSignInInit } from "./postSignInInit";
 import { clearCachedUserInfo, fetchUserInfo } from "./userInfo";
 
+const LAST_AUTH_HINT_KEY = "fulcrum-last-auth-hint";
+
+/**
+ * Reads the persisted UI hint indicating whether the user was signed in during
+ * their previous session.
+ *
+ * What: Returns `true` if the last confirmed auth state was signed-in.
+ * Why: Allows the app shell and `/` redirect to render the signed-in view
+ * immediately on page load instead of flashing the logged-out landing page
+ * while `gapi` initializes in the background.
+ * How: Reads a boolean string flag (never a token) from `localStorage`,
+ * falling back to `false` when storage is unavailable.
+ */
+function readLastAuthHint(): boolean {
+	try {
+		return window.localStorage.getItem(LAST_AUTH_HINT_KEY) === "true";
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * Persists or clears the optimistic sign-in UI hint in `localStorage`.
+ *
+ * What: Stores `"true"` after verified sign-in and removes the key on sign-out
+ * or failed background verification.
+ * Why: Keeps the optimistic initial render aligned with the user's actual
+ * session state across reloads.
+ * How: Writes to or deletes from `localStorage` inside a `try/catch` guard.
+ */
+function writeLastAuthHint(signedIn: boolean): void {
+	try {
+		if (signedIn) {
+			window.localStorage.setItem(LAST_AUTH_HINT_KEY, "true");
+		} else {
+			window.localStorage.removeItem(LAST_AUTH_HINT_KEY);
+		}
+	} catch {
+		// Storage may be unavailable in restricted browsing contexts.
+	}
+}
+
 export type AuthContext = {
 	isSignedIn: boolean;
 	isSigningIn: boolean;
@@ -27,6 +70,7 @@ export type AuthContext = {
 	signIn: () => void;
 	signOut: () => void;
 	isReady: boolean;
+	sessionExpired: boolean;
 };
 
 type GoogleAuthContextValue = AuthContext;
@@ -45,43 +89,93 @@ type GoogleAuthProviderProps = {
 	children: ReactNode;
 };
 
+/**
+ * Provides Google OAuth state with optimistic UI hydration and background
+ * verification.
+ *
+ * What: Initializes `isSignedIn` from the last confirmed session hint while
+ * keeping `isReady` false until `gapi` and the OAuth token are verified.
+ * Why: Prevents the logged-out landing page or full-page spinners from flashing
+ * for returning users, while still ensuring Drive API calls wait for `isReady`.
+ * How: Separates UI sign-in state (`isSignedIn`) from API readiness (`isReady`)
+ * and clears cached user data + sets `sessionExpired` if background
+ * verification reports the session is no longer active.
+ */
 export function GoogleAuthProvider({ children }: GoogleAuthProviderProps) {
+	const [initialAuthHint] = useState(() => readLastAuthHint());
 	const [isReady, setIsReady] = useState(false);
-	const [isSignedIn, setIsSignedIn] = useState(false);
-	const [isSigningIn, setIsSigningIn] = useState(true);
+	const [isSignedIn, setIsSignedIn] = useState(initialAuthHint);
+	const [isSigningIn, setIsSigningIn] = useState(!initialAuthHint);
 	const [userId, setUserId] = useState("");
+	const [sessionExpired, setSessionExpired] = useState(false);
+	const wasOptimisticRef = useRef(initialAuthHint);
 
-	const updateSignInStatus = useCallback(async (signedIn: boolean) => {
-		if (signedIn) {
-			try {
-				const authResponse = getGapiAuthInstance()
-					.currentUser.get()
-					.getAuthResponse();
-				applyTokenToGapiClient(authResponse.access_token);
-				const userInfo = await fetchUserInfo(authResponse.access_token);
-				setIsSignedIn(true);
-				setIsSigningIn(false);
-				setUserId(userInfo.sub);
-				await runPostSignInInit();
-			} catch (error) {
-				console.error(error);
-				setIsSignedIn(false);
-				setIsSigningIn(false);
-				setUserId("");
-			}
-			return;
-		}
-
-		setIsSignedIn(false);
-		setIsSigningIn(false);
-		setUserId("");
+	const clearLocalSession = useCallback(() => {
+		writeLastAuthHint(false);
+		clearCachedUserInfo();
+		resetPostSignInInit();
+		applyTokenToGapiClient(null);
+		clearPageContentCache();
+		clearDriveBlobCache();
+		queryClient.clear();
+		resetAppStore();
 	}, []);
+
+	const updateSignInStatus = useCallback(
+		async (signedIn: boolean) => {
+			if (signedIn) {
+				try {
+					const authResponse = getGapiAuthInstance()
+						.currentUser.get()
+						.getAuthResponse();
+					applyTokenToGapiClient(authResponse.access_token);
+					const userInfo = await fetchUserInfo(authResponse.access_token);
+					writeLastAuthHint(true);
+					wasOptimisticRef.current = false;
+					setSessionExpired(false);
+					setIsSignedIn(true);
+					setIsSigningIn(false);
+					setUserId(userInfo.sub);
+					setIsReady(true);
+					await runPostSignInInit();
+				} catch (error) {
+					console.error(error);
+					if (wasOptimisticRef.current) {
+						wasOptimisticRef.current = false;
+						clearLocalSession();
+						setSessionExpired(true);
+					}
+					setIsSignedIn(false);
+					setIsSigningIn(false);
+					setUserId("");
+					setIsReady(true);
+				}
+				return;
+			}
+
+			if (wasOptimisticRef.current) {
+				wasOptimisticRef.current = false;
+				clearLocalSession();
+				setSessionExpired(true);
+			} else {
+				writeLastAuthHint(false);
+			}
+			setIsSignedIn(false);
+			setIsSigningIn(false);
+			setUserId("");
+			setIsReady(true);
+		},
+		[clearLocalSession],
+	);
 
 	useEffect(() => {
 		let cancelled = false;
 
 		async function initializeAuth() {
-			setIsSigningIn(true);
+			// Keep background verification silent when rendering optimistically.
+			if (!wasOptimisticRef.current) {
+				setIsSigningIn(true);
+			}
 
 			try {
 				await ensureGapiClient();
@@ -99,7 +193,9 @@ export function GoogleAuthProvider({ children }: GoogleAuthProviderProps) {
 				}
 
 				await updateSignInStatus(authInstance.isSignedIn.get());
-				setIsReady(true);
+				if (!cancelled) {
+					setIsReady(true);
+				}
 			} catch (error) {
 				if (!cancelled) {
 					console.error(error);
@@ -119,6 +215,7 @@ export function GoogleAuthProvider({ children }: GoogleAuthProviderProps) {
 	}, [updateSignInStatus]);
 
 	const signIn = useCallback(() => {
+		setSessionExpired(false);
 		setIsSigningIn(true);
 		void ensureGapiClient()
 			.then(() => getGapiAuthInstance().signIn())
@@ -128,9 +225,9 @@ export function GoogleAuthProvider({ children }: GoogleAuthProviderProps) {
 	}, []);
 
 	const signOut = useCallback(() => {
-		clearCachedUserInfo();
-		resetPostSignInInit();
-		applyTokenToGapiClient(null);
+		wasOptimisticRef.current = false;
+		setSessionExpired(false);
+		clearLocalSession();
 		void ensureGapiClient()
 			.then(() => getGapiAuthInstance().signOut())
 			.catch((error) => {
@@ -139,11 +236,7 @@ export function GoogleAuthProvider({ children }: GoogleAuthProviderProps) {
 		setIsSignedIn(false);
 		setIsSigningIn(false);
 		setUserId("");
-		clearPageContentCache();
-		clearDriveBlobCache();
-		queryClient.clear();
-		resetAppStore();
-	}, []);
+	}, [clearLocalSession]);
 
 	const value = useMemo(
 		() => ({
@@ -153,8 +246,9 @@ export function GoogleAuthProvider({ children }: GoogleAuthProviderProps) {
 			isSignedIn,
 			isSigningIn,
 			userId,
+			sessionExpired,
 		}),
-		[signIn, signOut, isReady, isSignedIn, isSigningIn, userId],
+		[signIn, signOut, isReady, isSignedIn, isSigningIn, userId, sessionExpired],
 	);
 
 	return (

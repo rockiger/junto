@@ -21,24 +21,26 @@ export async function fetchSearchFiles(q: string): Promise<IFile[]> {
 }
 
 export function useFileTree() {
-	const { isSignedIn } = useGoogleAuth();
+	const { isSignedIn, isReady } = useGoogleAuth();
 
 	return useQuery({
 		queryKey: queryKeys.filesTree,
 		queryFn: fetchFileTree,
-		enabled: isSignedIn,
+		// Wait for verified gapi readiness before hitting Drive; cached data from
+		// localStorage still renders immediately while `enabled` is false.
+		enabled: isSignedIn && isReady,
 		staleTime: TREE_STALE_TIME,
 	});
 }
 
 export function useSearchFiles(q: string) {
-	const { isSignedIn } = useGoogleAuth();
+	const { isSignedIn, isReady } = useGoogleAuth();
 	const trimmed = q.trim();
 
 	return useQuery({
 		queryKey: queryKeys.filesSearch(trimmed),
 		queryFn: () => fetchSearchFiles(trimmed),
-		enabled: isSignedIn && trimmed.length > 0,
+		enabled: isSignedIn && isReady && trimmed.length > 0,
 	});
 }
 

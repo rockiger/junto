@@ -15,6 +15,7 @@ const testAuthContext: AuthContext = {
 	signIn: () => {},
 	signOut: () => {},
 	isReady: true,
+	sessionExpired: false,
 };
 
 export function createTestRouter(initialPath: string) {

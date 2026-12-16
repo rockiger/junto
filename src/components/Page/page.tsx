@@ -102,7 +102,7 @@ export default function Page({
 	isCreatingNewFile,
 	setGoToNewFile: _setGoToNewFile,
 }: PageProps) {
-	const { isSignedIn, isSigningIn } = useGoogleAuth();
+	const { isSignedIn, isSigningIn, isReady } = useGoogleAuth();
 	const navigate = useNavigate();
 	const router = useRouter();
 	const params = useParams({ from: "/_app/page/$id" });
@@ -367,8 +367,8 @@ export default function Page({
 			const treeFiles = getFileTree(queryClient);
 			let fileDescription = treeFiles.find((el: IFile) => el.id === fileId);
 
-			// Guard test / cold-boot environments before gapi.client.drive is ready.
-			if (!fileDescription && !hasDriveFilesClient()) {
+			// Guard test / cold-boot / optimistic-auth environments before gapi.client.drive is ready.
+			if (!fileDescription && (!isReady || !hasDriveFilesClient())) {
 				return;
 			}
 
@@ -448,6 +448,9 @@ export default function Page({
 					pageHead: nextPageHead,
 					canEdit: nextCanEdit,
 				});
+				if (!isReady) {
+					return;
+				}
 				setRevalidatingFileId(fileId);
 
 				const refreshPromise = (async () => {
@@ -489,6 +492,9 @@ export default function Page({
 			}
 
 			// Cache miss (or ?edit with stale cache): download before mounting editor.
+			if (!isReady) {
+				return;
+			}
 			const downloadedContent = await downloadAndCachePageContent(
 				fileId,
 				remoteModified,
@@ -518,6 +524,7 @@ export default function Page({
 	}, [
 		downloadFileContent,
 		fileId,
+		isReady,
 		isSignedIn,
 		navigate,
 		reloadTrigger,
@@ -527,7 +534,7 @@ export default function Page({
 	// Defer viewedByMeTime cache patching until after the initial page paint so
 	// tree/sidebar re-renders do not compete with mounting Lexical.
 	useEffect(() => {
-		if (!isSignedIn || !fileId || !hasDriveFilesClient()) {
+		if (!isSignedIn || !isReady || !fileId || !hasDriveFilesClient()) {
 			return;
 		}
 		if (lastMarkedViewedIdRef.current === fileId) {
@@ -554,7 +561,7 @@ export default function Page({
 		return () => {
 			clearTimeout(timer);
 		};
-	}, [fileId, isSignedIn]);
+	}, [fileId, isReady, isSignedIn]);
 
 	const renameFile = async (id: string, name: string) => {
 		const change = { name };

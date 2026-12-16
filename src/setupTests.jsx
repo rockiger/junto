@@ -11,6 +11,7 @@ vi.mock("lib/googleAuth", async () => {
 			isSignedIn: false,
 			isSigningIn: false,
 			userId: "",
+			sessionExpired: false,
 		}),
 		AppGoogleAuthProvider: ({ children }) => children,
 	};
