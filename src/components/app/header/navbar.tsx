@@ -57,7 +57,9 @@ function Navbar({ isSignedIn, children }: NavbarProps) {
 					/>
 				)}
 			</div>
-			<div className={clsx("flex items-center pl-2 md:pr-2")}>{children}</div>
+			<div className={clsx("flex items-center pl-2 md:pr-2 lg:pr-4")}>
+				{children}
+			</div>
 		</div>
 	);
 }

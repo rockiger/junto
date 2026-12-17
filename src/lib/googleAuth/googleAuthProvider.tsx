@@ -13,13 +13,9 @@ import { clearPageContentCache } from "lib/pageContentStore";
 import { queryClient } from "lib/query/query-client";
 import { resetAppStore } from "store/app-store";
 
-import {
-	applyTokenToGapiClient,
-	ensureGapiClient,
-	getGapiAuthInstance,
-} from "./gapiClient";
-import { resetPostSignInInit, runPostSignInInit } from "./postSignInInit";
-import { clearCachedUserInfo, fetchUserInfo } from "./userInfo";
+import * as gapiClient from "./gapiClient";
+import * as postSignInInit from "./postSignInInit";
+import * as userInfoApi from "./userInfo";
 
 const LAST_AUTH_HINT_KEY = "fulcrum-last-auth-hint";
 
@@ -75,7 +71,9 @@ export type AuthContext = {
 
 type GoogleAuthContextValue = AuthContext;
 
-const GoogleAuthContext = createContext<GoogleAuthContextValue | null>(null);
+export const GoogleAuthContext = createContext<GoogleAuthContextValue | null>(
+	null,
+);
 
 export function useGoogleAuth(): GoogleAuthContextValue {
 	const context = useContext(GoogleAuthContext);
@@ -112,9 +110,9 @@ export function GoogleAuthProvider({ children }: GoogleAuthProviderProps) {
 
 	const clearLocalSession = useCallback(() => {
 		writeLastAuthHint(false);
-		clearCachedUserInfo();
-		resetPostSignInInit();
-		applyTokenToGapiClient(null);
+		userInfoApi.clearCachedUserInfo();
+		postSignInInit.resetPostSignInInit();
+		gapiClient.applyTokenToGapiClient(null);
 		clearPageContentCache();
 		clearDriveBlobCache();
 		queryClient.clear();
@@ -125,11 +123,14 @@ export function GoogleAuthProvider({ children }: GoogleAuthProviderProps) {
 		async (signedIn: boolean) => {
 			if (signedIn) {
 				try {
-					const authResponse = getGapiAuthInstance()
+					const authResponse = gapiClient
+						.getGapiAuthInstance()
 						.currentUser.get()
 						.getAuthResponse();
-					applyTokenToGapiClient(authResponse.access_token);
-					const userInfo = await fetchUserInfo(authResponse.access_token);
+					gapiClient.applyTokenToGapiClient(authResponse.access_token);
+					const userInfo = await userInfoApi.fetchUserInfo(
+						authResponse.access_token,
+					);
 					writeLastAuthHint(true);
 					wasOptimisticRef.current = false;
 					setSessionExpired(false);
@@ -137,7 +138,7 @@ export function GoogleAuthProvider({ children }: GoogleAuthProviderProps) {
 					setIsSigningIn(false);
 					setUserId(userInfo.sub);
 					setIsReady(true);
-					await runPostSignInInit();
+					await postSignInInit.runPostSignInInit();
 				} catch (error) {
 					console.error(error);
 					if (wasOptimisticRef.current) {
@@ -178,8 +179,8 @@ export function GoogleAuthProvider({ children }: GoogleAuthProviderProps) {
 			}
 
 			try {
-				await ensureGapiClient();
-				const authInstance = getGapiAuthInstance();
+				await gapiClient.ensureGapiClient();
+				const authInstance = gapiClient.getGapiAuthInstance();
 
 				authInstance.isSignedIn.listen((signedIn) => {
 					if (cancelled) {
@@ -217,8 +218,9 @@ export function GoogleAuthProvider({ children }: GoogleAuthProviderProps) {
 	const signIn = useCallback(() => {
 		setSessionExpired(false);
 		setIsSigningIn(true);
-		void ensureGapiClient()
-			.then(() => getGapiAuthInstance().signIn())
+		void gapiClient
+			.ensureGapiClient()
+			.then(() => gapiClient.getGapiAuthInstance().signIn())
 			.catch(() => {
 				setIsSigningIn(false);
 			});
@@ -228,8 +230,9 @@ export function GoogleAuthProvider({ children }: GoogleAuthProviderProps) {
 		wasOptimisticRef.current = false;
 		setSessionExpired(false);
 		clearLocalSession();
-		void ensureGapiClient()
-			.then(() => getGapiAuthInstance().signOut())
+		void gapiClient
+			.ensureGapiClient()
+			.then(() => gapiClient.getGapiAuthInstance().signOut())
 			.catch((error) => {
 				console.error(error);
 			});

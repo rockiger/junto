@@ -1,16 +1,21 @@
 .pageButtons {
 	align-items: center;
 	display: flex;
-	padding-right: 24px;
+	padding-right: 8px;
 	position: absolute;
 	right: 0;
 	top: 72px;
 	z-index: 10;
 }
 
-@media screen and (max-width: 1024px) {
+@media (min-width: 768px) {
 	.pageButtons {
-		top: 72px;
-		padding-right: 8px;
+		padding-right: 16px;
+	}
+}
+
+@media (min-width: 1024px) {
+	.pageButtons {
+		padding-right: 24px;
 	}
 }
