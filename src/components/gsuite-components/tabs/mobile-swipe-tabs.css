@@ -1,0 +1,64 @@
+/**
+ * Material-3-inspired mobile tab transitions (Google Drive Android style):
+ * - Expanding ripple backdrop on tab press
+ * - Horizontal content track slide with emphasized decelerate easing
+ * - Reduced-motion fallback disabling transitions and ripple animation
+ */
+
+@keyframes mobile-tab-ripple-expand {
+	0% {
+		transform: translate(-50%, -50%) scale(0);
+		opacity: 0.9;
+	}
+	60% {
+		transform: translate(-50%, -50%) scale(1);
+		opacity: 0.55;
+	}
+	100% {
+		transform: translate(-50%, -50%) scale(1);
+		opacity: 0;
+	}
+}
+
+.mobile-swipe-tabs__tab {
+	-webkit-tap-highlight-color: transparent;
+}
+
+.mobile-swipe-tabs__ripple {
+	position: absolute;
+	border-radius: 9999px;
+	pointer-events: none;
+	background-color: color-mix(in srgb, var(--color-tab-selected) 18%, transparent);
+	animation: mobile-tab-ripple-expand 420ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+.mobile-swipe-tabs__indicator {
+	transition-property: transform, width;
+	transition-duration: 300ms;
+	transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+	will-change: transform, width;
+}
+
+.mobile-swipe-tabs__indicator--instant {
+	transition: none;
+}
+
+.mobile-swipe-tabs__track {
+	transition: transform 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.mobile-swipe-tabs__track--dragging {
+	transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mobile-swipe-tabs__ripple {
+		animation: none;
+		opacity: 0;
+	}
+
+	.mobile-swipe-tabs__indicator,
+	.mobile-swipe-tabs__track {
+		transition: none;
+	}
+}

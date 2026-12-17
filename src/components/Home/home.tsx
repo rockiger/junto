@@ -1,11 +1,5 @@
 import Spinner from "components/gsuite-components/spinner";
-import {
-	Tab,
-	TabList,
-	TabPanel,
-	TabPanels,
-	Tabs,
-} from "components/gsuite-components/tabs";
+import { MobileSwipeTabs } from "components/gsuite-components/tabs";
 import WikiList from "components/wiki-list";
 import Search from "components/app/header/search";
 import { useSearchUIActions } from "components/app/header/search-ui-context";
@@ -18,7 +12,6 @@ import FileDocumentIcon from "mdi-react/FileDocumentIcon";
 import { useIsDesktop } from "lib/hooks/useMediaQuery";
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { SelectionIndicator } from "react-aria-components";
 import {
 	Disclosure,
 	DisclosureHeader,
@@ -68,47 +61,35 @@ function Home({ isCreatingNewFile }: { isCreatingNewFile: boolean }) {
 					<Search slot="inline" clearSearch={resetSearchUI} submit={submit} />
 				</div>
 				{!isDesktop && (
-					<Tabs className="w-full">
-						<TabList
-							aria-label="Tabs"
-							className="bg-surface-container flex w-full justify-around sticky top-0 z-10 lg:static"
-						>
-							<Tab
-								className="flex min-w-0 flex-1 cursor-pointer flex-col items-center py-0 text-fg-muted outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent/35 data-focus-visible:ring-offset-2 data-focus-visible:ring-offset-surface-container data-selected:text-tab-selected"
-								id="pages"
-							>
-								<div className="inline-flex max-w-full flex-col items-center gap-3 pt-3.5">
-									<span className="text-sm font-medium px-0.5">Pages</span>
-									<SelectionIndicator className="bg-tab-selected h-[3px] w-full max-w-full shrink-0" />
-								</div>
-							</Tab>
-							<Tab
-								className="flex min-w-0 flex-1 cursor-pointer flex-col items-center py-0 text-fg-muted outline-none data-focus-visible:ring-2 data-focus-visible:ring-accent/35 data-focus-visible:ring-offset-2 data-focus-visible:ring-offset-surface-container data-selected:text-tab-selected"
-								id="wikis"
-							>
-								<div className="inline-flex max-w-full flex-col items-center gap-3 pt-3.5">
-									<span className="text-sm font-medium px-0.5">Wikis</span>
-									<SelectionIndicator className="bg-tab-selected h-[3px] w-full max-w-full shrink-0" />
-								</div>
-							</Tab>
-						</TabList>
-						<FeedbackPromptCard className="mx-2 my-4" />
-						<TabPanels>
-							<TabPanel id="pages" className="flex items-center justify-center">
-								<FileList
-									emptyIcon={FileDocumentIcon}
-									emptyMessage="No pages here yet."
-									emptySubline="Open My Wiki in the Wikis tab to start writing, or tap + to create a wiki."
-									files={notArchivedFiles}
-									sortBy={sortBy as SortBy}
-									setSortBy={setSortByAndLocalStorage}
-								/>
-							</TabPanel>
-							<TabPanel id="wikis" className="flex items-center justify-center">
-								<WikiList files={notArchivedFiles} isDashboard orderBy="date" />
-							</TabPanel>
-						</TabPanels>
-					</Tabs>
+					<MobileSwipeTabs
+						ariaLabel="Tabs"
+						between={<FeedbackPromptCard className="mx-2 my-4" />}
+						tabs={[
+							{
+								id: "pages",
+								label: "Pages",
+								panelClassName: "flex items-center justify-center",
+								content: (
+									<FileList
+										emptyIcon={FileDocumentIcon}
+										emptyMessage="No pages here yet."
+										emptySubline="Open My Wiki in the Wikis tab to start writing, or tap + to create a wiki."
+										files={notArchivedFiles}
+										sortBy={sortBy as SortBy}
+										setSortBy={setSortByAndLocalStorage}
+									/>
+								),
+							},
+							{
+								id: "wikis",
+								label: "Wikis",
+								panelClassName: "flex items-center justify-center",
+								content: (
+									<WikiList files={notArchivedFiles} isDashboard orderBy="date" />
+								),
+							},
+						]}
+					/>
 				)}
 				{isDesktop && (
 					<div className="flex flex-col gap-4 pb-4 px-6 pt-20">
